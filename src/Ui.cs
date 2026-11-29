@@ -325,12 +325,31 @@ static class Ui
             { "presets", st.presets.Select(p => new Dictionary<string, object> { { "id", p.id }, { "name", p.name } }).ToList() }, { "active", st.activePreset } };
     }
 
+    // the picture from Music\ for this song, if it came from there: /api/music/file serves it, so the art
+    // survives "Free space" - it never lived only in data\songs
+    static string MusicCover(Song s)
+    {
+        if (s.src == null) return null;
+        string img = Music.ImageFor(s.src);
+        if (img == null) return null;
+        return "/api/music/file?p=" + Uri.EscapeDataString(img) + (string.IsNullOrEmpty(s.isig) ? "" : "&v=" + Uri.EscapeDataString(s.isig));
+    }
+
+    // the tile art: the small copy the program painted at import (cheap for a grid of 50 cards),
+    // the original from Music\ when that copy is gone - i.e. after the working files were freed
+    static string CoverUrl(Song s)
+    {
+        if (s.cover && File.Exists(Path.Combine(App.SongsDir, s.id, "cover.png")))
+            return "/songs/" + s.id + "/cover.png?v=" + s.added;
+        return MusicCover(s);
+    }
+
     static Dictionary<string, object> SongView(Song s)
     {
         return new Dictionary<string, object> {
             { "id", s.id }, { "title", s.title }, { "artist", s.artist }, { "file", s.file }, { "dur", s.dur }, { "drop", s.drop }, { "outro", s.outro }, { "cDur", s.cDur }, { "bFade", s.bFade }, { "bLevel", s.bLevel }, { "cFade", s.cFade }, { "cLevel", s.cLevel }, { "vol", s.vol }, { "lim", s.lim },
             { "race", s.race }, { "city", s.city }, { "garage", s.Gar() }, { "low", s.low }, { "added", s.added }, { "audio", "/songs/" + s.id + "/song.wav" }, { "src", s.src },
-            { "cover", s.cover ? "/songs/" + s.id + "/cover.png?v=" + s.added : null } };
+            { "cover", CoverUrl(s) }, { "coverBig", MusicCover(s) ?? CoverUrl(s) } };
     }
 
     // ---------- папка Music: пропавшие песни удаляем, новые и измененные отдаем окну на импорт ----------
@@ -360,7 +379,11 @@ static class Ui
         {
             if (st.skipped.Contains(e.src, StringComparer.OrdinalIgnoreCase)) continue;
             var s = st.songs.FirstOrDefault(y => !y.draft && y.src != null && string.Equals(y.src, e.src, StringComparison.OrdinalIgnoreCase));
-            string kind = s == null || s.asig != e.asig ? "new" : s.isig != e.isig ? "cover" : null;   // звук поменяли — заново, картинку — только обложку
+            // the audio may be gone with no flag set: an older build rewrites settings.json and drops fields, and
+            // data\songs can be cleaned by hand. A missing song.wav is the fact that matters, so it is checked here
+            // and the song is imported again.
+            bool lost = s != null && !File.Exists(Path.Combine(App.SongsDir, s.id, "song.wav"));
+            string kind = s == null || lost || s.asig != e.asig ? "new" : s.isig != e.isig ? "cover" : null;   // звук поменяли — заново, картинку — только обложку
             if (kind == null) continue;
             todo.Add(new Dictionary<string, object> { { "kind", kind }, { "id", s == null ? null : s.id }, { "src", e.src }, { "name", e.name }, { "image", e.image },
                 { "asig", e.asig }, { "isig", e.isig }, { "title", s == null ? null : s.title }, { "artist", s == null ? null : s.artist }, { "info", e.info } });
