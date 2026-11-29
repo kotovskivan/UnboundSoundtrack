@@ -348,7 +348,7 @@ static class Ui
     {
         return new Dictionary<string, object> {
             { "id", s.id }, { "title", s.title }, { "artist", s.artist }, { "file", s.file }, { "dur", s.dur }, { "drop", s.drop }, { "outro", s.outro }, { "cDur", s.cDur }, { "bFade", s.bFade }, { "bLevel", s.bLevel }, { "cFade", s.cFade }, { "cLevel", s.cLevel }, { "vol", s.vol }, { "lim", s.lim },
-            { "race", s.race }, { "city", s.city }, { "garage", s.Gar() }, { "low", s.low }, { "added", s.added }, { "audio", "/songs/" + s.id + "/song.wav" }, { "src", s.src },
+            { "race", s.race }, { "city", s.city }, { "garage", s.Gar() }, { "low", s.low }, { "added", s.added }, { "noAudio", s.noAudio }, { "audio", s.noAudio ? null : "/songs/" + s.id + "/song.wav" }, { "src", s.src },
             { "cover", CoverUrl(s) }, { "coverBig", MusicCover(s) ?? CoverUrl(s) } };
     }
 
@@ -379,6 +379,7 @@ static class Ui
         {
             if (st.skipped.Contains(e.src, StringComparer.OrdinalIgnoreCase)) continue;
             var s = st.songs.FirstOrDefault(y => !y.draft && y.src != null && string.Equals(y.src, e.src, StringComparison.OrdinalIgnoreCase));
+            if (s != null && s.noAudio) continue;   // freed on purpose: the window must not import it again by itself
             // the audio may be gone with no flag set: an older build rewrites settings.json and drops fields, and
             // data\songs can be cleaned by hand. A missing song.wav is the fact that matters, so it is checked here
             // and the song is imported again.
@@ -850,12 +851,27 @@ static class Ui
                 w.Json(Spot.Find(b.TryGetValue("artist", out ar) ? ar as string : null, b.TryGetValue("title", out ti) ? ti as string : null,
                                  b.TryGetValue("dur", out du) && du != null ? Convert.ToDouble(du) : 0)); return;
             }
+            case "/api/clean":
+            {
+                // how much the encoded cache takes and a way to free it (Space.cs)
+                // { dry: true } -> { enc, audio, cover, total, marked }; { what: "enc" | "all" | "restore", ids: [..] }
+                var b = r.JsonBody(); object v; object idv;
+                if (b.TryGetValue("dry", out v) && v is bool && (bool)v) { w.Json(Space.Size()); return; }
+                // the worker is a separate process and holds no lock on enc\ — deleting it mid-build would break the job
+                if (job != null && !job.done) throw new UserError("busy");
+                string what = b.TryGetValue("what", out v) ? v as string : null;
+                var ids = b.TryGetValue("ids", out idv) && idv is System.Collections.IEnumerable && !(idv is string)
+                    ? ((System.Collections.IEnumerable)idv).Cast<object>().Select(x => x as string).ToList() : null;
+                w.Json(Space.Clean(what, ids)); return;
+            }
             case "/api/build":
             {
                 var st = Settings.Get();
                 if (!Find.IsGame(st.gamePath)) throw new UserError("noGame");
                 if (!Find.IsFmm(st.fmmPath)) throw new UserError("noFmm");
                 var songs = Music.Ordered(st.songs.Where(s => !s.draft && (s.race || s.city || s.Gar())));   // в мод — только включенные; выключенные в игре и так не играют
+                int noAudio = songs.Count(x => x.noAudio || !File.Exists(Path.Combine(App.SongsDir, x.id, "song.wav")));
+                if (noAudio > 0) throw new UserError("noAudio", noAudio.ToString());   // the freed audio has to come back first (Space.Clean "restore")
                 w.Json(StartJob("build", new Dictionary<string, object> {
                     { "game", st.gamePath }, { "fmm", st.fmmPath }, { "fingerprint", Find.Fingerprint(st.gamePath) },
                     { "songs", songs }, { "choice", st.choice }, { "preset", st.Active.name }, { "out", Path.Combine(Find.ModsDir(st.fmmPath), "UnboundSoundtrack.fbmod") } }).View());

@@ -125,6 +125,7 @@ class Song
     public bool? garage;         // гараж (IsGarageTrack) — своя галочка с 1.0.2; null = песня сохранена до 1.0.2 → как city (тогда «Місто» = город + гараж)
     public bool Gar() { return garage ?? city; }   // метод, не свойство: JavaScriptSerializer не пишет его в settings.json
     public string src, asig, isig;   // песня из папки Music: путь звука относительно Music, подписи звука и картинки (размер:время)
+    public bool noAudio;         // audio was deleted by "free space"; a build needs it back, the window restores it by importing again
     public long added;
     public int num;              // номер трека в игре (ставит сборка: 140, 141…)
     public string trackName;     // внутреннее имя трека в игре (ставит сборка)
