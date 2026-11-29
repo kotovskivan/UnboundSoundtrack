@@ -379,7 +379,11 @@ static class Ui
         {
             if (st.skipped.Contains(e.src, StringComparer.OrdinalIgnoreCase)) continue;
             var s = st.songs.FirstOrDefault(y => !y.draft && y.src != null && string.Equals(y.src, e.src, StringComparison.OrdinalIgnoreCase));
-            string kind = s == null || s.asig != e.asig ? "new" : s.isig != e.isig ? "cover" : null;   // звук поменяли — заново, картинку — только обложку
+            // the audio may be gone with no flag set: an older build rewrites settings.json and drops fields, and
+            // data\songs can be cleaned by hand. A missing song.wav is the fact that matters, so it is checked here
+            // and the song is imported again.
+            bool lost = s != null && !File.Exists(Path.Combine(App.SongsDir, s.id, "song.wav"));
+            string kind = s == null || lost || s.asig != e.asig ? "new" : s.isig != e.isig ? "cover" : null;   // звук поменяли — заново, картинку — только обложку
             if (kind == null) continue;
             todo.Add(new Dictionary<string, object> { { "kind", kind }, { "id", s == null ? null : s.id }, { "src", e.src }, { "name", e.name }, { "image", e.image },
                 { "asig", e.asig }, { "isig", e.isig }, { "title", s == null ? null : s.title }, { "artist", s == null ? null : s.artist }, { "info", e.info } });
