@@ -587,6 +587,7 @@ body.wv-drag, body.wv-drag * { cursor: grabbing !important; }   /* тянут GO
         <a class="frosty" href="https://www.nexusmods.com/needforspeedunbound/mods/97?tab=description">+ <b>NFS Unbound Encryption Key</b> ↗</a>
         <span class="brk"></span>
         <button class="frosty" id="logBtn"><b data-i18n="log"></b></button>
+        <button class="frosty" id="cleanBtn"><b data-i18n="cleanBtn"></b></button>
         <a class="frosty" href="https://forms.gle/StNa4GFZRHckFVpi8"><b data-i18n="bugReport"></b> ↗</a>
         <span class="brk"></span>
         <span class="foot-l" data-i18n="ourPages"></span><a class="frosty" href="https://kotovskivan.github.io/UnboundSoundtrack/"><b data-i18n="site"></b> ↗</a><a class="frosty" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990"><b>Steam</b> ↗</a><a class="frosty" href="https://www.nexusmods.com/needforspeedunbound/mods/671"><b>Nexus</b> ↗</a><a class="frosty" href="https://www.youtube.com/@kitivski"><b>YouTube</b> ↗</a><a class="frosty" href="https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html"><b>NFSAddons</b> ↗</a>
@@ -1002,14 +1003,19 @@ function pvMarks() {
   document.querySelectorAll(".pv").forEach(b => { const k = b.closest(".card").dataset.k.slice(2), on = k === playing; b.classList.toggle("on", on); b.textContent = on ? "❚❚" : "▶"; });
   document.querySelectorAll(".card .pbar i").forEach(i => { if (i.id !== "pb-" + playing) i.style.width = 0; });
 }
-// своя песня (Ваня 13.11) — звук программы с ПК (data\songs\<id>\song.wav) целиком с начала; трек игры — 30 с Deezer
+// a song from the Music folder is streamed from there (and decoded by the browser when the editor needs samples):
+// the 48 kHz copy under data\songs exists for the build, not for playing. Songs that never came from Music
+// (added with "+", not put into the folder yet) still fall back to that copy.
+const musicFile = p => "/api/music/file?p=" + encodeURIComponent(p);
+// своя песня (Ваня 13.11) — целиком с начала; трек игры — 30 с Deezer
 async function play(x) {
   const au = $("au"), k = x.mine ? x.id : x.slot;
   if (playing === k) { au.pause(); playing = null; pvMarks(); return; }
   stopPanel(); au.pause(); playing = k; pvMarks();
   try {
-    const url = x.mine ? x.audio : (await api("/api/preview?slot=" + encodeURIComponent(x.slot))).url;
+    const url = x.mine ? (x.src ? musicFile(x.src) : x.audio) : (await api("/api/preview?slot=" + encodeURIComponent(x.slot))).url;
     if (playing !== k) return;
+    if (!url) { playing = null; pvMarks(); note(esc(t("noAudioMsg"))); return; }
     au.src = url; await au.play();
   } catch (e) { if (playing === k) { playing = null; pvMarks(); } note(esc(t(x.mine ? "err_crash" : "err_noPreview"))); }
 }
@@ -1017,6 +1023,7 @@ function stopPreview() { $("au").pause(); playing = null; pvMarks(); }
 $("au").addEventListener("timeupdate", () => { const au = $("au"); if (!playing || !au.duration) return; const w = (100 * au.currentTime / au.duration) + "%";
   document.querySelectorAll(".card .pbar i").forEach(i => { if (i.id === "pb-" + playing) i.style.width = w; }); });   // песня может быть и в «Мої пісні», и в разделах мест (18.11)
 $("au").addEventListener("ended", stopPreview);
+$("au").addEventListener("error", () => { if (playing) { playing = null; pvMarks(); note(esc(t("noAudioMsg"))); } });   // the file under Music is gone
 const itemByKey = k => k.startsWith("s:") ? songs.find(s => s.id === k.slice(2)) : tracks.find(x => x.slot === k.slice(2));
 
 // ---------- профили: набор треков игры + какие свои песни включены; сами песни общие ----------
@@ -1271,6 +1278,44 @@ async function pickBrowser() {
   setTimeout(() => window.close(), 1500);   // окно --app закрывается; вкладку браузер может не дать закрыть — тогда видна подсказка
 }
 $("logBtn").onclick = () => api("/api/open", { what: "log" }).catch(() => {});
+// free space: the encoder output comes back on the next build, the decoded audio only when the user asks for it
+$("cleanBtn").onclick = async () => {
+  if (playing) stopPreview();
+  const mb = b => b >= 1e9 ? (b / 1e9).toFixed(2) + " " + t("uGB") : Math.max(1, Math.round(b / 1e6)) + " " + t("uMB");
+  let sz;
+  try { sz = await api("/api/clean", { dry: true }); } catch (e) { return showError(e); }
+  const enc = sz.enc || 0, aud = sz.audio || 0, cov = sz.cover || 0, marked = sz.marked || 0;
+  const btns = [];
+  if (marked) btns.push({ label: t("cleanRestoreN", { n: marked }), val: "restore" });
+  btns.push({ label: t("cleanEnc", { s: mb(enc) }), val: "enc" });
+  btns.push({ label: t("cleanAll", { s: mb(aud) }), val: "all" });
+  btns.push({ label: t("cancel"), val: false });
+  const pick = await askYesNo({ title: t("cleanT"), tall: true, no: null, buttons: btns,
+    html: `<p>${t("cleanHtml", { total: mb(enc + aud + cov), enc: mb(enc), audio: mb(aud) })}</p>`
+      + (marked ? `<p class="fp-st no">${esc(t("cleanMarked", { n: marked }))}</p>` : "")
+      + `<p><small>${esc(t("cleanNote"))}</small></p>` });
+  if (!pick) return;
+  if (pick === "all" && !await askYesNo({ title: t("cleanT"), html: `<p>${esc(t("cleanAllOk", { s: mb(aud) }))}</p>`, yes: t("yes"), no: t("no") })) return;
+  if (pick === "restore") {                    // the only path that imports the songs again
+    showBusy(t("cleanT"), t("cleanWait"));
+    let r;
+    try { r = await api("/api/clean", { what: "restore" }); } catch (e) { hideBusy(); return showError(e); }
+    hideBusy();
+    note(t("cleanRestored", { n: r.restored }));
+    await syncMusic();
+    return;
+  }
+  showBusy(t("cleanT"), t("cleanWait"));
+  let r;
+  try { r = await api("/api/clean", { what: pick }); } catch (e) { hideBusy(); return showError(e); }
+  hideBusy();
+  const msg = [t("cleanDone", { s: mb(r.freed), n: r.songs })];
+  if (r.failed) msg.push(t("cleanFailed", { n: r.failed }));
+  if (r.skipped) msg.push(t("cleanSkipped", { n: r.skipped }));
+  if (r.marked) msg.push(t("cleanMarkedAfter", { n: r.marked }));
+  note(msg.join(" · "));
+  // no syncMusic() here on purpose: after "all" the space has to stay free until «Restore audio» is pressed
+};
 
 // ---------- сборка ----------
 async function build() {
@@ -1349,7 +1394,7 @@ const afterPan = () => new Promise(r => requestAnimationFrame(() => { const w = 
 function openSong(song, file) {
   stopPanel(); if (playing) stopPreview();
   Object.assign(rp, { open: true, song, id: song ? song.id : null, file: song ? song.file : "", fileObj: null, dur: song ? song.dur : 0, drop: song ? song.drop : 0,
-    outro: song ? song.outro : 0, cDur: song ? song.cDur || C_DUR : C_DUR, bFade: song ? song.bFade || 0 : 0, bLevel: song && song.bLevel != null ? song.bLevel : 1, cFade: song && song.cFade != null ? song.cFade : 3, cLevel: song && song.cLevel != null ? song.cLevel : 1, peaks: null, zv: null, sel: "go", audio: song ? song.audio : null, img: null, imgChanged: false, covMode: song && song.cover ? "img" : "gen",
+    outro: song ? song.outro : 0, cDur: song ? song.cDur || C_DUR : C_DUR, bFade: song ? song.bFade || 0 : 0, bLevel: song && song.bLevel != null ? song.bLevel : 1, cFade: song && song.cFade != null ? song.cFade : 3, cLevel: song && song.cLevel != null ? song.cLevel : 1, peaks: null, zv: null, sel: "go", audio: song ? (song.src ? musicFile(song.src) : song.audio) : null, img: null, imgChanged: false, covMode: song && song.cover ? "img" : "gen",
     race: song ? song.race : true, city: song ? song.city : true, garage: song ? song.garage : true,
     vol: song && song.vol != null ? song.vol : 1, lim: !(song && song.lim === false), lufs: null });
   $("rpH").textContent = t(song ? "panelEdit" : "panelNew");
@@ -1359,13 +1404,20 @@ function openSong(song, file) {
   rp.snap = rpSnap();   // что было при открытии — закрытие сверяет: поменяли → «Вийти без збереження?»
   $("rpan").style.pointerEvents = ""; $("rpan").classList.add("show"); $("rpDim").classList.add("show");
   requestAnimationFrame(() => rp.open && glitchArea($("rpan"), "in", null, "rpan"));   // 18.11: встает сразу (без выезда справа) + глитч, по очереди xp / swap (dialog.js)
-  if (song && song.cover) { const im = new Image(); im.onload = () => { if (rp.song === song) { rp.img = im; drawCover(); showBody(); } }; im.src = song.cover; }
+  const big = song && (song.coverBig || song.cover);   // the panel shows the original from Music\ when there is one
+  if (big) { const im = new Image(); im.onload = () => { if (rp.song === song) { rp.img = im; drawCover(); showBody(); } }; im.src = big; }
   drawCover();
   if (file) takeFile(file);
-  else if (song) {
+  else if (song && (song.src || song.audio)) {
     layout(); wvMsg(t("decoding"));
-    fetch(song.audio).then(r => r.arrayBuffer()).then(b => decode(b)).then(async a => { await afterPan(); if (rp.song !== song) return; peaksFrom(a); rp.lufs = lufs(a); volUi(); wvMsg(""); layout(); }).catch(() => wvMsg(t("badFile")));
+    const url = song.src ? musicFile(song.src) : song.audio;
+    fetch(url)
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+      .then(b => decode(b))                       // decode() resamples to 48 kHz, the rate the build uses
+      .then(async a => { await afterPan(); if (rp.song !== song) return; peaksFrom(a); rp.lufs = lufs(a); volUi(); wvMsg(""); layout(); })
+      .catch(() => wvMsg(t("badFile")));
   }
+  else if (song) { layout(); wvMsg(t("noAudioMsg")); }
 }
 function closeSong() {
   stopPanel(); rp.open = false; $("rpDim").classList.remove("show");
