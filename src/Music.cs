@@ -175,6 +175,24 @@ static class Music
         catch (Exception e) { App.Log("cover in Music " + src + ": " + e.Message); return null; }
     }
 
+    // the picture that sits next to a song in Music - the same rule Scan() uses: cover / folder / front first,
+    // then the first image. The window shows this instead of the copy under data\songs, so a song whose
+    // working files were freed still has its art. src is relative to Music ("1\artist - title.flac").
+    public static string ImageFor(string src)
+    {
+        if (string.IsNullOrEmpty(src) || src.IndexOf('\\') < 0) return null;
+        try
+        {
+            string root = Root, dir = Path.GetDirectoryName(Path.GetFullPath(Path.Combine(root, src)));
+            if (dir == null || !dir.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase) || !Directory.Exists(dir)) return null;
+            var imgs = Directory.GetFiles(dir).Where(f => Has(ImgExt, f)).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToList();
+            string pick = imgs.FirstOrDefault(i => new[] { "cover", "folder", "front" }.Contains(Path.GetFileNameWithoutExtension(i).ToLowerInvariant()))
+                          ?? imgs.FirstOrDefault();
+            return pick == null ? null : Rel(Root, pick);
+        }
+        catch (Exception e) { App.Log("Music image " + src + ": " + e.Message); return null; }
+    }
+
     // файл для окна: только звук и картинки внутри Music
     public static string FileFor(string rel)
     {
