@@ -14,11 +14,13 @@ static class Find
     public const string FmmExe = "FrostyModManager.exe";
 
     public static bool IsGame(string d) { return !string.IsNullOrEmpty(d) && File.Exists(Path.Combine(d, GameExe)) && Directory.Exists(Path.Combine(d, "Data")); }
-    public static bool IsFmm(string d) { return !string.IsNullOrEmpty(d) && File.Exists(Path.Combine(d, FmmExe)); }
+    // SteamOS / Linux (Wine): вместо Frosty Mod Manager — своя папка data\modmanager (ключ + Mods), Linux.cs
+    public static bool IsFmm(string d) { return !string.IsNullOrEmpty(d) && (File.Exists(Path.Combine(d, FmmExe)) || Lx.IsMm(d)); }
     public static string KeyPath(string fmm) { return Path.Combine(fmm, "nfsunbound.key"); }
     public static string ModsDir(string fmm) { return Path.Combine(fmm, "Mods", App.Profile); }
     // один вид пути: без кавычек и без косой черты на конце (реестр EA отдает «...\Need for Speed Unbound\» — R1-12); корень диска «C:\» как есть
-    public static string Norm(string p) { p = Path.GetFullPath(p.Trim().Trim('"').Trim()); return p.Length > 3 ? p.TrimEnd('\\', '/') : p; }
+    // под Wine путь можно ввести по-линуксовому: /home/deck/... или ~/... (Z: — корень Linux)
+    public static string Norm(string p) { p = p.Trim().Trim('"').Trim(); if (Lx.Wine) p = Lx.FromUnix(p); p = Path.GetFullPath(p); return p.Length > 3 ? p.TrimEnd('\\', '/') : p; }
 
     public static string Game()
     {
@@ -46,6 +48,8 @@ static class Find
         }
         catch (Exception e) { App.Log("manager_config: " + e.Message); }
         if (fromCfg != null) yield return fromCfg;
+        // 1b) SteamOS / Linux: библиотеки Steam Linux (домашняя папка, SD-карта) — Steam внутри префикса Proton ненастоящий
+        if (Lx.Wine) foreach (string lib in Lx.SteamLibraries()) yield return Path.Combine(lib, "steamapps", "common", "Excalibur");
         // 2) Steam: все библиотеки
         foreach (string lib in SteamLibraries()) yield return Path.Combine(lib, "steamapps", "common", "Excalibur");
         // 3) EA app / Origin: ключи реестра с папкой установки
@@ -116,6 +120,12 @@ static class Find
     public static string Fmm()
     {
         var st = Settings.Get();
+        if (Lx.Wine)   // FMM под Proton не работает — всегда своя папка (ключ подтянем сами, если он уже скачан)
+        {
+            string mm = Lx.EnsureMm();
+            if (!Lx.IsMm(st.fmmPath)) { Settings.Edit(s => s.fmmPath = mm); App.Log("SteamOS / Linux: own mod folder " + mm); }
+            return mm;
+        }
         if (IsFmm(st.fmmPath)) return st.fmmPath;
         lock (fl)
         {

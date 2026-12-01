@@ -108,6 +108,10 @@
   .dlg-body { padding: 22px 16px 30px; }
   .dlg-btn { min-height: 52px; padding: 0 18px; }
 }
+/* 21.11: кнопка «Анімації» выключена — то же, что prefers-reduced-motion ниже */
+html.no-anim .dlg-ribbon span { animation: none; }
+html.no-anim .dlg-back, html.no-anim .dlg { transition: none; }
+html.no-anim .dlg-back.show.intro .dlg-btn.focus, html.no-anim .dlg-back.show.intro .dlg-btn.focus .key, html.no-anim .dlg-back.show.intro .dlg-btn.focus .swoosh { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .dlg-ribbon span { animation: none; }
   .dlg-back, .dlg { transition: none; }

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Unbound Soundtrack (SteamOS)
+Comment=Start Unbound Soundtrack on SteamOS / Linux (through Proton from Steam)
+Comment[uk]=Запустити Unbound Soundtrack на SteamOS / Linux (через Proton зі Steam)
+Comment[ru]=Запустить Unbound Soundtrack на SteamOS / Linux (через Proton из Steam)
+Icon=media-playback-start
+Exec=bash -c "exec bash \\"\\$(dirname \\"\\$0\\")/app/steamos/start.sh\\" \\"\\$0\\"" %k
+Terminal=false
+Categories=Game;

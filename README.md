@@ -5,13 +5,16 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
 
 - Add your songs (mp3, flac, wav, ogg, m4a) as **new tracks** with your own title and cover — the game's tracks stay.
 - Songs from **YouTube / YT Music**: a link to a song, a playlist or an album, many links at once or a .txt list (via yt-dlp).
-- From **Spotify**: a link to a song, an album or a playlist (up to 100 songs), or a .csv from exportify.app — only the list comes from Spotify, the songs are found and downloaded from YT Music.
-- For each song: the **race start** (17 s cutscene + 3.45 s countdown, the drop hits at GO) with a smooth fade-in, and the **finish** piece with your own fade-out. Zoom and 0.1 s precision.
-- Turn tracks on/off separately for **races**, the **city** and the **garage**; profiles; HIGH / LOW; 30-second previews.
+- From **Spotify** or **Deezer**: a link to a song, an album or a playlist (Spotify: up to 100 songs, or a .csv from exportify.app) — only the list comes from Spotify / Deezer, the songs are found and downloaded from YT Music.
+- For each song: the **race start** (17 s cutscene + 3.45 s countdown, the drop hits at GO) with a smooth fade-in, its own start for **Drift · Takeover**, and the **finish** piece with your own fade-out. Zoom and 0.01 s precision.
+- Your own song on the game's **intro video** (instead of A$AP Rocky).
+- Turn tracks on/off separately for **races**, **drift · takeover**, the **city** and the **garage**; profiles; HIGH / LOW; 30-second previews.
 - Builds **one mod** for Frosty Mod Manager. Game files are not changed. Interface in **14 languages**.
+- **Steam Deck / SteamOS** (since 1.0.6): a separate zip with a launcher — the program runs through Proton from Steam and puts the mod into the game itself, no Frosty Mod Manager needed.
 - **Offline only** — mods are for single player.
 
-**Download:** [**UnboundSoundtrack.zip** (latest)](https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip) · [website](https://kotovskivan.github.io/UnboundSoundtrack/) · [Nexus Mods](https://www.nexusmods.com/needforspeedunbound/mods/671) · [NFSMods](https://nfsmods.xyz/mod/8161) · [NFSAddons](https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html) ·
+**Download:** [**UnboundSoundtrack.zip** (latest, Windows)](https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip) ·
+[**UnboundSoundtrack-1.0.6-SteamOS.zip** (Steam Deck / SteamOS)](https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip) · [website](https://kotovskivan.github.io/UnboundSoundtrack/) · [Nexus Mods](https://www.nexusmods.com/needforspeedunbound/mods/671) · [NFSMods](https://nfsmods.xyz/mod/8161) · [NFSAddons](https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html) ·
 **Guide with screenshots (UA/EN):** [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990)
 
 ## How it works
@@ -23,13 +26,15 @@ Frosty Toolsuite libraries, encodes your songs with the EA audio encoder and wri
 
 | Folder | What |
 |---|---|
-| `src/` | the program (C#) — server, game reading, audio cutting, BC7 cover encoder, sound bank writer, mod writer, YouTube / YT Music (`Yt.cs`) |
-| `web/` | the window: HTML/JS/CSS, texts in 14 languages |
+| `src/` | the program (C#) — server, game reading, audio cutting, BC7 cover encoder, sound bank writer, mod writer, YouTube / YT Music (`Yt.cs`), Spotify / Deezer lists (`Spotify.cs`, `Deezer.cs`), intro video sound (`Intro.cs`), SteamOS / Proton (`Linux.cs`) |
+| `web/` | the window: HTML/JS/CSS, texts in 14 languages; `vendor/` — Ogg Vorbis encoder for the intro (wasm-media-encoders, MIT) |
+| `steamos/` | Steam Deck / SteamOS launcher (`First Launch.desktop` → `start.sh` → the exe through Proton from Steam), its texts in 14 languages, README, `pack-zip.py` |
 | `res/` | icon |
 | `docs/` | README (14 languages) and THIRD-PARTY (shipped in the zip) |
 
 Internet use: the ▶ previews (`api.deezer.com`, the audio streams from Deezer / iTunes) and, only when you add songs by a link,
-YouTube / YT Music (`music.youtube.com` to find the song, `yt-dlp` to download it). Nothing about the user is sent anywhere.
+YouTube / YT Music (`music.youtube.com` to find the song, `yt-dlp` to download it), Spotify / Deezer (only the list of songs:
+Spotify's public embed page, `api.deezer.com`). Nothing about the user is sent anywhere.
 
 ## Build
 
@@ -42,8 +47,9 @@ build.cmd "C:\path\to\Frosty Mod Manager" "C:\path\to\encoder files"
 
 Output: `out\Unbound Soundtrack\` — the same layout as the release zip.
 
-- The first argument is the Frosty Mod Manager folder: `FrostySdk.dll`, `FrostyCore.dll` are compile references;
-  `FrostyHash.dll`, `FrostyModSupport.dll`, `FrostyControls.dll`, `Profiles\NFSUnboundSDK.dll` and `ThirdParty\` are copied next to the exe.
+- The first argument is the Frosty Mod Manager folder: `FrostySdk.dll`, `FrostyCore.dll`, `FrostyModSupport.dll` are compile references
+  (`FrostyModSupport` since 1.0.6 — on SteamOS the program installs the mod itself);
+  they and `FrostyHash.dll`, `FrostyControls.dll`, `Profiles\NFSUnboundSDK.dll`, `ThirdParty\` are copied next to the exe.
 - The second argument (optional) is a folder with the EA audio encoder: `Tool.exe`, `eaxmaenc.dll`, `libatrac9.dll`,
   `libmp3lame.dll`, `msvcr120.dll`. They come from the Sound Editor plugin of Frosty Editor (HarGabt's fork) and are shipped
   unmodified in the release zip (`app\encoder\`) — you can copy them from there.
@@ -52,6 +58,10 @@ Output: `out\Unbound Soundtrack\` — the same layout as the release zip.
 - Not built by `build.cmd`: `app\yt-dlp.exe` ([yt-dlp releases](https://github.com/yt-dlp/yt-dlp/releases)) — copy it from the release zip if you need it.
 - Since 1.0.4 the zip has no Visual C++ installer: if the runtime still fails to load, the program opens Microsoft's download
   ([vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe)).
+- **SteamOS zip** (1.0.6): the same build plus the launcher. Copy `out\Unbound Soundtrack\` to a new folder, put `steamos\start.sh` and
+  `steamos\texts.sh` into its `app\steamos\`, `steamos\First Launch.desktop` next to the exe, replace its `README\` with `steamos\README\`, then
+  `python steamos\pack-zip.py "<that folder>" UnboundSoundtrack-SteamOS.zip` — Linux paths with `/` and the Unix permissions the launcher needs
+  (Windows' own zip writes `\` and Steam Deck's Ark unpacks it into flat files).
 
 ## Executables in the release zip
 
@@ -64,6 +74,41 @@ Output: `out\Unbound Soundtrack\` — the same layout as the release zip.
 
 ## Changelog
 
+- **1.0.6**
+  - New: **Steam Deck / SteamOS** — a separate zip,
+    [`UnboundSoundtrack-1.0.6-SteamOS.zip`](https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip)
+    (the Windows zip is still `UnboundSoundtrack.zip`). Double-click `First Launch` in Desktop Mode: `steamos/start.sh` asks the language,
+    runs the exe through Proton from Steam (prefix in `data/steamos-prefix`) and opens the window as an app window of Chrome / Firefox.
+    Frosty Mod Manager doesn't run under Proton, so the program installs the mod itself (`src/Linux.cs`): `FrostyModSupport` as in FMM's Launch,
+    without starting the game → `ModData/Default` in the game folder; Wine links are turned into real Linux links; the old `ModData` is removed
+    with Linux tools, never followed through links. Game files are not changed. Once — a line in Steam Launch Options
+    (`WINEDLLOVERRIDES="cryptbase=n,b" %command% -dataPath ModData/Default`, the window copies it), then play in Gaming Mode.
+  - New: **your song on the game's intro video** (`src/Intro.cs`). The video blocks stay the game's bytes, the sound is your own Vorbis
+    (encoded in the window by wasm-media-encoders = libvorbis 1.3.7, `web/vendor/`). Whole video, or only instead of A$AP Rocky
+    (the logo sounds stay); the piece on the waveform, Auto volume, fade-in / fade-out. With an intro the mod is about 80 MB bigger. Idea by MtheAX.
+  - Race start: the start piece is preloaded in the music graph (`GraphPatch.Preload`; if that fails, the graph is built as in 1.0.5) —
+    the drop hits GO almost every time, day or night, takeovers too. Switching tracks is quick, two songs no longer overlap;
+    a skipped cutscene — the song jumps to its place and comes in softly.
+  - New place **Drift · Takeover** with its own GO (blue) and fade-in: the takeover cutscene is 21 s with no 3-2-1 countdown.
+    A song in races and drift gets two lanes on the waveform; "= as race" / "= as Takeover" copy the start. Such a song takes two of the ~350 slots.
+    Idea by Nickname4379.
+  - Meetups: your song starts right as you drive into a meetup (the game's `IsInMeetup` → `FreedriveSkipTrack`, next song from the meetup pool).
+  - New: **From Deezer** (`src/Deezer.cs`) — a song, an album or a playlist link (also `link.deezer.com` / `deezer.page.link`). The list comes from the
+    public `api.deezer.com` (no key, no login), the songs from YT Music, as with Spotify.
+  - Window: Unbound Soundtrack intro on start (Space / Esc / click — skip, off in Settings); ⚙ Settings in one place; a panel above the list
+    (search, order, Filter ▾, view); Select + "Actions with selected ▾" (where it plays, on / off everywhere, HIGH / LOW, Volume & fades…, the same start, delete);
+    tile: click — song settings, on / off — the corner button; waveform: wheel — zoom to the cursor, Space + drag — move, Shift + wheel — scroll,
+    finish to 0.01 s; Delete / Delete completely (with the folder, to the Recycle Bin); the program asks before closing with an unsaved song;
+    How it works rewritten with all the keys.
+  - Settings survive a crash or a power cut: `settings.json.bak` is the last good save, a broken file is moved aside.
+  - Fixed: the menu with Build mod disappeared in a narrow window (150 %, Steam Deck); an emoji in a song title broke the build
+    (Frosty's `WriteString` and surrogate pairs); a deleted YouTube song couldn't be downloaded again; a downloaded song didn't show up at once;
+    an extra click turned off the track under the mouse; a held Enter on the first start skipped the language and the terms;
+    the Filter / Actions menus didn't fit at 150 %.
+  - Clear messages instead of errors: a song longer than 20 min, a broken Frosty key, a read-only Music folder, a YouTube channel link,
+    an incomplete Spotify / Deezer link, nothing found. Adding many files can be stopped.
+  - Compatible with UNITE Unbound. yt-dlp 2026.11.23. Text fixes in 14 languages; the README files are in `README\` (English — `README-EN.txt`).
+  - Updating from 1.0.5: unpack 1.0.6 to a new folder, copy `data` and `Music` from the old one, press Build mod again.
 - **1.0.5**
   - Fixed: a long `nfsunbound.key` (16 416 bytes = Key1 16 + Key2 16 + Key3 16384) went whole into AES → `CryptographicException` in `LoadInitfs`.
     Now the first 16 bytes are used, as Frosty does (`Worker.Load`); shorter than 16 bytes → the `noKey` message. Reported by mazidpvt93.
@@ -134,7 +179,8 @@ Third-party parts keep their own licenses — see `docs/THIRD-PARTY.txt`.
 - [Alternate Waves](https://www.nexusmods.com/needforspeedunbound/mods/340), [The Lakeshore Sound](https://nfsmods.xyz/mod/7400),
   [vgmstream](https://github.com/vgmstream/vgmstream) — we learned from them how the game's music works.
 - [Low Rider](https://steamcommunity.com/profiles/76561198421221810) — feedback and suggestions about the game.
-- [MtheAX](https://steamcommunity.com/profiles/76561199074624815) — the idea to zoom the waveform and set GO to 0.1 s.
+- [MtheAX](https://steamcommunity.com/profiles/76561199074624815) — testing, the idea to zoom the waveform and set GO to 0.1 s, and your song on the intro.
+- [Nickname4379](https://www.nexusmods.com/profile/Nickname4379) — the idea of song settings for each event type (Drift · Takeover).
 - [MGS3PLAYER](https://www.nexusmods.com/profile/MGS3PLAYER) — the idea of a volume control for every song.
 - [mazidpvt93](https://www.nexusmods.com/profile/mazidpvt93) — the bug report about the long Frosty key.
 

@@ -70,6 +70,8 @@ class Resp
             case ".jpg": case ".jpeg": return "image/jpeg";
             case ".svg": return "image/svg+xml";
             case ".wav": return "audio/wav";
+            case ".webm": return "video/webm";        // 1.0.6: ролик заставки (окно — прослушка с видео)
+            case ".wasm": return "application/wasm";  // 1.0.6: кодировщик Vorbis (web/vendor/ogg.wasm)
             case ".ico": return "image/x-icon";
             default: return "application/octet-stream";
         }

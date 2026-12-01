@@ -348,7 +348,18 @@ class SbleBank
     const uint VAR_MEM = 0x4E5B3721, VAR_STREAM = 0x678C1CBC, VAR_FIRSTSEG = 0xE4660A62;
     const uint SEG_LEN = 0x6CFCCE5B, SEG_OFF = 0xE8E591DD, CHK_SIZE = 0xDC19107B, CHK_GUID = 0xF4369173;
 
-    public class Piece { public int Value; public long Offset; public float Length; public bool Intro; public Guid MemGuid; public uint MemSize; }
+    public class Piece { public int Value; public long Offset; public float Length; public bool Intro; public float Mark = 17.0f; public Guid MemGuid; public uint MemSize;   // Mark — метка перезапуска куска B после пропуска катсцены (ControlParam, у игры 17,0)
+        public int ShareVar = -1; public ulong ShareId; }   // 24.11 двойник дрифта: строка ссылается на готовый вариант основного трека (звук не копируется)
+    public class Made { public int Var; public ulong Id; }
+
+    // 1.0.6: метка перезапуска куска B у строк банка (ControlParam): from -> to; возвращает, сколько строк поменяно (строки без метки — 0 — не трогаем)
+    public int ShiftMarks(float from, float to)
+    {
+        var v = F(DS_SEL, SEL_INTRO).Vals; ulong a = BitConverter.ToUInt32(BitConverter.GetBytes(from), 0), b = BitConverter.ToUInt32(BitConverter.GetBytes(to), 0); int n = 0;
+        for (int i = 0; i < v.Count; i++) if (v[i] == a) { v[i] = b; n++; }
+        if (n > 0) Restore(F(DS_SEL, SEL_INTRO));
+        return n;
+    }
 
     public long MaxTrack() { return this[DS_SEL].Params.First(p => p.Hash == P_TRACK).Vals.Max(); }
     public int SelRows() { return this[DS_SEL].Count; }
@@ -373,9 +384,11 @@ class SbleBank
         return removed;
     }
 
-    // новый номер трека: строки Selection (по кускам), варианты, сегменты, memory-чанки; весь звук — в одном НОВОМ stream-чанке
-    public void AddSong(int track, List<Piece> pieces, Guid streamGuid, uint streamSize)
+    // новый номер трека: строки Selection (по кускам), варианты, сегменты, memory-чанки; весь звук — в одном НОВОМ stream-чанке.
+    // Кусок с ShareVar (двойник дрифта, 24.11) — только строка Selection на чужой вариант (тот же VariationIndex и ID). Возвращает кусок → вариант.
+    public Dictionary<int, Made> AddSong(int track, List<Piece> pieces, Guid streamGuid, uint streamSize)
     {
+        var made = new Dictionary<int, Made>();
         var sel = this[DS_SEL]; var vr = this[DS_VAR]; var sg = this[DS_SEG]; var ch = this[DS_CHK];
         var trackParams = sel.Params.Where(p => p.Hash == P_TRACK).ToList();
         if (trackParams[0].Vals.Contains(track)) throw new Exception("number " + track + " is already in the bank");
@@ -400,6 +413,19 @@ class SbleBank
         int tsg = (int)F(DS_VAR, VAR_FIRSTSEG).Vals[tv];
         foreach (var pc in pieces.OrderBy(p => p.Value))
         {
+            if (pc.ShareVar >= 0)
+            {
+                if (pc.ShareVar >= vr.Count) throw new Exception("shared variant " + pc.ShareVar + " is not in the bank (" + vr.Count + ")");
+                int pi = pieceVals.IndexOf(pc.Value);
+                if (pi < 0) throw new Exception("piece " + pc.Value + " not in {" + string.Join(",", pieceVals) + "}");
+                F(DS_SEL, SEL_VARIDX).Vals.Add((ulong)pc.ShareVar);
+                F(DS_SEL, SEL_INTRO).Vals.Add(pc.Intro ? (ulong)BitConverter.ToUInt32(BitConverter.GetBytes(pc.Mark), 0) : 0UL);
+                F(DS_SEL, ID).Vals.Add(pc.ShareId);
+                sel.RowKeys.Add(new[] { trackIdx, pi });
+                sel.Count++;
+                made[pc.Value] = new Made { Var = pc.ShareVar, Id = pc.ShareId };
+                continue;
+            }
             int memIdx = ch.Count; AddChunk(pc.MemGuid, pc.MemSize);
             // сегмент
             int segIdx = sg.Count;
@@ -421,12 +447,14 @@ class SbleBank
             int pieceIdx = pieceVals.IndexOf(pc.Value);
             if (pieceIdx < 0) throw new Exception("piece " + pc.Value + " not in {" + string.Join(",", pieceVals) + "}");
             F(DS_SEL, SEL_VARIDX).Vals.Add((ulong)varIdx);
-            F(DS_SEL, SEL_INTRO).Vals.Add(pc.Intro ? (ulong)BitConverter.ToUInt32(BitConverter.GetBytes(17.0f), 0) : 0UL);
+            F(DS_SEL, SEL_INTRO).Vals.Add(pc.Intro ? (ulong)BitConverter.ToUInt32(BitConverter.GetBytes(pc.Mark), 0) : 0UL);
             F(DS_SEL, ID).Vals.Add(id);
             sel.RowKeys.Add(new[] { trackIdx, pieceIdx });
             sel.Count++;
+            made[pc.Value] = new Made { Var = varIdx, Id = id };
         }
         foreach (var ds in new[] { sel, vr, sg, ch }) foreach (var f in ds.Fields) Restore(f);
+        return made;
     }
 
     // ---------------- свой банк (третий, четвертый…) из образца ev02 ----------------

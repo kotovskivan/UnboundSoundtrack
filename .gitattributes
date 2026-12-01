@@ -1,0 +1,3 @@
+# SteamOS launcher (steamos/): bash and the .desktop file need LF line endings, also when the repo is cloned on Windows
+*.sh text eol=lf
+*.desktop text eol=lf

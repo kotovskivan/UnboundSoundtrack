@@ -16,7 +16,15 @@ static class Audio
     // 13.11 Ваня в игре: 21+3 — «шляпа», 17+4 — мимо; 20,65 = замер по самой игре: дроп в куске B у треков игры на 20,3-21,1 с,
     // медиана сильных 20,65 (паспорт игры, «Старт гонки»; tools/frosty-reader/intro_drops.py); 20,65 в игре тоже мимо → Ваня: 20,45
     // (окно: те же числа в web/index.html B_CUT / B_COUNT; ключ кэша куска B содержит B_INTRO — старые куски перекодируются сами)
-    public const double B_CUT = 17.0, B_COUNT = 3.45, B_INTRO = B_CUT + B_COUNT;
+    // 1.0.6 (22.11, тест Вани TEST_PRELOAD — «прелоад помог»): проигрыватели куска B сначала подгружают песню (Buffer) и стартуют через B_LEAD с
+    // после события (Delay, Graph.cs Preload) — разброс старта 0,3–0,9 с ушел. 24.11: голос начинает кусок не с 0, а с B_LEAD (смещение [100]) —
+    // дроп по-прежнему на 20,45 с после события у всех: и у своих песен, и у треков игры (их куски B не перекодировать). Первая секунда куска не звучит.
+    public const double B_CUT = 17.0, B_COUNT = 3.45, B_LEAD = 1.0, B_INTRO = B_CUT + B_COUNT;
+    // старт «Дрифт · Takeover» (кусок D, 24.11): катсцена тейковера / дрифта `sq_g_events_intro_speedcross_rt` (и `…_pratice_rt`) = 21,0 с, отсчета нет —
+    // старт сразу по концу катсцены. До 24.11 кусок D резали как гоночный (20,45): с предзагрузкой разброс ушел, и дроп стал на 0,55 с раньше старта
+    // (Ваня в игре 24.11: «чуть-чуть не успевало»). Минус: 9 дрифтов Vol.3 с гоночной катсценой и отсчетом — дроп на 0,55 с позже GO.
+    // (окно: то же число — web/index.html D_CUT; ключ кэша куска D содержит D_INTRO — старые куски D перекодируются сами)
+    public const double D_CUT = 21.0, D_INTRO = D_CUT;
 
     // song.wav пишем сами (из браузера приходит готовый PCM), поэтому заголовок простой: 44 байта
     public static void WriteWav(string path, Stream pcm, long bytes)
@@ -90,9 +98,10 @@ static class Audio
 
     // нарастание старта (16.11, Ваня): от тишины до ручки (f с, громкость L), от ручки до GO (g с от начала музыки) — до полной, дальше полная.
     // Та же формула — в окне (web/index.html fadeGain), чтобы прослушка звучала как в игре. Нет нарастания — null.
-    public static Func<double, double> FadeIn(Song s, out double len)
+    public static Func<double, double> FadeIn(Song s, out double len) { return FadeIn(s.drop, s.bFade, s.bLevel, B_INTRO, out len); }
+    public static Func<double, double> FadeIn(double drop, double bFade, double bLevel, double intro, out double len)   // 24.11: тот же расчет для старта дрифта (D, intro = D_INTRO)
     {
-        double g = Math.Min(s.drop, B_INTRO), f = Math.Min(s.bFade, g), L = Math.Max(0, Math.Min(1, s.bLevel));
+        double g = Math.Min(drop, intro), f = Math.Min(bFade, g), L = Math.Max(0, Math.Min(1, bLevel));
         len = 0; if (!(f > 0)) return null;
         len = L < 1 ? g : f;
         return u => u <= 0 ? 0 : u < f ? L * u / f : (L < 1 && u < g ? L + (1 - L) * (u - f) / (g - f) : 1);
@@ -116,6 +125,9 @@ static class Audio
             { "B", w + "|" + s.drop.ToString("0.00") + "|" + B_INTRO.ToString("0.00") + (s.drop < B_INTRO ? "|pad" : "") + (s.bFade > 0 ? "|fi" + s.bFade.ToString("0.00") + (s.bLevel < 1 ? "@" + s.bLevel.ToString("0.00") : "") : "") + V + "|v1" },
             // fo — затухание финиша (16.11): только если не обычные 3 с / ручка опущена — у остальных песен ключ прежний
             { "C", w + "|" + s.outro.ToString("0.00") + "|" + s.cDur.ToString("0.00") + (s.cFade != 3 || s.cLevel < 1 ? "|fo" + s.cFade.ToString("0.00") + "@" + s.cLevel.ToString("0.00") : "") + V + "|v1" } };
+        // D — старт «Дрифт · Takeover» (24.11): свой GO / нарастание (голубая метка); только у песен, включенных в дрифте
+        if (s.Dri())
+            keys["D"] = w + "|" + s.DropD().ToString("0.00") + "|" + D_INTRO.ToString("0.00") + (s.DropD() < D_INTRO ? "|pad" : "") + (s.BFadeD() > 0 ? "|fi" + s.BFadeD().ToString("0.00") + (s.BLevelD() < 1 ? "@" + s.BLevelD().ToString("0.00") : "") : "") + V + "|d1";
         // кэш до 12.11 (один key.txt на три куска, B — с 17 с): A и C из него годятся, B — перекодировать
         string oldFile = Path.Combine(enc, "key.txt");
         string oldKey = string.Join("|", wi.Length, wi.LastWriteTimeUtc.Ticks, s.drop.ToString("0.00"), s.outro.ToString("0.00"), s.cDur.ToString("0.00"), "v1");
@@ -127,7 +139,7 @@ static class Audio
             string kf = Path.Combine(enc, "key_" + k.Key + ".txt");
             bool have = File.Exists(Path.Combine(enc, k.Key + ".sps")) && File.Exists(Path.Combine(enc, k.Key + ".sek"));
             if (have && File.Exists(kf) && File.ReadAllText(kf) == k.Value) continue;
-            if (have && oldOk && k.Key != "B") { File.WriteAllText(kf, k.Value); continue; }
+            if (have && oldOk && (k.Key == "A" || k.Key == "C")) { File.WriteAllText(kf, k.Value); continue; }
             todo.Add(k.Key);
         }
         if (File.Exists(oldFile)) File.Delete(oldFile);
@@ -145,6 +157,7 @@ static class Audio
             if (k == "A") Piece(pcm, 0, -1, Path.Combine(enc, "A.wav"));
             if (k == "B") { double fl; var fi = FadeIn(s, out fl); Piece(pcm, b0, -1, Path.Combine(enc, "B.wav"), Math.Max(0, B_INTRO - s.drop), fi, fl); }   // GO раньше B_INTRO — тишина перед песней
             if (k == "C") { double of; var fo = FadeOut(s, cLen, out of); Piece(pcm, c0, cLen, Path.Combine(enc, "C.wav"), 0, null, 0, fo, of); }
+            if (k == "D") { double fl, dd = s.DropD(); var fi = FadeIn(dd, s.BFadeD(), s.BLevelD(), D_INTRO, out fl); Piece(pcm, Math.Max(0, dd - D_INTRO), -1, Path.Combine(enc, "D.wav"), Math.Max(0, D_INTRO - dd), fi, fl); }
         }
         pcm = null;
         foreach (string k in todo)

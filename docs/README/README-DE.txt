@@ -1,87 +1,49 @@
-﻿UNBOUND SOUNDTRACK  v1.0.5
+﻿UNBOUND SOUNDTRACK  v1.0.6 — WINDOWS
 Deine eigenen Songs in Need for Speed Unbound — als neue Tracks mit eigenen Covern.
-Kostenloses Fan-Tool von Kitivski + Claude. NICHT mit Electronic Arts oder Criterion Games verbunden.
+Kostenloses Fan-Tool von Kitivski + Claude. NICHT verbunden mit Electronic Arts oder Criterion Games.
 Website: https://kotovskivan.github.io/UnboundSoundtrack/
+English — README-EN.txt in diesem Ordner. Übersetzungen mit KI erstellt (Claude). Steam Deck — separater Download auf der Website.
 
-English — README.txt neben dem Programm.
-Übersetzungen mit KI erstellt (Claude).
-
-=====================================================================
-WAS ES MACHT
-  - Spiel-Tracks getrennt für Rennen und Stadt an-/ausschalten.
-  - Eigene Songs (mp3, flac, wav, ogg, m4a) als NEUE Tracks mit eigenem Cover hinzufügen.
-    Die Tracks des Spiels bleiben, wie sie sind.
-  - Songs von YouTube / YT Music: Link zu Song, Playlist oder Album, viele Links auf einmal oder eine .txt-Liste.
-    Ist der Link ein Musikvideo, nimmt das Programm denselben Song von YT Music — ohne Intros und Szenen aus dem Video.
-  - Spotify: Link zu Song, Album oder Playlist (bis zu 100 Songs pro Link; größere Playlists als .csv-Datei von exportify.app).
-    Von Spotify kommt nur die Liste — die Songs selbst werden von YT Music geladen.
-  - Song-Editor: Wellenform zoomen, GO und Ziel auf 0,1 s genau setzen (Pfeiltasten), sanftes Einblenden vor GO, eigenes Ausblenden im Ziel.
-  - Pro Song den Rennstart (17 s Zwischensequenz + 3,45 s Countdown, bei GO kommt der Drop) und das Zielstück einstellen.
-  - HIGH / LOW auf der Karte — wie oft ein Track läuft (das Spiel nimmt zuerst HIGH).
-  - Profile: verschiedene Track-Sets, Umschalten mit einem Klick.
-  - Baut EINEN Mod für den Frosty Mod Manager. Spieldateien bleiben unverändert.
-  - ▶ bei einem Spiel-Track — 30 Sekunden reinhören (Deezer, braucht Internet); YouTube ↗ — der ganze Song.
-  - Das Fenster spricht 14 Sprachen.
+WAS ES KANN
+  - Deine Songs (mp3, flac, wav, ogg, m4a) als NEUE Tracks mit eigenem Cover. Die Tracks des Spiels bleiben.
+  - Songs per Link: YouTube / YT Music, Spotify, Deezer — ein Song, ein Album oder eine Playlist.
+    Von Spotify und Deezer kommt nur die Liste — die Songs selbst werden von YT Music geladen.
+  - Wo jeder Track läuft: Rennen, Drift · Takeover, Stadt, Garage. Spiel-Tracks — an / aus.
+  - Rennstart: der Drop kommt bei GO. Eigenes Stück fürs Ziel, Ein- und Ausblenden.
+  - Intro: dein Song auf dem Intro-Video des Spiels (das mit A$AP Rocky).
+  - Profile — verschiedene Track-Sets mit einem Klick. Das Fenster spricht 14 Sprachen.
+  - Baut EINEN Mod für Frosty Mod Manager. Die Spieldateien bleiben unverändert. Läuft mit Unite.
 
 DU BRAUCHST
-  - Windows 10 oder 11 (Microsoft Edge ist schon eingebaut — das Fenster läuft darauf).
+  - Windows 10 oder 11.
   - Need for Speed Unbound (Steam oder EA app).
-  - Frosty Mod Manager, die Version von HarGabt für NFS Unbound:
-    https://github.com/HarGabt/FrostyToolsuite/releases
-    Starte ihn einmal und wähle das Spiel, bevor du dieses Tool benutzt.
-    Beim ersten Start fragt er nach dem Verschlüsselungsschlüssel des Spiels — NFS Unbound Encryption Key:
+  - Frosty Mod Manager, die Version von HarGabt für NFS Unbound: https://github.com/HarGabt/FrostyToolsuite/releases
+    Starte ihn einmal und wähle das Spiel. Er fragt nach dem Verschlüsselungsschlüssel:
     https://www.nexusmods.com/needforspeedunbound/mods/97
-    Wenn du zum ersten Mal Launch drückst (und nachdem der Ordner ModData gelöscht wurde), fragt Frosty
-    nach Administratorrechten, um Links zu den Spieldaten anzulegen ("New installation detected") —
-    das ist normal, bestätige es.
+    Beim ersten Klick auf Launch will er Administratorrechte ("New installation detected") — zustimmen.
 
 SO GEHT'S
-  1. Entpacke das GANZE Zip in einen normalen Ordner (Desktop, Dokumente, D:\Mods…),
-     nicht nach Program Files.
-  2. Starte "Unbound Soundtrack.exe".
-  3. Wähle die Sprache, nimm die Bedingungen an. Der erste Start liest das Spiel — ein paar Minuten, nur einmal.
-  4. + SONG HINZUFÜGEN → Datei wählen → GO und Ziel setzen → Speichern.
-     Oder ▶ AUS YT MUSIC → Link einfügen (Song, Playlist, Album) → Herunterladen.
-     Alle Songs liegen im Ordner "Music" neben dem Programm, jeder in einem nummerierten Ordner:
-     Music\1\, Music\2\… — die Reihenfolge im Fenster. + SONG HINZUFÜGEN legt den nächsten Ordner selbst an.
-     Von Hand: neuer nummerierter Ordner mit der Musikdatei + einem Bild (jpg, png) fürs Cover;
-     GO und Ziel werden automatisch gesetzt. Ordner gelöscht — der Song verschwindet aus dem Programm.
-     Bild: Name egal, wenn es das einzige im Ordner ist; mehrere — cover.jpg gewinnt. Größe egal (im Spiel 256x256).
-  5. MOD BAUEN. Der Mod erscheint in der Liste des Frosty Mod Manager.
-  6. Im Frosty Mod Manager: hak "Unbound Soundtrack" an, schalte andere Musik-Mods aus, drück Launch.
+  1. Entpacke das GANZE zip in einen normalen Ordner (Desktop, Dokumente, D:\Mods…), nicht in Program Files.
+  2. Starte "Unbound Soundtrack.exe". Warnt Windows ("Unbekannter Herausgeber") — Weitere Informationen → Trotzdem ausführen.
+  3. Sprache → Bedingungen. Der erste Start liest das Spiel ein — ein paar Minuten, nur einmal.
+  4. Songs hinzufügen: + SONG HINZUFÜGEN (Datei) oder Link (YT Music / Spotify / Deezer). GO und Ziel setzen → Speichern.
+     Die Songs liegen im Ordner "Music": Music\1\, Music\2\… — ein Ordner pro Song.
+  5. MOD BAUEN — der Mod erscheint in Frosty Mod Manager.
+  6. Frosty Mod Manager: Haken bei "Unbound Soundtrack" setzen, andere Musik-Mods ausschalten, Launch drücken.
 
 NUR OFFLINE
-  Mods sind fürs Einzelspieler-Spiel. Bevor du online gehst, starte das Spiel ohne Mods.
-  Online mit Mods zu spielen kann zur Sperre deines EA-Kontos führen.
-
-"DER COMPUTER WURDE DURCH WINDOWS GESCHÜTZT" / "UNBEKANNTER HERAUSGEBER"
-  Das Programm ist nicht mit einem kostenpflichtigen Zertifikat signiert, deshalb warnt Windows SmartScreen davor.
-  Klick auf "Weitere Informationen" → "Trotzdem ausführen". Der Quellcode liegt im Ordner "source".
-
-WAS IM ORDNER IST
-  Unbound Soundtrack.exe   das Programm
-  app\web                  das Fenster (Seiten, Texte in 14 Sprachen)
-  app\frosty               Bibliotheken von Frosty Toolsuite — lesen das Spiel, schreiben den Mod (GPL v3)
-  app\encoder              EA-Audio-Encoder aus dem Plugin Sound Editor von Frosty Editor
-  app\yt-dlp.exe           lädt Songs von YouTube / YT Music herunter (Unlicense)
-  source\                  Quellcode dieses Programms (GPL v3)
-  README\                  dieser Text in anderen Sprachen
-  data\                    entsteht beim ersten Start: deine Einstellungen, Songs, Bilder aus DEINEM Spiel, Log
-  Music\                   deine Songs, je ein nummerierter Ordner: Musikdatei, Cover, song.json (Name, GO, Ziel)
-  THIRD-PARTY.txt          was wir nutzen, Autoren, Lizenzen, Links
-  Keine Dateien des Spiels oder von EA dabei: Cover und Hintergründe werden aus deinem eigenen Spiel gelesen.
+  Mods sind für das Einzelspieler-Spiel. Online mit Mods zu spielen kann zur Sperre deines EA-Kontos führen.
 
 WENN ETWAS NICHT GEHT
-  - Das Log ist data\log.txt (Button "Log" im Fenster).
-  - Nach einem Spiel-Update liest das Tool das Spiel von selbst neu ein. Bricht das Bauen mit
-    "Das Spiel hat sich geändert" ab — schau auf der Website nach einer neueren Version.
-  - Neu anfangen: schließ das Programm und lösch den Ordner "data".
-  - Fehler melden: https://forms.gle/StNa4GFZRHckFVpi8  (beschreib, was du gemacht hast, füg das Ende von data\log.txt ein).
+  - Log: data\log.txt (Button "Log" im Fenster).
+  - "Das Spiel hat sich geändert" nach einem Spiel-Update — hol dir eine neuere Version auf der Website.
+  - Neu anfangen: Programm schließen und den Ordner "data" löschen.
+  - Bug melden: https://forms.gle/StNa4GFZRHckFVpi8 (was du gemacht hast + das Ende von data\log.txt).
 
 ENTFERNEN
-  Schalte den Mod im Frosty Mod Manager aus und lösch den Ordner mit dem Programm.
+  Schalte den Mod in Frosty Mod Manager aus und lösche diesen Ordner.
 
 ---------------------------------------------------------------------
 Need for Speed und NFS Unbound sind Marken von Electronic Arts Inc.
-Dieses Tool wurde weder von Electronic Arts noch von Criterion Games erstellt, genehmigt oder unterstützt.
-Credits und Lizenzen: THIRD-PARTY.txt und der Button "Credits" im Programm.
+Nicht von Electronic Arts oder Criterion Games erstellt, genehmigt oder unterstützt.
+Quellcode: Ordner "source" (GPL v3). Credits und Lizenzen: THIRD-PARTY.txt und "Credits" im Programm.

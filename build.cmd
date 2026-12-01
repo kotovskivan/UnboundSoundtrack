@@ -22,7 +22,7 @@ mkdir "%OUT%\app\frosty\Profiles" "%OUT%\app\frosty\ThirdParty" "%OUT%\app\web" 
 
 "%NET%\csc.exe" -nologo -optimize+ -platform:x64 -target:winexe -win32icon:"%HERE%res\app.ico" ^
   -out:"%OUT%\Unbound Soundtrack.exe" ^
-  -r:"%FMM%\FrostySdk.dll" -r:"%FMM%\FrostyCore.dll" ^
+  -r:"%FMM%\FrostySdk.dll" -r:"%FMM%\FrostyCore.dll" -r:"%FMM%\FrostyModSupport.dll" ^
   -r:Microsoft.CSharp.dll -r:System.Web.Extensions.dll -r:System.Drawing.dll -r:System.Windows.Forms.dll -r:System.Management.dll ^
   -r:"%WPF%\PresentationCore.dll" -r:"%WPF%\PresentationFramework.dll" -r:"%WPF%\WindowsBase.dll" -r:System.Xaml.dll ^
   "%HERE%src\*.cs"
@@ -32,7 +32,7 @@ rem Frosty Toolsuite libraries (GPL v3) - to read the game and write the mod
 for %%f in (FrostySdk.dll FrostyCore.dll FrostyHash.dll FrostyModSupport.dll FrostyControls.dll) do copy /y "%FMM%\%%f" "%OUT%\app\frosty\" >nul
 copy /y "%FMM%\Profiles\NFSUnboundSDK.dll" "%OUT%\app\frosty\Profiles\" >nul
 xcopy /y /e /q "%FMM%\ThirdParty" "%OUT%\app\frosty\ThirdParty\" >nul
-rem the window (HTML/JS/CSS) and docs (README.txt + README\ in 13 more languages + THIRD-PARTY.txt)
+rem the window (HTML/JS/CSS) and docs (README\ in 14 languages, English - README-EN.txt; THIRD-PARTY.txt)
 xcopy /y /e /q "%HERE%web" "%OUT%\app\web\" >nul
 xcopy /y /e /q "%HERE%docs" "%OUT%\" >nul
 rem EA audio encoder (optional here): Tool.exe + eaxmaenc.dll + libatrac9.dll + libmp3lame.dll + msvcr120.dll

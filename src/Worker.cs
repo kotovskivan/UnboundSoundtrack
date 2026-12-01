@@ -43,9 +43,19 @@ static class Worker
     const string BANK = "audio/music/event/exc_music_event_02", BANK1 = "audio/music/event/exc_music_event_01";
     const string LOGIC = "audio/music/logic/pf_music_logic";
     const string CONTROL = "audio/music/logic/exc_music_control";   // звуковой граф музыки: список банков в WaveSwitcherNodeData
-    // ГОНКИ — заезды, митапы, тейковеры; МІСТО — свободная езда; ГАРАЖ — гараж (своя галочка с 1.0.2, вопрос Low Rider в Steam 13.11:
+    // 1.0.6 (22.11, TEST_PRELOAD в игре — «попадают почти все треки, даже тейковер дневной»): метка перезапуска куска B после пропуска катсцены.
+    // Гонка — 17,0 (как у игры: перезапуск на «3-2-1»); песня только в «Дрифт · Takeover» — 20,2 (= 17,0 + 3,2: там отсчета нет, перезапуск на «поехал»).
+    // С предзагрузкой (24.11) голос звучит на B_LEAD позже — метка на B_LEAD дальше (18,0 / 21,2), у строк игры тоже (17 -> 18): дроп после пропуска как раньше.
+    // 24.11: кусок D стал длиннее до дропа (Audio.D_INTRO 21,0 вместо 20,45) — метка дрифта на столько же дальше (20,2 -> 20,75, с Lead 21,75):
+    // после пропуска дроп там же, где был; меняется только старт без пропуска.
+    const float MARK_RACE = 17.0f, MARK_DRIFT = 20.2f + (float)(Audio.D_INTRO - Audio.B_INTRO), MARK_GAME = 17.0f;
+    static float Lead { get { return preloadOk ? (float)Audio.B_LEAD : 0f; } }
+    // ГОНКИ — заезды, митапы (и онлайн-зоны Trial Escalation); МІСТО — свободная езда; ГАРАЖ — гараж (своя галочка с 1.0.2, вопрос Low Rider в Steam 13.11:
     // «чтоб какие-то песни играли только в гараже»). История: в 1.0.0a гараж был в RACE (в гараже играли «Гонки», отзыв 12.11), в 1.0.1 — в «Місто».
-    static readonly string[] RACE = { "IsMeetupTrack", "IsEventTrack", "IsTrialEscalationTrack", "IsTakeoverTrack" };
+    // ДРИФТ · TAKEOVER (1.0.6, 21.11): IsTakeoverTrack отдельно — игра берет его пул для GameModeType_SpeedCross, а это тейковеры И дрифт кампании
+    // (реверс 21.11: граф pf_music_logic [159]/[185] + все 1142 ассета режимов, igry/nfs-unbound/rezhimy-zaezdov.tsv). До 1.0.6 поле было в RACE.
+    static readonly string[] RACE = { "IsMeetupTrack", "IsEventTrack", "IsTrialEscalationTrack" };
+    static readonly string[] DRIFT = { "IsTakeoverTrack" };
     static readonly string[] CITY = { "IsFreedriveTrack" };
     static readonly string[] GARAGE = { "IsGarageTrack" };
     const string FREE = "IsFreedriveTrack";   // только для extract (tracks.json, справочно)
@@ -81,6 +91,11 @@ static class Worker
             App.Log("worker start: " + task);
             if (task == "extract") Extract();
             else if (task == "build") Build();
+            else if (task == "apply")   // SteamOS / Linux: только поставить уже собранный мод в игру (после обновления игры / проверка), Linux.cs
+            {
+                Load(); Frosty.Core.Config.Load(Path.Combine(App.FrostyDir, "config.json")); Frosty.Core.App.SelectedProfile = App.Profile;
+                Say("OK " + App.Json.Serialize(Lx.Apply((string)job["game"], (string)job["out"])));
+            }
             else if (task == "bc7test")   // проверка декодера: raw BC7 -> png (сверка с Pillow)
                 foreach (string f in Directory.GetFiles((string)job["dir"], "*.raw"))
                 {
@@ -158,7 +173,7 @@ static class Worker
         // 17.11 баг-репорт Nexus (CryptographicException в LoadInitfs): файл ключа бывает длинный (16 416 Б = Key1 16 + Key2 16 + Key3 16384, как ключ Heat).
         // Frosty Mod Manager берет Key1 = первые 16 байт (SplashWindow.Window_Loaded), мы отдавали в AES весь файл. Теперь как Frosty; 16 Б — один ключ на все три, как было
         byte[] raw = File.ReadAllBytes(keyPath);
-        if (raw.Length < 16) throw new UserError("noKey", fmm);
+        if (raw.Length < 16) throw new UserError("badKey", keyPath);   // 24.11 песочница 1.0.6: файл 5 Б показывал «Frosty не налаштований»
         byte[] key = raw.Take(16).ToArray();
         KeyManager.Instance.AddKey("Key1", key);
         if (raw.Length >= 32 + 0x4000) { KeyManager.Instance.AddKey("Key2", raw.Skip(16).Take(16).ToArray()); KeyManager.Instance.AddKey("Key3", raw.Skip(32).Take(0x4000).ToArray()); }
@@ -166,7 +181,10 @@ static class Worker
         TypeLibrary.Initialize();
         var fs = new FileSystemManager(game.TrimEnd('\\') + "\\");
         foreach (FileSystemSource s in ProfilesLibrary.Sources) fs.AddSource(s.Path, s.SubDirs);
-        fs.Initialize(key);
+        // 29.11 (песочница-2 п.4): ключ нужной длины, но не тот (битая закачка, ключ другой игры) — Frosty бросал CryptographicException «Padding is invalid…»,
+        // окно показывало «Неочікувана помилка» по-английски. Теперь — свое окно «Ключ не підходить» (index.html, keyWrong) с путем к файлу
+        try { fs.Initialize(key); }
+        catch (System.Security.Cryptography.CryptographicException e) { App.Log("key does not fit: " + e.Message); throw new UserError("keyWrong", keyPath); }
         var rm = new ResourceManager(fs); rm.SetLogger(lg); rm.Initialize();
         am = new AssetManager(fs, rm); am.SetLogger(lg);
         am.Initialize(false, null);
@@ -212,6 +230,19 @@ static class Worker
             try { SaveTexture(b[0], Path.Combine(ui, "bg", b[1]), int.Parse(b[2]), b[1].EndsWith(".png")); }
             catch (Exception e) { App.Log("background " + b[0] + ": " + e.Message); }
         }
+        // 1.0.6: ролик заставки — окну (видео: прослушка «как в игре»; звук отдельно: звуки логотипа в режиме «только вместо A$AP»)
+        Say("STEP intro");
+        try
+        {
+            EbxAsset ia; byte[] hv = IntroWebm(out ia);
+            long[] stt = Intro.SelfTest(hv);
+            if (stt[1] > 2) throw new Exception("vorbis times differ by " + stt[1] + " ms");
+            string idir = Path.Combine(ui, "intro"); Directory.CreateDirectory(idir);
+            File.WriteAllBytes(Path.Combine(idir, "hype-audio.webm"), Intro.AudioOnly(hv));
+            File.WriteAllBytes(Path.Combine(idir, "hype.webm"), hv);
+            App.Log("intro: game video " + hv.Length + " B, sound blocks " + stt[0] + " (times within " + stt[1] + " ms)");
+        }
+        catch (Exception e) { App.Log("WARNING intro: " + e.Message); }
         App.WriteJson(Path.Combine(ui, "tracks.json"), new Dictionary<string, object> {
             { "fingerprint", (string)job["fingerprint"] }, { "app", App.Version }, { "tracks", tracks }, { "when", DateTime.Now.ToString("s") } });
         Say("OK {\"tracks\":" + tracks.Count + "}");
@@ -259,22 +290,24 @@ static class Worker
         Say("STEP logic");
         EbxAsset logic = am.GetEbx(am.GetEbxEntry(LOGIC));
         var list = TrackList(logic);
-        int nr = 0, nf = 0, ng = 0;
+        int nr = 0, nf = 0, ng = 0, nd = 0;
         foreach (object t in list)
         {
             if (!Str(t, "TitleId").StartsWith("ID_MUSICTRACK_")) continue;
             bool[] c; if (!choice.TryGetValue(Str(t, "TrackEnumName"), out c) || c.Length < 2) c = new[] { true, true };
-            bool g = c.Length > 3 ? c[3] : c[1];   // [гонки, город, low, гараж]; гаража нет (до 1.0.2) — как город
+            bool g = c.Length > 3 ? c[3] : c[1];   // [гонки, город, low, гараж, дрифт]; гаража нет (до 1.0.2) — как город
+            bool d = c.Length > 4 ? c[4] : c[0];   // дрифта нет (до 1.0.6) — как гонки (раньше «Гонки» ставили и IsTakeoverTrack)
             // включено = High (все включенные треки и свои песни на равных), выключено = Never.
             // Раньше было «как в игре, Never -> Low»: тест Вани — из Siri (Low) и Palace (High) в игре звучал только Palace.
             int pv = c.Length > 2 && c[2] ? 1 : 2;   // приоритет: 2 High (по умолчанию) / 1 Low — Ваня 12.11 (Mid в игре нет: 0 Never, 1 Low, 2 High)
             foreach (string f in RACE) SetEnumInt(t, f, c[0] ? pv : 0);
             foreach (string f in CITY) SetEnumInt(t, f, c[1] ? pv : 0);
             foreach (string f in GARAGE) SetEnumInt(t, f, g ? pv : 0);
+            foreach (string f in DRIFT) SetEnumInt(t, f, d ? pv : 0);
             // у 38 из 72 треков игры IsDirectlySelectable = False (Siri среди них). Тест Вани: из Siri + Palace звучал только Palace (True).
             // Мод перебивает игру: включенный трек — «выбираемый».
-            if (c[0] || c[1] || g) t.GetType().GetProperty("IsDirectlySelectable").SetValue(t, true);
-            if (c[0]) nr++; if (c[1]) nf++; if (g) ng++;
+            if (c[0] || c[1] || g || d) t.GetType().GetProperty("IsDirectlySelectable").SetValue(t, true);
+            if (c[0]) nr++; if (c[1]) nf++; if (g) ng++; if (d) nd++;
         }
         for (int i = 0; i < songs.Count; i++)
         {
@@ -286,14 +319,23 @@ static class Worker
             foreach (string f in RACE) SetEnumInt(nt, f, s.race ? sv : 0);
             foreach (string f in CITY) SetEnumInt(nt, f, s.city ? sv : 0);
             foreach (string f in GARAGE) SetEnumInt(nt, f, s.Gar() ? sv : 0);
-            if (s.race) nr++; if (s.city) nf++; if (s.Gar()) ng++;
+            bool hasTwin = s.numD > 0;   // двойник собран (места в банках хватило)
+            foreach (string f in DRIFT) SetEnumInt(nt, f, s.Dri() && !hasTwin ? sv : 0);   // песня и в гонках, и в дрифте — дрифт у двойника
+            if (s.race) nr++; if (s.city) nf++; if (s.Gar()) ng++; if (s.Dri()) nd++;
             var art = Cover("ui/textures/albumart/t_albumart_oki", "ui/textures/albumart/t_albumart_" + s.trackName.ToLowerInvariant(), CoverPixels(s));
             nt.GetType().GetProperty("AlbumArt").SetValue(nt, new PointerRef(new EbxImportReference { FileGuid = art.Item1, ClassGuid = art.Item2 }));
             logic.AddDependency(art.Item1);
+            if (hasTwin)   // 24.11 двойник «Дрифт · Takeover»: сразу за основным (порядок = номера = строки банка), та же обложка, только IsTakeoverTrack
+            {
+                object dt = AppendTrack(list, "Siri", s.trackNameD, s.numD, gt != "" ? gt : "Track " + s.num, Game(Music.Cut(Clean(s.artist), Music.MaxArtist)));
+                foreach (string f in RACE.Concat(CITY).Concat(GARAGE)) SetEnumInt(dt, f, 0);
+                foreach (string f in DRIFT) SetEnumInt(dt, f, sv);
+                dt.GetType().GetProperty("AlbumArt").SetValue(dt, new PointerRef(new EbxImportReference { FileGuid = art.Item1, ClassGuid = art.Item2 }));
+            }
         }
         // правила повтора движка (MinTracksBetween=5, HighSuitabilityMinTracksBetween=20) рассчитаны на 72 трека.
         // Тест Вани: из 2 включенных (Siri + Palace) везде играл один Palace. Подгоняем под свой плейлист: не больше N-1.
-        int nOn = new[] { nr, nf, ng }.Where(x => x > 0).DefaultIfEmpty(int.MaxValue).Min();   // самый короткий плейлист из трех
+        int nOn = new[] { nr, nf, ng, nd }.Where(x => x > 0).DefaultIfEmpty(int.MaxValue).Min();   // самый короткий плейлист из четырех
         if (nOn != int.MaxValue)
             foreach (object o in logic.Objects)
                 foreach (string f in new[] { "MinTracksBetween", "HighSuitabilityMinTracksBetween" })
@@ -303,13 +345,83 @@ static class Worker
                     if (cur > lim) { pi.SetValue(o, Convert.ChangeType(lim, pi.PropertyType)); App.Log("logic: " + f + " " + cur + " -> " + lim + " (tracks on: " + nOn + ")"); }
                 }
         am.ModifyEbx(LOGIC, logic);
+        // ТОЛЬКО ТЕСТ-МОДЫ (ключ задания стенда, окно его не шлет): лимит рестартов заезда за сессию (Normal 4 / Easy 10 / Hard 2) -> job.retry
+        if (job.ContainsKey("retry"))
+        {
+            const string RS = "gameplay/gamemodes/races/defaultracegamemodesettings";
+            int lim = Convert.ToInt32(job["retry"]); var ra = am.GetEbx(am.GetEbxEntry(RS)); int nset = 0;
+            foreach (object o in ra.Objects)
+            {
+                var pl = o.GetType().GetProperty("DifficultySettings"); if (pl == null) continue;
+                foreach (object it in (System.Collections.IList)pl.GetValue(o)) { var pr = it.GetType().GetProperty("RetryLimitPerSession"); App.Log("test: retry " + it.GetType().GetProperty("Difficulty").GetValue(it) + " " + pr.GetValue(it) + " -> " + lim); pr.SetValue(it, lim); nset++; }
+            }
+            if (nset == 0) throw new Exception("retry limit not found");
+            am.ModifyEbx(RS, ra);
+        }
+        // ТОЛЬКО ТЕСТ-МОДЫ (ключ задания стенда, окно его не шлет): флаг карты «можно телепортироваться» (районы + точки игрока) — job.tp
+        if (job.ContainsKey("tp") && Convert.ToBoolean(job["tp"]))
+        {
+            const string MP = "ui/menu/map/worldmap_poi_model";
+            var ma = am.GetEbx(am.GetEbxEntry(MP)); int nt = 0;
+            foreach (object o in ma.Objects)
+            {
+                var pt = o.GetType().GetProperty("PointsCanBeTeleportedTo"); if (pt == null) continue;
+                App.Log("test: tp " + o.GetType().Name + " " + pt.GetValue(o) + " -> True"); pt.SetValue(o, true); nt++;
+            }
+            if (nt == 0) throw new Exception("map teleport flag not found");
+            am.ModifyEbx(MP, ma);
+            // переменная разработчиков TeleportToAnyPOI (worldmap_main_model [106] -> [71] Or -> [201] Math -> кнопка «Телепорт» на карте, EIAUISecondaryAction)
+            const string TV = "ui/menu/map/tweakable/teleporttoanypoi";
+            var ta = am.GetEbx(am.GetEbxEntry(TV)); int ntv = 0;
+            foreach (object o in ta.Objects)
+            {
+                var pd = o.GetType().GetProperty("DefaultValue"); if (pd == null) continue;
+                FrostySdk.Ebx.CString one = "1"; App.Log("test: TeleportToAnyPOI '" + pd.GetValue(o) + "' -> '1'"); pd.SetValue(o, one); ntv++;
+            }
+            if (ntv == 0) throw new Exception("TeleportToAnyPOI not found");
+            am.ModifyEbx(TV, ta);
+            // кнопка «Телепорт» карты (EntryInputActionHandler «Exit Garage Shortcut/ Teleport», EIAUISecondaryAction) -> клавиша 4
+            // (в меню 4 = ConceptSelectChatSlot3 -> EIAUISelectChatSlot3, слот чат-колеса онлайна; uiinputgraph_inputactionmapsdata [98]/[158])
+            const string WM = "ui/menu/map/worldmap_main_model";
+            var wa = am.GetEbx(am.GetEbxEntry(WM)); int nk = 0;
+            foreach (object o in wa.Objects)
+            {
+                var pa = o.GetType().GetProperty("EntryInputAction"); var pn = o.GetType().GetProperty("InputName"); if (pa == null || pn == null) continue;
+                if (pa.GetValue(o).ToString() != "EIAUISecondaryAction" || !pn.GetValue(o).ToString().Contains("Teleport")) continue;
+                pa.SetValue(o, Enum.Parse(pa.PropertyType, "EIAUISelectChatSlot3")); App.Log("test: map teleport key EIAUISecondaryAction -> EIAUISelectChatSlot3 (4)"); nk++;
+            }
+            if (nk != 1) throw new Exception("map teleport handler: " + nk);
+            am.ModifyEbx(WM, wa);
+        }
+        int nEv = ((IList)PG(logic.RootObject, "EventConnections")).Count;
+        var adds = LogicConns(logic);
+
+        // 3б) заставка (1.0.6): ролик игры + свой звук (окно), ассет как у Alternate Waves
+        string introName = job.ContainsKey("introName") ? job["introName"] as string : null; int introSize = 0; Guid introChunk = Guid.Empty; byte[] introMade = null;
+        if (job.ContainsKey("intro") && job["intro"] is string && File.Exists((string)job["intro"]))
+        {
+            Say("STEP introBuild");
+            byte[] ogg = File.ReadAllBytes((string)job["intro"]);
+            EbxAsset ea; byte[] orig = IntroWebm(out ea);
+            byte[] made = Intro.Mux(orig, ogg); Intro.Check(orig, made, ogg);
+            object root = ea.RootObject;
+            foreach (string p in new[] { "AudioStreams", "VideoStreams" }) ((IList)root.GetType().GetProperty(p).GetValue(root)).Clear();
+            root.GetType().GetProperty("HasAssetFrameInfo").SetValue(root, false);
+            var csz = root.GetType().GetProperty("ChunkSize"); csz.SetValue(root, Convert.ChangeType(made.Length, csz.PropertyType));
+            introChunk = (Guid)root.GetType().GetProperty("ChunkGuid").GetValue(root);
+            if (!am.ModifyChunk(introChunk, made, CompressionType.None, null)) throw new Exception("intro: ModifyChunk failed");
+            am.ModifyEbx(Intro.ASSET, ea);
+            introSize = made.Length; introMade = made;
+            App.Log("intro: " + introName + ", video " + made.Length + " B, chunk " + introChunk);
+        }
 
         // 4) мод
         Say("STEP writeMod");
         var ms = new Frosty.Core.Mod.ModSettings();
         ms.Title = "Unbound Soundtrack"; ms.Author = "Kitivski + Claude"; ms.Category = "Audio"; ms.Version = App.Version; ms.Link = "https://kotovskivan.github.io/UnboundSoundtrack/";   // Frosty Mod Manager показывает ссылку в описании мода
         ms.Description = (job.ContainsKey("preset") ? "Profile: " + Clean((string)job["preset"]) + ". " : "") + (songs.Count > 0 ? "Own songs: " + string.Join(", ", songs.Select(s => Clean(s.artist) + " - " + Clean(s.title))) + ". " : "")
-            + "Tracks in races: " + nr + ", in the city: " + nf + ", in the garage: " + ng + ". Made with Unbound Soundtrack (fan-made, not affiliated with EA).";
+            + "Tracks in races: " + nr + ", in drift / takeover: " + nd + ", in the city: " + nf + ", in the garage: " + ng + ". "
+            + (introSize > 0 ? "Intro video song: " + Clean(introName) + ". " : "") + "Made with Unbound Soundtrack (fan-made, not affiliated with EA).";
         ms.Icon = ModIcon();
         Frosty.Core.Config.Load(Path.Combine(App.FrostyDir, "config.json"));
         Frosty.Core.App.SelectedProfile = App.Profile;
@@ -323,23 +435,76 @@ static class Worker
         {
             Say("STEP writeMod");
             Action undo = null;
-            try { undo = GraphPatch.ReplaceInMod(tmp, CONTROL, graphFixed); GraphPatch.Check(tmp, CONTROL, graphOrig, graphWaves); }
+            try { undo = GraphPatch.ReplaceInMod(tmp, CONTROL, graphFixed); GraphPatch.Check(tmp, CONTROL, graphOrig, graphWaves, graphPreload); }
             catch (Exception e)
             {
                 App.Log("WARNING graph fix in mod failed (pursuit music may be silent): " + e.Message);
                 if (undo != null) undo();   // мод — как записал Frosty (песни играют, погоня может молчать)
             }
         }
+        // 1.0.6: + связи в граф логики (митап, пропуск катсцены), побайтно поверх того, что записал Frosty.
+        // Не вышло — мод как в 1.0.5 (песня митапа — после конца городской; после пропуска в тейковере песня идет с места пропуска — так у игры).
+        if (adds.Count > 0)
+        {
+            Action undo = null;
+            try
+            {
+                byte[] lb = GraphPatch.ModEbx(tmp, LOGIC);
+                for (int j = 0; j < adds.Count; j++) lb = GraphPatch.AddEvent(lb, nEv + j, adds[j].Sc, adds[j].Sev, adds[j].Tc, adds[j].Tev);
+                undo = GraphPatch.ReplaceInMod(tmp, LOGIC, lb);
+                LogicCheck(GraphPatch.ModEbx(tmp, LOGIC), nEv, adds);
+            }
+            catch (Exception e)
+            {
+                App.Log("WARNING logic fix in mod failed (" + string.Join(", ", adds.Select(x => x.What)) + " - as in the game): " + e.Message);
+                if (undo != null) undo();
+            }
+        }
+        if (introSize > 0) IntroCheck(tmp, introChunk, introMade);
         Directory.CreateDirectory(Path.GetDirectoryName(outPath));
         // копия рядом (.part — Mod Manager его не видит) и подмена одним шагом: остановили / вышли посреди копирования — старый мод в Mods цел (Ваня 13.11: «Стоп»)
         string part = outPath + ".part";
         try { File.Copy(tmp, part, true); if (File.Exists(outPath)) File.Replace(part, outPath, null); else File.Move(part, outPath); }
         catch (IOException e) { App.Log("copy mod: " + e.Message); try { File.Delete(part); } catch { } throw new UserError("modLocked", outPath); }
         File.Delete(tmp);
-        Say("OK " + App.Json.Serialize(new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "race", nr }, { "city", nf }, { "garage", ng }, { "songs", songs.Count } }));
+        var ok = new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "race", nr }, { "drift", nd }, { "city", nf }, { "garage", ng }, { "songs", songs.Count }, { "intro", introSize > 0 } };
+        // SteamOS / Linux: Frosty Mod Manager нет — ставим мод в игру сами (ModData\Default + ссылки Linux + CryptBase + реестр игры), Linux.cs
+        object ap; if (job.TryGetValue("apply", out ap) && ap is bool && (bool)ap) foreach (var kv in Lx.Apply((string)job["game"], outPath)) ok[kv.Key] = kv.Value;
+        Say("OK " + App.Json.Serialize(ok));
     }
 
-    static string Clean(string s) { s = (s ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim(); return s.Length > 80 ? s.Substring(0, 80) : s; }
+    // ролик заставки из игры: ассет + байты его чанка (webm)
+    static byte[] IntroWebm(out EbxAsset ea)
+    {
+        EbxAssetEntry ee = am.GetEbxEntry(Intro.ASSET); if (ee == null) throw new UserError("gameChanged", "no " + Intro.ASSET);
+        ea = am.GetEbx(ee); object root = ea.RootObject;
+        if (root.GetType().Name != "MovieTexture2Asset") throw new UserError("gameChanged", "intro: " + root.GetType().Name);
+        Guid g = (Guid)root.GetType().GetProperty("ChunkGuid").GetValue(root);
+        ChunkAssetEntry ce = am.GetChunkEntry(g); if (ce == null) throw new UserError("gameChanged", "intro chunk " + g);
+        using (Stream s = am.GetChunk(ce)) using (var ms = new MemoryStream()) { s.CopyTo(ms); return ms.ToArray(); }
+    }
+    // в готовом моде: чанк ролика = собранный webm байт в байт, ассет без потоков и с ChunkSize = размер
+    static void IntroCheck(string modPath, Guid chunk, byte[] made)
+    {
+        int size = made.Length;
+        using (Stream s = File.OpenRead(modPath))
+        {
+            var r = new Frosty.Core.IO.FrostyModReader(s); r.ReadModDetails();
+            var all = r.ReadResources();
+            var ch = all.Where(x => x.Type == Frosty.Core.Mod.ModResourceType.Chunk && string.Equals(x.Name, chunk.ToString(), StringComparison.OrdinalIgnoreCase)).ToList();
+            if (ch.Count != 1) throw new Exception("intro check: chunk in mod " + ch.Count);
+            byte[] got; using (var cr = new CasReader(new MemoryStream(r.GetResourceData(ch[0])), null)) got = cr.Read();
+            if (!got.SequenceEqual(made)) throw new Exception("intro check: chunk in mod " + got.Length + " B != made " + size + " B");
+        }
+        EbxAsset a; using (var er = EbxReader.CreateReader(new MemoryStream(GraphPatch.ModEbx(modPath, Intro.ASSET)), Frosty.Core.App.FileSystemManager, true)) a = er.ReadAsset<EbxAsset>();
+        object root = a.RootObject;
+        if (Convert.ToBoolean(root.GetType().GetProperty("HasAssetFrameInfo").GetValue(root)) || ((IList)root.GetType().GetProperty("AudioStreams").GetValue(root)).Count != 0
+            || Convert.ToInt64(root.GetType().GetProperty("ChunkSize").GetValue(root)) != size) throw new Exception("intro check: asset");
+        App.Log("intro check: ok, chunk " + size + " B, asset without streams");
+    }
+
+    // 24.11 (песочница 1.0.6): эмодзи 🔥 = суррогатная пара — Frosty NativeWriter.WriteString пишет по символу и падал на всей сборке; выкидываем (на плашке игры их и так нет — Game())
+    static string Clean(string s) { s = new string((s ?? "").Where(c => !char.IsSurrogate(c)).ToArray()).Replace('\r', ' ').Replace('\n', ' ').Trim(); return s.Length > 80 ? s.Substring(0, 80) : s; }
 
     // Текст на плашке в игре — только ASCII: кириллицу и значки шрифт игры / запись строки Frosty не проверены (Ваня: «давай транслитировать»).
     // Кириллица → латиница (укр. транслит), буквы с диакритикой → без нее (ë → e, ł → l), остальное (эмодзи, †) — выкинуть.
@@ -403,7 +568,8 @@ static class Worker
     // свободно песен по строкам Selection (≤ 255 на банк); у своего банка строки образца не считаются — их уберем перед записью
     static int Free(BankWork w) { return (255 - (w.IsNew ? 3 * w.Songs : w.Bank.SelRows())) / 3; }
     // влезет ли песня с этим номером: строки + номер в байт «значение − мин» (ev01 до 270, ev02 до 286, свой банк — от первого своего номера)
-    static bool Fits(BankWork w, int num) { long mn = w.IsNew ? (w.First < 0 ? num : w.First) : w.Bank.MinTrack(); return Free(w) > 0 && num - mn <= 255; }
+    // k — сколько треков подряд (2: песня + двойник дрифта, 24.11 — оба в одном банке, двойник ссылается на звук основного)
+    static bool Fits(BankWork w, int num, int k = 1) { long mn = w.IsNew ? (w.First < 0 ? num : w.First) : w.Bank.MinTrack(); return Free(w) >= k && num + k - 1 - mn <= 255; }
 
     static void SaveBank(BankWork w)
     {
@@ -476,16 +642,43 @@ static class Worker
         App.Log("own bank " + w.Name + ": " + nb.Length + " B, key " + check.Key.ToString("X8") + ", rows " + check.SelRows() + ", songs " + w.Songs + ", numbers " + check.MinTrack() + "-" + check.MaxTrack() + ", file " + w.FileGuid);
     }
     // граф музыки: свои банки — в список узла WaveSwitcherNodeData рядом с ev01 / ev02 / титрами (узел держит банки загруженными)
-    static byte[] graphOrig, graphFixed; static int graphWaves;   // 15.11: граф в мод — байтами игры + банки (Graph.cs), не писателем Frosty
+    static byte[] graphOrig, graphFixed; static int graphWaves; static bool graphPreload, preloadOk;   // 15.11: граф в мод — байтами игры + банки (Graph.cs), не писателем Frosty
+    // 1.0.6: + предзагрузка куска B (Graph.cs Preload). Не вышло — граф без нее (старт как в 1.0.5, только дроп на B_LEAD раньше).
+    static void WithPreload()
+    {
+        graphPreload = false;
+        if (!preloadOk) return;
+        try { graphFixed = GraphPatch.Preload(graphFixed); graphPreload = true; }
+        catch (Exception e) { App.Log("WARNING preload patch failed (start of race music as in 1.0.5): " + e.Message); }
+    }
+    // все песни легли в банки игры (свой банк не нужен): граф музыки все равно в мод — ради предзагрузки; не вышло — не трогаем, как раньше
+    static void PreloadOnly()
+    {
+        graphOrig = graphFixed = null; graphPreload = false;
+        if (!preloadOk) return;
+        try
+        {
+            using (Stream s = am.GetEbxStream(am.GetEbxEntry(CONTROL))) using (var ms = new MemoryStream()) { s.CopyTo(ms); graphOrig = ms.ToArray(); }
+            graphFixed = GraphPatch.Preload(graphOrig); graphPreload = true;
+        }
+        catch (Exception e) { graphFixed = null; App.Log("WARNING preload patch failed (start of race music as in 1.0.5): " + e.Message); return; }
+        EbxAsset g = am.GetEbx(am.GetEbxEntry(CONTROL));
+        object sw = g.Objects.FirstOrDefault(o => o.GetType().Name == "WaveSwitcherNodeData");
+        if (sw == null) { graphFixed = null; graphPreload = false; App.Log("WARNING preload: no WaveSwitcherNodeData"); return; }
+        graphWaves = ((IList)sw.GetType().GetProperty("Waves").GetValue(sw)).Count;
+        am.ModifyEbx(CONTROL, g);   // Frosty кладет граф в мод (бандлы, зависимости), байты потом подменяются нашими (Build)
+        App.Log("graph " + CONTROL + ": no own banks, preload only");
+    }
     static void AddToGraph(List<BankWork> mine)
     {
-        graphOrig = graphFixed = null;
+        graphOrig = graphFixed = null; graphPreload = false;
         try
         {
             using (Stream s = am.GetEbxStream(am.GetEbxEntry(CONTROL))) using (var ms = new MemoryStream()) { s.CopyTo(ms); graphOrig = ms.ToArray(); }
             graphFixed = GraphPatch.Patch(graphOrig, mine.Select(w => Tuple.Create(w.FileGuid, w.Root)).ToList());
         }
         catch (Exception e) { graphFixed = null; App.Log("WARNING graph patch failed, Frosty writes the graph (pursuit music may be silent): " + e.Message); }
+        if (graphFixed != null) WithPreload();
         EbxAsset g = am.GetEbx(am.GetEbxEntry(CONTROL));
         object sw = g.Objects.FirstOrDefault(o => o.GetType().Name == "WaveSwitcherNodeData");
         if (sw == null) throw new UserError("gameChanged", "no WaveSwitcherNodeData");
@@ -523,7 +716,7 @@ static class Worker
             string name = Str(t, "TrackEnumName");
             if (!Str(t, "TitleId").StartsWith("ID_MUSICTRACK_")) continue;
             if (Convert.ToBoolean(t.GetType().GetProperty("IsDirectlySelectable").GetValue(t))) continue;
-            bool[] c; if (!choice.TryGetValue(name, out c) || c.Length < 2 || c[0] || c[1] || (c.Length > 3 && c[3])) continue;   // «только Гараж» — включен, не отдаем
+            bool[] c; if (!choice.TryGetValue(name, out c) || c.Length < 2 || c[0] || c[1] || (c.Length > 3 && c[3]) || (c.Length > 4 && c[4])) continue;   // «только Гараж» / «только Дрифт» — включен, не отдаем
             res.Add(Convert.ToInt64(t.GetType().GetProperty("TrackEnumInt").GetValue(t)));
         }
         return res;
@@ -533,11 +726,18 @@ static class Worker
     static void AddBanks(List<Song> songs, List<string> encDirs, List<long> giveAway)
     {
         Say("STEP bank 0/" + songs.Count);
+        // 1.0.6: предзагрузка встанет в граф? (проба на байтах игры) — от этого метки перезапуска своих песен и строк игры
+        preloadOk = false;
+        try { byte[] gb; using (Stream gs = am.GetEbxStream(am.GetEbxEntry(CONTROL))) using (var gm = new MemoryStream()) { gs.CopyTo(gm); gb = gm.ToArray(); } GraphPatch.Preload(gb); preloadOk = true; }
+        catch (Exception e) { App.Log("WARNING preload not possible (start of race music as in 1.0.5): " + e.Message); }
         var banks = new List<BankWork> { OpenBank(BANK), OpenBank(BANK1) };
+        if (preloadOk)
+            foreach (var w in banks) { int nm = w.Bank.ShiftMarks(MARK_GAME, MARK_GAME + Lead); if (nm > 0) { w.Changed = true; App.Log("bank " + w.Name + ": restart marks " + MARK_GAME + " -> " + (MARK_GAME + Lead) + ", rows " + nm); } }
         if (job.ContainsKey("ev01first") && Convert.ToBoolean(job["ev01first"])) banks.Reverse();   // только для теста ev01 в игре (задание вручную)
+        int need = songs.Sum(s => s.Twin() ? 2 : 1);   // двойники дрифта тоже занимают строки (3 на трек)
         foreach (long t in giveAway)
         {
-            if (banks.Sum(x => Free(x)) >= songs.Count) break;
+            if (banks.Sum(x => Free(x)) >= need) break;
             foreach (var w in banks)
             {
                 if (!w.Bank.Tracks().Contains(t)) continue;
@@ -553,44 +753,69 @@ static class Worker
         {
             var s = songs[i];
             Tell("bank " + (i + 1) + "/" + songs.Count + " · " + Clean(s.title), i, songs.Count);   // самый долгий шаг (~100 с на 277 песен)
-            var w = banks.FirstOrDefault(x => (!newFirst || x.IsNew) && Fits(x, num));
+            bool twin = s.Twin(), dOnly = s.Dri() && !s.race;
+            s.numD = 0; s.trackNameD = null;   // ставим только если двойник встанет в банк
+            var w = banks.FirstOrDefault(x => (!newFirst || x.IsNew) && Fits(x, num, twin ? 2 : 1));
             if (w == null && made < MaxNewBanks) { w = NewBank(made++); banks.Add(w); }
+            // места на двойника нет (сотни песен «и в гонках, и в дрифте») — песня одним треком, как до 24.11: сборка не падает, дрифт со стартом гонки
+            if (w == null && twin) { w = banks.FirstOrDefault(x => (!newFirst || x.IsNew) && Fits(x, num, 1)); if (w != null) { twin = false; App.Log("no room for drift twin: " + Clean(s.title) + " (one track, race start)"); } }
             if (w == null) throw new UserError("tooManySongs", i.ToString());   // влезло i
             if (w.IsNew && w.First < 0) w.First = num;
             s.num = num++;
-            s.trackName = TrackName(s);
-            var stream = new MemoryStream(); var pieces = new List<SbleBank.Piece>();
-            foreach (var k in new[] { Tuple.Create("B", 0, true), Tuple.Create("C", 1, false), Tuple.Create("A", 3, false) })
-            {
-                byte[] a = File.ReadAllBytes(Path.Combine(encDirs[i], k.Item1 + ".sps")), m = File.ReadAllBytes(Path.Combine(encDirs[i], k.Item1 + ".sek"));
-                if (a[0] != 0x48) throw new Exception(k.Item1 + ".sps: not SPS");
-                uint rate = BE32(a, 4) & 0x3FFFF, samples = BE32(a, 8) & 0x1FFFFFFF;
-                if (rate != Audio.SR) throw new Exception("sample rate " + rate);
-                while (stream.Length % 16 != 0) stream.WriteByte(0);
-                long off = stream.Length; stream.Write(a, 0, a.Length);
-                pieces.Add(new SbleBank.Piece { Value = k.Item2, Intro = k.Item3, Offset = off, Length = samples / (float)rate, MemGuid = w.NewChunk(m), MemSize = (uint)m.Length });
-            }
-            byte[] sd = stream.ToArray();
-            w.Bank.AddSong(s.num, pieces, w.NewChunk(sd), (uint)sd.Length);
+            s.trackName = TrackName(s.num, s.title);
+            // кусок старта: песня только в дрифте — дрифтовый (D, метка 20,2), иначе гоночный (B, 17,0); двойник ниже
+            var main = AddPieces(w, encDirs[i], new[] { Tuple.Create(dOnly ? "D" : "B", 0, true), Tuple.Create("C", 1, false), Tuple.Create("A", 3, false) },
+                (dOnly ? MARK_DRIFT : MARK_RACE) + Lead, s.num, s.trackName, null);
             w.Changed = true; w.Songs++;
-            App.Log("song " + s.trackName + " number " + s.num + " -> " + w.Name + ", audio " + sd.Length + " B");
+            // 24.11 двойник «Дрифт · Takeover» (песня и в гонках, и в дрифте): свой номер и кусок старта D (голубая метка, метка 20,2),
+            // финиш и целиком — строки на варианты основного трека (звук не копируется). В логике у него только IsTakeoverTrack, у основного — 0.
+            if (twin)
+            {
+                s.numD = num++;
+                s.trackNameD = TrackName(s.numD, s.title);
+                AddPieces(w, encDirs[i], new[] { Tuple.Create("D", 0, true) }, MARK_DRIFT + Lead, s.numD, s.trackNameD + " (drift twin)", main);
+                w.Songs++;
+            }
         }
         foreach (var w in banks) if (w.IsNew) SaveNewBank(w); else if (w.Changed) SaveBank(w);
         var mine = banks.Where(w => w.IsNew).ToList();
-        if (mine.Count > 0) AddToGraph(mine);
+        if (mine.Count > 0) AddToGraph(mine); else PreloadOnly();
     }
 
-    static string TrackName(Song s)
+    // куски в банк: файлы enc\<X>.sps / .sek → один stream-чанк + memory-чанки. share — варианты основного трека: двойник дрифта (24.11)
+    // берет у него финиш (1) и целиком (3) строками на те же варианты, свой — только кусок старта
+    static Dictionary<int, SbleBank.Made> AddPieces(BankWork w, string enc, Tuple<string, int, bool>[] files, float mark, int num, string name, Dictionary<int, SbleBank.Made> share)
+    {
+        var stream = new MemoryStream(); var pieces = new List<SbleBank.Piece>();
+        foreach (var k in files)
+        {
+            byte[] a = File.ReadAllBytes(Path.Combine(enc, k.Item1 + ".sps")), m = File.ReadAllBytes(Path.Combine(enc, k.Item1 + ".sek"));
+            if (a[0] != 0x48) throw new Exception(k.Item1 + ".sps: not SPS");
+            uint rate = BE32(a, 4) & 0x3FFFF, samples = BE32(a, 8) & 0x1FFFFFFF;
+            if (rate != Audio.SR) throw new Exception("sample rate " + rate);
+            while (stream.Length % 16 != 0) stream.WriteByte(0);
+            long off = stream.Length; stream.Write(a, 0, a.Length);
+            pieces.Add(new SbleBank.Piece { Value = k.Item2, Intro = k.Item3, Mark = mark, Offset = off, Length = samples / (float)rate, MemGuid = w.NewChunk(m), MemSize = (uint)m.Length });
+        }
+        if (share != null)
+            foreach (int v in new[] { 1, 3 }) pieces.Add(new SbleBank.Piece { Value = v, Intro = false, Mark = mark, ShareVar = share[v].Var, ShareId = share[v].Id });
+        byte[] sd = stream.ToArray();
+        var made = w.Bank.AddSong(num, pieces, w.NewChunk(sd), (uint)sd.Length);
+        App.Log("song " + name + " number " + num + " -> " + w.Name + ", audio " + sd.Length + " B" + (share != null ? ", finish + full = variants of " + (num - 1) : ""));
+        return made;
+    }
+
+    static string TrackName(int num, string title)
     {
         var sb = new StringBuilder();
         bool up = true;
-        foreach (char ch in (s.title ?? ""))
+        foreach (char ch in (title ?? ""))
         {
             if ((ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) { sb.Append(up ? char.ToUpperInvariant(ch) : ch); up = false; }
             else up = true;
             if (sb.Length >= 24) break;
         }
-        return "US" + s.num + (sb.Length > 0 ? "_" + sb : "");
+        return "US" + num + (sb.Length > 0 ? "_" + sb : "");
     }
 
     static uint BE32(byte[] b, int o) { return (uint)(b[o] << 24 | b[o + 1] << 16 | b[o + 2] << 8 | b[o + 3]); }
@@ -623,6 +848,108 @@ static class Worker
     }
 
     // ---------- pf_music_logic ----------
+    // Митап (1.0.6, тест Вани 22.11 — «работает»). У игры при въезде в митап песня не меняется: флаг «в митапе» читается, только когда выбирают
+    // следующую песню (после конца городской). Узел CompareBool (Bool <- SchematicChannel.IsInMeetup, TriggerOnPropertyChange) шлет OnTrue при въезде,
+    // но OnTrue идет только в Bool.SetTrue. Дописываем OnTrue -> MusicStateControl.FreedriveSkipTrack (как кнопка «следующая песня»):
+    // следующая — уже из пула митапа (IsMeetupTrack = место «Гонки»). Связь — последняя в массиве, после SetTrue.
+    // Узлы — по примете, не по номеру: связь свойства IsInMeetup -> CompareBool.Bool; хеши — из графа игры 1.0.8.2549 (дамп igry/nfs-unbound/graf-muzyki/).
+    const uint EV_ONTRUE = 0xaa8e5552, EV_SKIP = 0x1b3ddf53;
+    const int F_ISINMEETUP = 0x2fe5d684, F_BOOL = 0x7c80c0cb;
+    static object PG(object o, string n) { return o.GetType().GetProperty(n).GetValue(o); }
+    static object Inner(object o, string n) { object v = PG(o, n); if (!(v is PointerRef)) return null; var r = (PointerRef)v; return r.Type == PointerRefType.Internal ? r.Internal : null; }
+    static uint EvId(object c, string n) { return unchecked((uint)Convert.ToInt32(PG(PG(c, n), "Id"))); }
+    static object MeetupCompare(EbxAsset a)
+    {
+        var pc = ((IList)PG(a.RootObject, "PropertyConnections")).Cast<object>();
+        var hit = pc.Where(c => Convert.ToInt32(PG(c, "SourceFieldId")) == F_ISINMEETUP && Convert.ToInt32(PG(c, "TargetFieldId")) == F_BOOL)
+                    .Select(c => Inner(c, "Target")).Where(o => o != null && o.GetType().Name == "CompareBoolEntityData").Distinct().ToList();
+        if (hit.Count != 1) throw new Exception("meetup CompareBool found " + hit.Count);
+        return hit[0];
+    }
+    // {номер связи «митап.OnTrue», номер связи «-> MusicStateControl.FreedriveSkipTrack», всего связей} или null (тогда без правки)
+    static int[] MeetupConns(EbxAsset a)
+    {
+        try
+        {
+            object cmp = MeetupCompare(a);
+            var ev = (IList)PG(a.RootObject, "EventConnections");
+            int sc = -1, tc = -1;
+            for (int i = 0; i < ev.Count; i++)
+            {
+                object c = ev[i], s = Inner(c, "Source"), t = Inner(c, "Target");
+                if (s == cmp && EvId(c, "SourceEvent") == EV_ONTRUE)
+                {
+                    if (EvId(c, "TargetEvent") == EV_SKIP) throw new Exception("already in the graph");
+                    if (sc < 0) sc = i;
+                }
+                if (tc < 0 && EvId(c, "TargetEvent") == EV_SKIP && t != null && t.GetType().Name == "MusicStateControlEntityData") tc = i;
+            }
+            if (sc < 0 || tc < 0) throw new Exception("connections: OnTrue #" + sc + ", skip #" + tc);
+            App.Log("meetup: OnTrue #" + sc + ", skip #" + tc + ", connections " + ev.Count);
+            return new[] { sc, tc, ev.Count };
+        }
+        catch (Exception e) { App.Log("WARNING meetup fix skipped: " + e.Message); return null; }
+    }
+    // Пропуск катсцены (1.0.6, TEST_SKIP 22.11 — «работает»; вошел в TEST_PRELOAD). Перезапуск куска B после пропуска — калитка EventGate
+    // (у игры [273]: Out -> LegacySound 0xae5611b2 = кусок B с метки), в нее идет RaceStartCountdown. У 23 тейковеров и 13 дрифтов отсчета нет
+    // (UseStartCountdown = False) -> перезапуска нет -> песня шла с места пропуска. +2 связи: InProgress (0xb5d4d6ea) -> калитка.In
+    // (без отсчета перезапуск на «поехал») и калитка.Out -> калитка.Close (пропускает одно событие: в гонке с отсчетом InProgress уже не пройдет).
+    const uint EV_INPROGRESS = 0xb5d4d6ea, EV_GATE_IN = 0x00597302, EV_GATE_OUT = 0x0b87df4b, EV_GATE_CLOSE = 0x0cac8853, EV_RESTART_B = 0xae5611b2;
+    class LConn { public int Sc, Tc; public uint Sev, Tev; public string What; }
+    static List<LConn> SkipConns(EbxAsset a)
+    {
+        var r = new List<LConn>();
+        try
+        {
+            var ev = ((IList)PG(a.RootObject, "EventConnections")).Cast<object>().ToList();
+            var gates = ev.Where(c => EvId(c, "TargetEvent") == EV_RESTART_B && Inner(c, "Source") != null && Inner(c, "Source").GetType().Name == "EventGateEntityData")
+                          .Select(c => Inner(c, "Source")).Distinct().ToList();
+            if (gates.Count != 1) throw new Exception("gate found " + gates.Count);
+            object gate = gates[0];
+            Func<Func<object, bool>, int> first = f => ev.FindIndex(c => f(c));
+            int sIn = first(c => EvId(c, "SourceEvent") == EV_INPROGRESS && Inner(c, "Source") != null && Inner(c, "Source").GetType().Name == "InterfaceDescriptorData");
+            int tIn = first(c => Inner(c, "Target") == gate && EvId(c, "TargetEvent") == EV_GATE_IN);
+            int sOut = first(c => Inner(c, "Source") == gate && EvId(c, "SourceEvent") == EV_GATE_OUT);
+            int tClose = first(c => Inner(c, "Target") == gate && EvId(c, "TargetEvent") == EV_GATE_CLOSE);
+            if (sIn < 0 || tIn < 0 || sOut < 0 || tClose < 0) throw new Exception("connections: InProgress #" + sIn + ", gate.In #" + tIn + ", gate.Out #" + sOut + ", gate.Close #" + tClose);
+            if (ev.Any(c => Inner(c, "Source") == Inner(ev[sIn], "Source") && EvId(c, "SourceEvent") == EV_INPROGRESS && Inner(c, "Target") == gate)) throw new Exception("already in the graph");
+            r.Add(new LConn { Sc = sIn, Sev = EV_INPROGRESS, Tc = tIn, Tev = EV_GATE_IN, What = "skip: InProgress -> gate" });
+            r.Add(new LConn { Sc = sOut, Sev = EV_GATE_OUT, Tc = tClose, Tev = EV_GATE_CLOSE, What = "skip: gate.Out -> gate.Close" });
+            App.Log("skip: InProgress #" + sIn + ", gate.In #" + tIn + ", gate.Out #" + sOut + ", gate.Close #" + tClose);
+        }
+        catch (Exception e) { App.Log("WARNING skip fix skipped: " + e.Message); r.Clear(); }
+        return r;
+    }
+    // все дописываемые связи логики: митап + пропуск катсцены
+    static List<LConn> LogicConns(EbxAsset a)
+    {
+        var r = new List<LConn>();
+        int[] meet = MeetupConns(a);
+        if (meet != null) r.Add(new LConn { Sc = meet[0], Sev = EV_ONTRUE, Tc = meet[1], Tev = EV_SKIP, What = "meetup" });
+        r.AddRange(SkipConns(a));
+        return r;
+    }
+    // граф из мода читается Frosty; связей больше на adds.Count; новые (в конце, по порядку) = Source связи Sc . Sev -> Target связи Tc . Tev
+    static void LogicCheck(byte[] data, int count, List<LConn> adds)
+    {
+        EbxAsset a; using (var er = EbxReader.CreateReader(new MemoryStream(data), Frosty.Core.App.FileSystemManager, true)) a = er.ReadAsset<EbxAsset>();
+        var ev = (IList)PG(a.RootObject, "EventConnections");
+        if (ev.Count != count + adds.Count) throw new Exception("check: connections " + ev.Count + " != " + (count + adds.Count));
+        for (int j = 0; j < adds.Count; j++)
+        {
+            object c = ev[count + j], s = Inner(c, "Source"), t = Inner(c, "Target");
+            if (s == null || t == null || s != Inner(ev[adds[j].Sc], "Source") || t != Inner(ev[adds[j].Tc], "Target") || EvId(c, "SourceEvent") != adds[j].Sev || EvId(c, "TargetEvent") != adds[j].Tev)
+                throw new Exception("check: new connection " + j + " is not " + adds[j].What);
+        }
+        int mi = adds.FindIndex(x => x.What == "meetup");
+        if (mi >= 0)
+        {
+            object m = ev[count + mi];
+            if (Inner(m, "Source") != MeetupCompare(a) || Inner(m, "Target").GetType().Name != "MusicStateControlEntityData") throw new Exception("check: new connection is not meetup -> skip");
+        }
+        App.Log("logic check: ok, connections " + ev.Count + " (" + string.Join(", ", adds.Select(x => x.What)) + ")");
+    }
+
     static IList TrackList(EbxAsset a)
     {
         object ctl = a.Objects.First(o => o.GetType().GetProperty("MusicTrackInfoArray") != null);

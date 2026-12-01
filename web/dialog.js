@@ -4,6 +4,22 @@
 (function () {
   const RIBBON = "UNBOUND SOUNDTRACK / FAN-MADE / NOT AFFILIATED WITH EA / KITIVSKI + CLAUDE / ";
 
+  // 29.11 (песочница-2 п.2): «клик-щит». Клик, который закрыл окно / меню / интро / панель песни, дальше не идет — и повторные (двойной, тройной клик) тоже:
+  // пока клики идут чаще ms, щит продлевается. Было: окно уходило, второй клик попадал в плитку под мышью и молча выключал трек / открывал чужую песню.
+  // Ест только настоящие клики мыши (isTrusted, у click — detail > 0): el.click() из кода и Enter / Space на кнопке (detail 0) проходят.
+  // gesture — щит с нажатия (pointerdown): съесть и его click, даже если кнопку держали дольше ms
+  let eatUntil = 0, eatMs = 400, eatTill = false;
+  window.eatClicks = (ms = 400, gesture = false) => { eatMs = ms; eatUntil = Math.max(eatUntil, performance.now() + ms); eatTill = gesture; };
+  const eat = e => {
+    if (!e.isTrusted || (e.type === "click" && !e.detail)) return;
+    const now = performance.now(), down = e.type === "pointerdown" || e.type === "mousedown";
+    if (now < eatUntil) { if (down) { eatUntil = now + eatMs; eatTill = true; } if (e.type === "click") eatTill = false; }
+    else if (eatTill && !down) { if (e.type === "click") eatTill = false; }
+    else { if (e.type === "pointerdown") eatTill = false; return; }
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  };
+  ["pointerdown", "mousedown", "pointerup", "mouseup", "click", "dblclick", "auxclick", "contextmenu"].forEach(t => addEventListener(t, eat, true));
+
   function rnd(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
   // фон полосы: шум, зеленые брызги по краям, крестики справа внизу
@@ -56,7 +72,8 @@
   // Яркий (серый) кадр — один на переход (правило против эпилепсии). prefers-reduced-motion — без глитча.
   // 18.11 ~01:30 Ваня: «туда (разделы слева, редактор песни) тоже добавить; 2 типа как в прототипе, чтоб чередовались» — по очереди xp / swap,
   // свой счет у окон (dlg), разделов (grid), редактора (rpan) — отдельно для открытия и закрытия. Яркие кадры (серый, синий/лайм) — не чаще раза в секунду.
-  const GL = window.GL = { variant: null, slow: 1, manual: false, n: {}, brightAt: -1e9, brightRun: null };   // variant: null — по очереди; manual — шаг кадров вручную GL.next() (скрипты проверки)
+  const GL = window.GL = { variant: null, slow: 1, manual: false, n: {}, brightAt: -1e9, brightRun: null, off: false };   // variant: null — по очереди; manual — шаг кадров вручную GL.next() (скрипты проверки)
+  // off — кнопка «Анімації» в шапке выключила (21.11, MtheAX в Steam: «дуже швидко починають дратувати зір»): как prefers-reduced-motion, плюс html.no-anim в CSS
   const reduced = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   const PAL = ["#b6ff1a", "#ff2e88", "#2fe6ff", "#f4f4f0", "#2b2bff", "#ffe600"];
   let svgDone = false;
@@ -133,7 +150,7 @@
         A => A.hide()]
     }
   };
-  const glOn = () => !reduced();
+  const glOn = () => !GL.off && !reduced();
   // сцена: окно (копии внутри .dlg) или область страницы (сетка, редактор): слой .gl-ov поверх по месту на экране,
   // в копиях — только видимые дети, поставленные туда же, где они на экране (прокрутка и сотни плиток не мешают)
   function stageDlg(dlg) { return { W: dlg.clientWidth, H: dlg.clientHeight, fx: [dlg], host: dlg, ghost: () => makeGhost(dlg), done() {} }; }
@@ -236,15 +253,22 @@
   window.glitchArea = (el, kind, cb, key) => glitch(el, kind, cb, { area: true, key });
   // открыть: окно встает сразу (без въезда), глитч поверх; intro — кнопка в фокусе разгорается после глитча (dialog.css)
   function openFx(back) {
+    // 29.11 (песочница SteamOS, находка 2): окно закрыли раньше первого кадра (hideBusy сразу за showBusy — все файлы пачки битые) —
+    // не открывать снова: иначе .show возвращался, глитч «in» гасил глитч «out» без колбэка и окно висело навсегда, пропуская клики насквозь
+    if (back._closing) return;
     back.classList.add("show", "intro");
     setTimeout(() => back.classList.remove("intro"), 800);
     glitch(back.querySelector(".dlg"), "in");
   }
   // закрыть: глитч, потом окно спрятано (не проявляется снова, пока гаснет фон) → cb
   function closeFx(back, cb) {
+    back._closing = true;
     back.style.pointerEvents = "none";
     const dlg = back.querySelector(".dlg"), on = glOn();
-    glitch(dlg, "out", () => { if (on) dlg.style.opacity = "0"; cb(); });
+    let fired = false;
+    const fin = () => { if (fired) return; fired = true; if (on) dlg.style.opacity = "0"; cb(); };
+    glitch(dlg, "out", fin);
+    if (!GL.manual) setTimeout(fin, 1000 * GL.slow);   // 29.11: запас — если глитч «out» погасили (новый глитч на том же окне), окно все равно уходит (сам глитч ≈ 0,1 с)
   }
 
   window.askYesNo = function (o) {
@@ -273,17 +297,33 @@
       const done = v => {
         document.removeEventListener("keydown", key, true); window.removeEventListener("resize", repaint);
         closeFx(back, () => { back.classList.remove("show"); setTimeout(() => back.remove(), 200); });
+        window.eatClicks();   // 29.11: второй клик двойного по кнопке окна — не в то, что под окном (и не в кнопку следующего окна)
         resolve(v);   // сразу: следующее окно открывается поверх, пока это уходит глитчем — «переключение»
+      };
+      // 29.11 (песочница-1 1.0.6, находка 8 — Ваня: «критическая ошибка»): Enter ×6 при первом запуске проскакивал язык и соглашение.
+      // Зажатую клавишу (e.repeat) окно не принимает никогда; o.keyDelay (мс) — Enter / Space не принимать первые keyDelay после появления окна,
+      // и пока их жмут чаще keyDelay (каждое лишнее нажатие продлевает); мышь — сразу
+      const t0 = performance.now(); let kLast = 0;
+      const keyTooSoon = e => {
+        if (e.repeat) return true;
+        if (!o.keyDelay) return false;
+        const now = performance.now();
+        if (now - Math.max(t0, kLast) < o.keyDelay) { kLast = now; return true; }
+        return false;
       };
       const key = e => {
         if (e.target && e.target.tagName === "INPUT" && e.key !== "Escape") return;   // поле ввода внутри окна — клавиши его
         // переключатель языка поверх первых окон (R1-05): Esc закрывает список языков, Enter открывает его — не «Вийти» / не кнопка окна
         if (document.querySelector(".lsel.open") || (e.target && e.target.closest && e.target.closest(".lang"))) return;
-        if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Tab") { e.preventDefault(); focus(cur + (e.key === "ArrowLeft" || e.shiftKey ? -1 : 1)); }
-        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); done(btns[cur].val); }
-        else if (e.key === "Escape" && btns.length > 1) { e.preventDefault(); done(false); }
+        if (["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown", "Tab"].includes(e.key)) { e.preventDefault(); focus(cur + (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.shiftKey ? -1 : 1)); }   // 1.0.6: ↑↓ тоже (как в HP)
+        else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!keyTooSoon(e)) press(btns[cur].val); }
+        // 24.11 (песочница 1.0.6): Esc закрывает и окна с одной кнопкой (справка, «Дякуємо», «Спочатку додай пісню») — как ее нажатие;
+        // o.esc — что вернуть на Esc, если «нет» окна что-то делает (ошибка: «Відкрити лог» — Esc его не открывает)
+        else if (e.key === "Escape") { e.preventDefault(); done(o.esc !== undefined ? o.esc : btns.length > 1 ? false : btns[0].val); }
       };
-      els.forEach((e, i) => { e.addEventListener("mouseenter", () => focus(i)); e.addEventListener("click", () => done(btns[i].val)); });
+      // o.canClose(v) — окно со своим полем: false — не закрывать (24.11: Enter в окне Deezer до курсора в поле закрывал его с пустым списком)
+      const press = v => { if (v && o.canClose && !o.canClose(v)) return; done(v); };
+      els.forEach((e, i) => { e.addEventListener("mouseenter", () => focus(i)); e.addEventListener("click", () => press(btns[i].val)); });
       document.addEventListener("keydown", key, true);
       const cv = back.querySelector(".dlg-fx"), repaint = () => paintFx(cv);
       window.addEventListener("resize", repaint);

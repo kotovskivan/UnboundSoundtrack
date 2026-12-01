@@ -13,7 +13,7 @@ using System.Web.Script.Serialization;
 
 static class App
 {
-    public const string Version = "1.0.5";
+    public const string Version = "1.0.6";
     public const string Profile = "NeedForSpeedUnbound";
     public static string Root, AppDir, WebDir, FrostyDir, EncDir, DataDir, SongsDir, UiDir, LogPath, MusicDir;
     public static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue, RecursionLimit = 64 };
@@ -96,11 +96,14 @@ static class App
         catch { }
     }
 
-    public static void WriteJson(string path, object o)
+    // bak — куда положить прошлый файл (третий аргумент File.Replace; сейчас только settings.json — Settings.Save). Не вышло с копией — пишем без нее, как раньше
+    public static void WriteJson(string path, object o, string bak = null)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path));
         string tmp = path + ".tmp";
-        File.WriteAllText(tmp, Json.Serialize(o), new UTF8Encoding(false));
+        byte[] data = new UTF8Encoding(false).GetBytes(Json.Serialize(o));
+        using (var f = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None)) { f.Write(data, 0, data.Length); f.Flush(true); }   // на диск до замены: выключили свет — не остаются нули (29.11, +1 мс)
+        if (bak != null && File.Exists(path)) try { File.Replace(tmp, path, bak); return; } catch (Exception e) { Log("json " + path + ": no backup (" + e.Message + ")"); }
         if (File.Exists(path)) File.Replace(tmp, path, null); else File.Move(tmp, path);
     }
     public static T ReadJson<T>(string path) where T : class
@@ -124,6 +127,20 @@ class Song
     public bool low;             // приоритет в игре: false — High (по умолчанию), true — Low (играет редко: движок сначала ищет High)
     public bool? garage;         // гараж (IsGarageTrack) — своя галочка с 1.0.2; null = песня сохранена до 1.0.2 → как city (тогда «Місто» = город + гараж)
     public bool Gar() { return garage ?? city; }   // метод, не свойство: JavaScriptSerializer не пишет его в settings.json
+    // 21.11 (1.0.6, Ваня: «давай В»): «Дрифт · Takeover» — IsTakeoverTrack. В игре тейковеры И дрифт кампании — один режим GameModeType_SpeedCross,
+    // граф pf_music_logic берет для него пул Takeover (реверс 21.11, паспорт игры). null = песня сохранена до 1.0.6 → как race (раньше «Гонки» ставили и это поле)
+    public bool? drift;
+    public bool Dri() { return drift ?? race; }
+    // 24.11 (Ваня: «у тейковер и дрифт свой старт… если песня включена везде — дублируется со своими настройками»): старт «Дрифт · Takeover» —
+    // свой GO и нарастание (голубая метка в окне). null = как у гонки (у старых песен ничего не меняется). Песня и в гонках, и в дрифте — в мод
+    // идет двойник-трек со своим куском старта (Worker, финиш и целиком — общие с основным); только в дрифте — один трек с этим стартом.
+    public double? dropD, bFadeD, bLevelD;
+    public double DropD() { return dropD ?? drop; }
+    public double BFadeD() { return bFadeD ?? bFade; }
+    public double BLevelD() { return bLevelD ?? bLevel; }
+    public bool Twin() { return race && Dri(); }
+    public int numD;             // номер и имя двойника (ставит сборка)
+    public string trackNameD;
     public string src, asig, isig;   // песня из папки Music: путь звука относительно Music, подписи звука и картинки (размер:время)
     public long added;
     public int num;              // номер трека в игре (ставит сборка: 140, 141…)
@@ -134,9 +151,21 @@ class Song
 class Preset
 {
     public string id, name;
-    // [гонки, город, low, гараж]: low нет = High; гаража нет (сохранено до 1.0.2) = как город
-    public Dictionary<string, bool[]> choice = new Dictionary<string, bool[]>();   // слот игры -> [гонки, город, low, гараж]
-    public Dictionary<string, bool[]> songs = new Dictionary<string, bool[]>();    // id своей песни -> [гонки, город, low, гараж]; нет в списке = выключена
+    // [гонки, город, low, гараж, дрифт]: low нет = High; гаража нет (сохранено до 1.0.2) = как город; дрифта нет (до 1.0.6) = как гонки
+    public Dictionary<string, bool[]> choice = new Dictionary<string, bool[]>();   // слот игры -> [гонки, город, low, гараж, дрифт]
+    public Dictionary<string, bool[]> songs = new Dictionary<string, bool[]>();    // id своей песни -> [гонки, город, low, гараж, дрифт]; нет в списке = выключена
+}
+
+// 1.0.6: своя песня на заставке игры (ролик перед лого, Intro.cs). Звук готовит окно (смесь + Vorbis) при «Зберегти» -> data/intro/intro.ogg.
+class IntroSet
+{
+    public string song, title, artist;   // своя песня (название — на случай, если песню потом удалят: звук заставки уже готов)
+    public string mode = "all";          // "all" — весь ролик своя песня; "asap" — только вместо A$AP (звуки логотипа до bound остаются)
+    public double start, vol = 1, bound = 15.0, fade = 1.5, cross = 0.3;   // откуда в песне (с), громкость (множитель), граница (с), затухание в конце (с), переход (с)
+    public double inLv = 1, outLv = 1;   // 24.11: высота ручек нарастания / затухания на волне окна (0–1; 1 — наверху), как у музыки
+    public bool on = true;               // в мод (выкл — настройки остаются, ролик в игре как был)
+    public bool auto = true;             // громкость «АВТО» (как A$AP в ролике) — окно пересчитывает под песню
+    public long saved;                   // когда сохранено (окно — ключ кэша)
 }
 
 class Settings
@@ -154,15 +183,19 @@ class Settings
     public string lastBuild;
     public string browser;                         // в чем открывать окно: путь exe браузера, "default" — браузер по умолчанию, null — Edge (Ui.OpenWindow)
     public Dictionary<string, string> view;        // вид главного окна: sort / art / where / view (P2-07: localStorage окна каждый запуск новый — порт другой)
+    public IntroSet intro;                         // 1.0.6: заставка (null — не трогаем)
+    public static string IntroOgg { get { return Path.Combine(App.DataDir, "intro", "intro.ogg"); } }
 
     static readonly object l = new object();
     static Settings cur;
     static string P { get { return Path.Combine(App.DataDir, "settings.json"); } }
+    static string Bak { get { return P + ".bak"; } }   // прошлое удачное сохранение (Save)
+    static bool noBak;   // на диске битый settings.json, который не удалось отодвинуть, — первое сохранение без .bak (иначе мусор затрет хорошую копию)
     public static Settings Get()
     {
         lock (l)
         {
-            if (cur == null) cur = App.ReadJson<Settings>(P) ?? new Settings();
+            if (cur == null) { cur = Read(); NoNulls(cur); }
             if (cur.choice == null) cur.choice = new Dictionary<string, bool[]>();
             if (cur.songs == null) cur.songs = new List<Song>();
             if (cur.presets == null) cur.presets = new List<Preset>();
@@ -174,20 +207,92 @@ class Settings
     }
     public Preset Active { get { return presets.Find(p => p.id == activePreset); } }
 
+    // Н1 / Н4 (дебаг 29.11): settings.json битый (0 байт, нули, обрезан, мусор) или пропал посреди сохранения (убили между переименованиями File.Replace) —
+    // битый в сторону (settings.json.bad-<дата>: переименованием, чтобы не попал в .bak), поднимаемся с самого свежего читаемого из .tmp / ~RF*.TMP / .bak.
+    // Нет ни одного — пустые настройки, как раньше. Человеку не говорим, только лог
+    static Settings Read()
+    {
+        string why, from = null;
+        Settings s = Parse(P, out why);
+        bool broken = s == null && File.Exists(P);
+        if (broken)
+        {
+            string bad = P + ".bad-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            for (int i = 2; File.Exists(bad) && i < 100; i++) bad = P + ".bad-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + "-" + i;   // два старта в одну секунду — прошлый .bad не мешает
+            try { File.Move(P, bad); App.Log("settings: settings.json unreadable (" + why + ") - moved to " + Path.GetFileName(bad)); }
+            catch (Exception e) { noBak = true; App.Log("settings: settings.json unreadable (" + why + "), not moved: " + e.Message); }
+        }
+        var rf = new List<string>();   // мусор File.Replace: только файлы с точным началом имени settings.json~RF
+        try { rf = Directory.GetFiles(App.DataDir, "settings.json~RF*.TMP").Where(f => Path.GetFileName(f).StartsWith("settings.json~RF", StringComparison.OrdinalIgnoreCase) && f.EndsWith(".TMP", StringComparison.OrdinalIgnoreCase)).ToList(); } catch { }
+        if (s == null)
+        {
+            var have = new[] { P + ".tmp" }.Concat(rf).Where(File.Exists).ToList();   // следы оборванного сохранения
+            // .bak — только если файл был битый или сохранение оборвали; settings.json просто нет (человек удалил его сам, чтобы начать с нуля) — пустые настройки, как раньше
+            if ((broken || have.Count > 0) && File.Exists(Bak)) have.Add(Bak);
+            foreach (string f in have.OrderByDescending(f => File.GetLastWriteTimeUtc(f)))   // самый свежий, который читается (.tmp может быть недописан)
+                if ((s = Parse(f, out why)) != null) { from = f; break; }
+            if (s != null) App.Log("settings: restored from " + Path.GetFileName(from) + " (saved " + File.GetLastWriteTime(from).ToString("yyyy-MM-dd HH:mm:ss") + ")");
+            else if (broken || have.Count > 0) App.Log("settings: no readable copy" + (have.Count > 0 ? " (" + string.Join(", ", have.Select(Path.GetFileName)) + ")" : "") + " - empty settings");
+        }
+        foreach (string f in rf) if (f != from) try { File.Delete(f); } catch { }   // тот, с которого поднялись, — уберется на следующем старте
+        return s ?? new Settings();
+    }
+    // читается = JSON-объект хотя бы с одним полем; почему нет — в why
+    static Settings Parse(string f, out string why)
+    {
+        why = null;
+        try
+        {
+            if (!File.Exists(f)) { why = "no file"; return null; }
+            string txt = File.ReadAllText(f, Encoding.UTF8);
+            var o = App.Json.DeserializeObject(txt) as Dictionary<string, object>;
+            if (o == null || o.Count == 0) { why = "empty or not an object"; return null; }
+            return App.Json.Deserialize<Settings>(txt);   // не ConvertToType(o): под Wine (wine-mono, Deck) он падает на вложенных объектах — любой свой файл считался битым (29.11)
+        }
+        catch (Exception e) { why = e.Message; return null; }
+    }
+    // Н3 (дебаг 29.11): null внутри songs / choice / presets (и их choice / songs) / skipped (руками, сбой диска) — старт падал FATAL (CleanDrafts, Snapshot); вычищаем при чтении
+    static void NoNulls(Settings s)
+    {
+        int n = (s.songs != null ? s.songs.RemoveAll(x => x == null) : 0) + (s.skipped != null ? s.skipped.RemoveAll(x => x == null) : 0)
+              + (s.presets != null ? s.presets.RemoveAll(x => x == null) : 0) + NoNulls(s.choice);
+        if (s.presets != null)
+            foreach (var p in s.presets)
+            {
+                if (p.choice == null) p.choice = new Dictionary<string, bool[]>();
+                if (p.songs == null) p.songs = new Dictionary<string, bool[]>();
+                n += NoNulls(p.choice) + NoNulls(p.songs);
+            }
+        if (n > 0) App.Log("settings: removed " + n + " null entries");
+    }
+    static int NoNulls(Dictionary<string, bool[]> d)
+    {
+        if (d == null) return 0;
+        var k = d.Where(x => x.Value == null).Select(x => x.Key).ToList();
+        foreach (string x in k) d.Remove(x);
+        return k.Count;
+    }
+    // Н2 (дебаг 29.11): «только чтение» (копия с диска / из бэкапа) — File.Replace падал FATAL на старте; снимаем сами. Не снялось — падает, как раньше
+    static void Rw(string f)
+    {
+        try { var a = File.GetAttributes(f); if ((a & FileAttributes.ReadOnly) != 0) { File.SetAttributes(f, a & ~FileAttributes.ReadOnly); App.Log("settings: read-only removed: " + Path.GetFileName(f)); } }
+        catch { }
+    }
+
     // рабочее состояние -> профиль
     public void Snapshot(Preset p)
     {
         p.choice = choice.ToDictionary(k => k.Key, k => (bool[])k.Value.Clone());
-        p.songs = songs.Where(s => !s.draft).ToDictionary(s => s.id, s => new[] { s.race, s.city, s.low, s.Gar() });
+        p.songs = songs.Where(s => !s.draft).ToDictionary(s => s.id, s => new[] { s.race, s.city, s.low, s.Gar(), s.Dri() });
     }
     // профиль -> рабочее состояние (песни, которых в профиле нет, — выключены, но остаются в библиотеке)
     public void Load(Preset p)
     {
         choice = p.choice.ToDictionary(k => k.Key, k => (bool[])k.Value.Clone());
-        foreach (var s in songs) { bool[] f; if (p.songs.TryGetValue(s.id, out f) && f.Length >= 2) { s.race = f[0]; s.city = f[1]; s.low = f.Length > 2 && f[2]; s.garage = f.Length > 3 ? f[3] : f[1]; } else { s.race = false; s.city = false; s.low = false; s.garage = false; } }
+        foreach (var s in songs) { bool[] f; if (p.songs.TryGetValue(s.id, out f) && f.Length >= 2) { s.race = f[0]; s.city = f[1]; s.low = f.Length > 2 && f[2]; s.garage = f.Length > 3 ? f[3] : f[1]; s.drift = f.Length > 4 ? f[4] : f[0]; } else { s.race = false; s.city = false; s.low = false; s.garage = false; s.drift = false; } }
         activePreset = p.id;
     }
 
-    public static void Save() { lock (l) { var s = Get(); s.Snapshot(s.Active); App.WriteJson(P, s); } }
+    public static void Save() { lock (l) { var s = Get(); s.Snapshot(s.Active); Rw(P); Rw(Bak); App.WriteJson(P, s, noBak ? null : Bak); noBak = false; } }
     public static void Edit(Action<Settings> f) { lock (l) { f(Get()); Save(); } }
 }
