@@ -344,7 +344,6 @@ static class Worker
                     long cur = Convert.ToInt64(pi.GetValue(o)), lim = Math.Max(0, nOn - 1);
                     if (cur > lim) { pi.SetValue(o, Convert.ChangeType(lim, pi.PropertyType)); App.Log("logic: " + f + " " + cur + " -> " + lim + " (tracks on: " + nOn + ")"); }
                 }
-        int cityConns = CityAlways(logic);   // город — список треков при любой настройке «Car Speaker Mode» (02.12); -1 = не вышло, как у игры
         am.ModifyEbx(LOGIC, logic);
         // ТОЛЬКО ТЕСТ-МОДЫ (ключ задания стенда, окно его не шлет): лимит рестартов заезда за сессию (Normal 4 / Easy 10 / Hard 2) -> job.retry
         if (job.ContainsKey("retry"))
@@ -461,9 +460,6 @@ static class Worker
                 if (undo != null) undo();
             }
         }
-        if (cityConns >= 0)
-            try { CityCheck(GraphPatch.ModEbx(tmp, LOGIC), cityConns); }
-            catch (Exception e) { App.Log("WARNING city fix check: " + e.Message); }
         if (introSize > 0) IntroCheck(tmp, introChunk, introMade);
         Directory.CreateDirectory(Path.GetDirectoryName(outPath));
         // копия рядом (.part — Mod Manager его не видит) и подмена одним шагом: остановили / вышли посреди копирования — старый мод в Mods цел (Ваня 13.11: «Стоп»)
@@ -474,6 +470,8 @@ static class Worker
         var ok = new Dictionary<string, object> { { "path", outPath }, { "size", new FileInfo(outPath).Length }, { "race", nr }, { "drift", nd }, { "city", nf }, { "garage", ng }, { "songs", songs.Count }, { "intro", introSize > 0 } };
         // SteamOS / Linux: Frosty Mod Manager нет — ставим мод в игру сами (ModData\Default + ссылки Linux + CryptBase + реестр игры), Linux.cs
         object ap; if (job.TryGetValue("apply", out ap) && ap is bool && (bool)ap) foreach (var kv in Lx.Apply((string)job["game"], outPath)) ok[kv.Key] = kv.Value;
+        // 02.12 (Deck): музыка в городе — настройка игры Car Speaker Mode = Always (у новой установки Dynamic — в городе тишина), CarSpeaker.cs
+        ok["carSpeaker"] = CarSpeaker.Always((string)job["game"]);
         Say("OK " + App.Json.Serialize(ok));
     }
 
@@ -852,74 +850,6 @@ static class Worker
     }
 
     // ---------- pf_music_logic ----------
-    // Город при любой настройке «Car Speaker Mode» (02.12, Deck: «в городе ни одна песня не играет»; гараж и гонки — играют).
-    // Настройка игры GstAudio.CarSpeakerModeEnum: 0 Never / 1 Dynamic (по умолчанию) / 2 Always. В логике: RaceAudioSettingsListener (опция CarSpeakerModeEnum)
-    // -> PropertyCast -> MusicStateControl.FreedriveMusicMode и CompareFloat.A (B = 2: название песни при старте езды и пропуск песни — только при 2).
-    // Только при 2 свободная езда играет список треков (StartFreedrive -> WaveQuery ev01 / ev02, куда ложатся наши песни); при 1 — StartFreedriveDynamic ->
-    // свой банк игры audio/music/freedrivedynamic (наших песен там нет). Ставим «Always» всем: 2 связи PropertyCast -> FreedriveMusicMode / A убраны,
-    // обоим 2 в данных (как у Вани на ПК — у него Always, город / гараж / гонки / погоня проверены в игре). Узлы — по примете (опция, поля), не по номеру.
-    const string CAR_SPEAKER = "CarSpeakerModeEnum";
-    const int F_MUSICMODE = 0x7cd1dbff, F_A = 0x0002b5e4;   // djb2 имен полей FreedriveMusicMode / A (как SourceFieldId / TargetFieldId в графе)
-    const float MUSICMODE_ALWAYS = 2f;
-    static int FId(object c, string n) { return Convert.ToInt32(PG(c, n)); }
-    // {слушатель настроек, PropertyCast} — по опции CarSpeakerModeEnum и связи слушатель.PropertyId -> PropertyCast
-    static object[] CarSpeakerCast(EbxAsset a, IList pc)
-    {
-        var hit = new List<object[]>();
-        foreach (object o in a.Objects)
-        {
-            var pe = o.GetType().GetProperty("EnumProfileOptions"); if (pe == null) continue;
-            foreach (object r in (IList)pe.GetValue(o))
-            {
-                if (!(r is PointerRef) || ((PointerRef)r).Type != PointerRefType.Internal) continue;
-                object opt = ((PointerRef)r).Internal;
-                if (PG(opt, "ProfileOptionUniqueId").ToString() == CAR_SPEAKER) hit.Add(new[] { o, PG(opt, "PropertyId") });
-            }
-        }
-        if (hit.Count != 1) throw new Exception(CAR_SPEAKER + " option found " + hit.Count);
-        object lis = hit[0][0]; int pid = Convert.ToInt32(hit[0][1]);
-        var casts = pc.Cast<object>().Where(c => Inner(c, "Source") == lis && FId(c, "SourceFieldId") == pid).Select(c => Inner(c, "Target")).Distinct().ToList();
-        if (casts.Count != 1 || casts[0] == null || casts[0].GetType().Name != "PropertyCastEntityData") throw new Exception(CAR_SPEAKER + " -> " + string.Join(",", casts.Select(x => x == null ? "?" : x.GetType().Name)));
-        return new[] { lis, casts[0] };
-    }
-    // число PropertyConnections после правки или -1 (правки нет — город как у игры: только при «Always»)
-    static int CityAlways(EbxAsset a)
-    {
-        try
-        {
-            var pc = (IList)PG(a.RootObject, "PropertyConnections");
-            object cast = CarSpeakerCast(a, pc)[1];
-            var mode = pc.Cast<object>().Where(c => Inner(c, "Source") == cast && FId(c, "TargetFieldId") == F_MUSICMODE && Inner(c, "Target") != null && Inner(c, "Target").GetType().Name == "MusicStateControlEntityData").ToList();
-            var cmp = pc.Cast<object>().Where(c => Inner(c, "Source") == cast && FId(c, "TargetFieldId") == F_A && Inner(c, "Target") != null && Inner(c, "Target").GetType().Name == "CompareFloatEntityData").ToList();
-            if (mode.Count != 1 || cmp.Count != 1) throw new Exception("connections: FreedriveMusicMode " + mode.Count + ", CompareFloat.A " + cmp.Count);
-            object msc = Inner(mode[0], "Target"), cf = Inner(cmp[0], "Target");
-            if (Convert.ToSingle(PG(cf, "B")) != MUSICMODE_ALWAYS) throw new Exception("CompareFloat.B = " + PG(cf, "B"));
-            int n0 = pc.Count;
-            pc.Remove(mode[0]); pc.Remove(cmp[0]);
-            msc.GetType().GetProperty("FreedriveMusicMode").SetValue(msc, MUSICMODE_ALWAYS);
-            cf.GetType().GetProperty("A").SetValue(cf, MUSICMODE_ALWAYS);
-            App.Log("logic: city = track list with any Car Speaker Mode (" + CAR_SPEAKER + " -> FreedriveMusicMode / CompareFloat.A cut, both = 2 Always), PropertyConnections " + n0 + " -> " + pc.Count);
-            return pc.Count;
-        }
-        catch (Exception e) { App.Log("WARNING city fix skipped (city plays songs only with Car Speaker Mode = Always): " + e.Message); return -1; }
-    }
-    // логика из мода (Frosty): связей свойств столько, сколько оставили; от PropertyCast настройки к режиму / A связей нет; FreedriveMusicMode = 2; A = 2
-    static void CityCheck(byte[] data, int count)
-    {
-        EbxAsset a; using (var er = EbxReader.CreateReader(new MemoryStream(data), Frosty.Core.App.FileSystemManager, true)) a = er.ReadAsset<EbxAsset>();
-        var pc = (IList)PG(a.RootObject, "PropertyConnections");
-        if (pc.Count != count) throw new Exception("PropertyConnections " + pc.Count + " != " + count);
-        object cast = CarSpeakerCast(a, pc)[1];
-        var left = pc.Cast<object>().Where(c => Inner(c, "Source") == cast && (FId(c, "TargetFieldId") == F_MUSICMODE || FId(c, "TargetFieldId") == F_A)).Count();
-        if (left != 0) throw new Exception("cast still drives FreedriveMusicMode / A: " + left);
-        var msc = a.Objects.Where(o => o.GetType().Name == "MusicStateControlEntityData").ToList();
-        if (msc.Count != 1 || Convert.ToSingle(PG(msc[0], "FreedriveMusicMode")) != MUSICMODE_ALWAYS) throw new Exception("FreedriveMusicMode: " + string.Join(",", msc.Select(o => PG(o, "FreedriveMusicMode"))));
-        if (pc.Cast<object>().Any(c => FId(c, "TargetFieldId") == F_MUSICMODE)) throw new Exception("FreedriveMusicMode still connected");
-        var cf = a.Objects.Where(o => o.GetType().Name == "CompareFloatEntityData" && Convert.ToSingle(PG(o, "B")) == MUSICMODE_ALWAYS && Convert.ToSingle(PG(o, "A")) == MUSICMODE_ALWAYS
-                                     && !pc.Cast<object>().Any(c => Inner(c, "Target") == o && FId(c, "TargetFieldId") == F_A)).Count();
-        if (cf < 1) throw new Exception("CompareFloat A = B = 2 not found");
-        App.Log("city check: ok, PropertyConnections " + pc.Count + ", FreedriveMusicMode = 2, CompareFloat.A = 2");
-    }
     // Митап (1.0.6, тест Вани 22.11 — «работает»). У игры при въезде в митап песня не меняется: флаг «в митапе» читается, только когда выбирают
     // следующую песню (после конца городской). Узел CompareBool (Bool <- SchematicChannel.IsInMeetup, TriggerOnPropertyChange) шлет OnTrue при въезде,
     // но OnTrue идет только в Bool.SetTrue. Дописываем OnTrue -> MusicStateControl.FreedriveSkipTrack (как кнопка «следующая песня»):

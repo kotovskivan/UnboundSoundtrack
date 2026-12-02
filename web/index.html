@@ -1902,7 +1902,8 @@ async function build() {
       const res = runJob.result || {};
       // 1.0.6 (как в Heat / HP): сколько треков в каждом месте после сборки + заставка — перед строкой с путем
       const cnt = `<p>${t("builtCnt")} ` + CTX.map(c => `${esc(ctxName(c))} <b>${res[c] ?? "?"}</b>`).join(" · ") + ` · ${esc(t("secMine"))} <b>${res.songs ?? 0}</b>`
-        + (res.intro ? ` · ${esc(t("inIntro"))} <b>✓</b>` : "") + `</p>`;
+        + (res.intro ? ` · ${esc(t("inIntro"))} <b>✓</b>` : "") + `</p>`
+        + ({ set: 1, running: 1, noFile: 1 }[res.carSpeaker] ? `<p>${esc(t("city_" + res.carSpeaker))}</p>` : "");   // 02.12: Car Speaker Mode -> Always (src/CarSpeaker.cs)
       if (S.wine) {   // SteamOS / Linux: мод уже в игре (ModData) — дальше только строка запуска в Steam (один раз)
         const L = { set: !!res.launch_set, line: res.launch_line || (S.launch && S.launch.line) || "", cur: res.launch_cur || null };
         // 02.12: строка запуска — объяснение для игрока + «Вписати в Steam» / «Вручну» (web/launch.js)

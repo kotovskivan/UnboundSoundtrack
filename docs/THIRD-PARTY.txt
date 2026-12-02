@@ -24,6 +24,7 @@ EA audio encoder — app\encoder\Tool.exe + eaxmaenc.dll — from the Sound Edit
 
 yt-dlp — app\yt-dlp.exe — downloads a song (sound, cover, artist and title) from a YouTube / YT Music link,
   album or playlist (the "From YT Music" button). Official release yt-dlp.exe 2026.11.23, unchanged.
+  In the SteamOS zip: the folder build of the same release (yt-dlp_win.zip: app\yt-dlp.exe + app\_internal\), unchanged.
   Made by the yt-dlp team (contributors of the yt-dlp project). License: The Unlicense (public domain).
   https://github.com/yt-dlp/yt-dlp
 
