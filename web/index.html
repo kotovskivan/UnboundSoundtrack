@@ -880,6 +880,7 @@ body.wv-handgo, body.wv-handgo * { cursor: grabbing !important; user-select: non
 
 <script src="i18n.js"></script>
 <script src="dialog.js"></script>
+<script src="launch.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -1168,7 +1169,11 @@ async function changeFolders() {
   const before = S.game;
   if (S.wine) S = await api("/api/state").catch(() => S);   // строка запуска могла появиться в Steam
   const L = S.wine && S.launch ? Object.assign({}, S.launch) : null;
-  if (!await askYesNo({ title: t(S.wine ? "lxWhereT" : "whereT"), html: whereText().replace(/<p>[^<]*[?？]<\/p>$/, "") + (L ? launchBlock(L) : ""), yes: t("close"), no: t("whereNo"), tall: !!L, onOpen: L ? box => wireCopy(box, L.line) : undefined })) {
+  // 02.12 SteamOS: строка запуска — одной строкой «✓ / ще не вписаний» + кнопка «Рядок запуску» (web/launch.js)
+  const v = await askYesNo(L ? { title: t("lxWhereT"), html: whereText().replace(/<p>[^<]*[?？]<\/p>$/, "") + launchState(L), buttons: launchButtons(L) }
+    : { title: t(S.wine ? "lxWhereT" : "whereT"), html: whereText().replace(/<p>[^<]*[?？]<\/p>$/, ""), yes: t("close"), no: t("whereNo") });
+  if (v === "lx") { await launchFlow({ L }); return; }
+  if (!v) {
     const g = S.wine ? true : await askYesNo({ title: t("changeT"), html: t("changeHtml"), yes: t("changeGame"), no: t("changeFmm") });
     await pick(g ? "game" : "fmm");
     S = await api("/api/state").catch(() => S);
@@ -1900,7 +1905,8 @@ async function build() {
         + (res.intro ? ` · ${esc(t("inIntro"))} <b>✓</b>` : "") + `</p>`;
       if (S.wine) {   // SteamOS / Linux: мод уже в игре (ModData) — дальше только строка запуска в Steam (один раз)
         const L = { set: !!res.launch_set, line: res.launch_line || (S.launch && S.launch.line) || "", cur: res.launch_cur || null };
-        await askYesNo({ title: t("lxBuiltT"), html: t("lxBuiltHtml") + cnt + launchBlock(L) + `<p><small>${esc(dp(res.path || ""))}</small></p>`, yes: t("close"), no: null, tall: true, onOpen: box => wireCopy(box, L.line) });
+        // 02.12: строка запуска — объяснение для игрока + «Вписати в Steam» / «Вручну» (web/launch.js)
+        await launchFlow({ title: t("lxBuiltT"), head: t("lxBuiltHtml") + cnt, foot: `<p><small>${esc(dp(res.path || ""))}</small></p>`, L });
         // 29.11 (песочница SteamOS, находка 3): на Deck мод включен строкой запуска Steam — «запусти зі Steam» = С модом (риск бана); FMM там нет
         await askYesNo({ title: t("offT"), html: t("lxOffHtml"), yes: t("offYes"), no: null });
         return;

@@ -260,6 +260,84 @@ if [ "$first" = 1 ]; then
   has_settings || printf '{"lang":"%s"}' "$L" > "$DATA/settings.json"
 fi
 
+# >>> host helper (02.12.2026, обновление после 1.0.6: строку запуска в Steam программа вписывает сама — src/LinuxLaunch.cs)
+# Программа под Proton (в контейнере Steam Runtime) не может закрыть / открыть Steam сама — просит лаунчер файлом data/host-req
+# («<номер> <команда>»), ответ — data/host-ans («<номер> <ответ>»). Команды: ping → pong; steam-stop → stopped / notrunning / timeout /
+# fromsteam / nocmd; steam-start → started / startslow / running / nocmd. Steam закрываем только по ее просьбе (кнопка «Вписати в Steam»).
+HOST_REQ="$DATA/host-req"; HOST_ANS="$DATA/host-ans"; HOST_STOP_WAIT="${HOST_STOP_WAIT:-60}"; STEAM_FLATPAK=""; HOST_A=""
+# программу запустил сам Steam (ярлык «Добавить в Steam», игровой режим): закроем Steam — закроется и она. Тогда Steam не трогаем.
+# Переменные Steam смотрим здесь — ниже (шаг 8) лаунчер их убирает
+FROM_STEAM=0
+if [ -n "$SteamAppId$SteamGameId" ] || [ "$XDG_CURRENT_DESKTOP" = gamescope ] || [ -n "$GAMESCOPE_WAYLAND_DISPLAY" ]; then FROM_STEAM=1; fi
+from_steam_tree() {   # среди предков лаунчера — Steam (steam / reaper / steam.sh)?
+  local p=$$ c i=0
+  while [ "${p:-0}" -gt 1 ] 2>/dev/null && [ "$i" -lt 40 ]; do
+    c="$(cat "/proc/$p/comm" 2>/dev/null)"
+    case "$c" in steam|reaper|steam.sh) return 0;; esac
+    p="$(sed 's/.*) //' "/proc/$p/stat" 2>/dev/null | cut -d' ' -f2)"; i=$((i + 1))
+  done
+  return 1
+}
+steam_pids() {   # главный процесс клиента Steam (…/ubuntu12_32/steam) этого пользователя
+  local p e
+  for p in $(pgrep -u "$(id -u)" -x steam 2>/dev/null); do
+    e="$(readlink "/proc/$p/exe" 2>/dev/null)"
+    case "$e" in */ubuntu12_32/steam) echo "$p";; esac
+  done
+}
+steam_run() {   # steam <аргументы> отдельно от лаунчера: без переменных Proton лаунчера, своя сессия (лаунчер выйдет — Steam останется), без замка 9
+  ( unset STEAM_COMPAT_CLIENT_INSTALL_PATH STEAM_COMPAT_DATA_PATH STEAM_COMPAT_INSTALL_PATH STEAM_COMPAT_TOOL_PATHS
+    cd "$HOME" || exit 1
+    if [ -n "$STEAM_FLATPAK" ]; then setsid flatpak run com.valvesoftware.Steam "$@" >/dev/null 2>&1 </dev/null 9>&- &
+    else setsid steam "$@" >/dev/null 2>&1 </dev/null 9>&- &
+    fi )
+}
+steam_stop() {
+  local i=0
+  if [ "$FROM_STEAM" = 1 ] || from_steam_tree; then HOST_A=fromsteam; return; fi
+  if [ -z "$(steam_pids)" ]; then HOST_A=notrunning; return; fi
+  STEAM_FLATPAK=""
+  if command -v flatpak >/dev/null 2>&1 && flatpak ps --columns=application 2>/dev/null | grep -qx com.valvesoftware.Steam; then STEAM_FLATPAK=1
+  elif ! command -v steam >/dev/null 2>&1; then HOST_A=nocmd; return; fi
+  steam_run -shutdown
+  while [ -n "$(steam_pids)" ]; do
+    [ "$i" -ge $((HOST_STOP_WAIT * 2)) ] && { HOST_A=timeout; return; }
+    i=$((i + 1)); sleep 0.5
+  done
+  sleep 1   # запас: Steam дописал файлы и вышел
+  HOST_A=stopped
+}
+steam_start() {
+  local i=0
+  [ -n "$(steam_pids)" ] && { HOST_A=running; return; }
+  [ -n "$STEAM_FLATPAK" ] || command -v steam >/dev/null 2>&1 || { HOST_A=nocmd; return; }
+  steam_run
+  while [ -z "$(steam_pids)" ]; do
+    [ "$i" -ge 60 ] && { HOST_A=startslow; return; }
+    i=$((i + 1)); sleep 0.5
+  done
+  HOST_A=started
+}
+host_helper() {   # $1 — PID программы; пока она жива — ждем просьбы
+  local n cmd
+  rm -f "$HOST_REQ" "$HOST_ANS"
+  while kill -0 "$1" 2>/dev/null; do
+    if [ -f "$HOST_REQ" ]; then
+      n=""; cmd=""; read -r n cmd < "$HOST_REQ"; rm -f "$HOST_REQ"
+      case "$cmd" in
+        ping) HOST_A=pong;;
+        steam-stop) steam_stop;;
+        steam-start) steam_start;;
+        *) HOST_A=unknown;;
+      esac
+      echo "host: $cmd -> $HOST_A"
+      printf '%s %s\n' "$n" "$HOST_A" > "$HOST_ANS.tmp" && mv -f "$HOST_ANS.tmp" "$HOST_ANS"
+    fi
+    sleep 0.3
+  done
+}
+# <<< host helper
+
 # 8. запуск: программа без своего окна (--no-window), ждем ее сервер, окно открываем сами
 mkdir -p "$PFX"
 rm -f "$DATA/port.txt"
@@ -277,6 +355,7 @@ else
   "$PROTON/proton" run "$EXE" --no-window "$@" 9>&- &
 fi
 pid=$!
+host_helper "$pid" 9>&- & hpid=$!   # строка запуска: просьбы программы закрыть / открыть Steam (host helper выше)
 port=""
 for i in $(seq 1 360); do   # до 3 минут: первый запуск — Proton делает префикс
   port="$(read_port)"
@@ -293,6 +372,7 @@ if [ -n "$port" ]; then
   install_menu
 else echo "no server"; note_close; fi
 wait "$pid"; rc=$?
+kill "$hpid" 2>/dev/null; rm -f "$HOST_REQ" "$HOST_ANS"
 # программа вышла (сервер молчит) — убираем ее port.txt, иначе он остается со старым портом (дебаг 29.11 Н3)
 [ -n "$port" ] && [ "$(read_port)" = "$port" ] && ! curl -s -o /dev/null -m 2 "http://127.0.0.1:$port/" && rm -f "$DATA/port.txt"
 el=$(( $(date +%s) - t0 ))

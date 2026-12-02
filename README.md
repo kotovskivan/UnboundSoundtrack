@@ -112,6 +112,10 @@ Output: `out\Unbound Soundtrack\` — the same layout as the release zip.
   - Steam Deck: the menu entry says so when the program folder was moved or deleted (or its SD card is out) instead of doing nothing;
     a crash after the start shows "closed unexpectedly" with the log file; the start notice goes away once the window opens;
     a CryptBase.dll of another mod in the game is kept as `CryptBase.dll.unbound-soundtrack-orig` before ours is put in.
+  - City: your songs play with any Car Speaker Mode setting (before, only with Always — with Dynamic the city stayed silent);
+    the setting no longer changes the music in the city.
+  - Steam Deck: after Build mod one sentence says why Steam needs the launch line; Add to Steam writes it for you
+    (Steam closes for a minute, its settings file is backed up first), Manually shows 5 steps.
   - Compatible with UNITE Unbound. yt-dlp 2026.11.23. Text fixes in 14 languages; the README files are in `README\` (English — `README-EN.txt`).
   - Updating from 1.0.5: unpack 1.0.6 to a new folder, copy `data` and `Music` from the old one, press Build mod again.
 - **1.0.5**

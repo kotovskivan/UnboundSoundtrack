@@ -517,6 +517,9 @@ static class Ui
             case "/api/bye": byeAt = DateTime.Now; w.Json(OK); return;
             case "/api/state": w.Json(State()); return;
             case "/api/job": w.Json(job == null ? null : job.View()); return;
+            // 02.12 SteamOS, строка запуска: шаг «Вписати в Steam» и ✓ в «Вручну» — launch.js зовет их без тела (GET); запись — /api/launch/write (POST, ниже)
+            case "/api/launch/step": w.Json(LxLaunch.View()); return;
+            case "/api/launch/check": w.Json(Lx.Wine ? Lx.Launch() : null); return;
             case "/api/job/stop":
             {
                 // «Стоп» в окне сборки (Ваня 13.11): гасим рабочий процесс; мод в Mods не тронут — новый подменяет старый одним шагом в самом конце
@@ -669,6 +672,8 @@ static class Ui
                 Find.Fmm(); Lx.SaveKey(k);
                 w.Json(State()); return;
             }
+            // 02.12 SteamOS: строку запуска в Steam вписывает программа (src/LinuxLaunch.cs); окно — web/launch.js (step / check — GET, выше)
+            case "/api/launch/write": w.Json(LxLaunch.Start()); return;
             case "/api/prepare":
             {
                 var st = Settings.Get();
