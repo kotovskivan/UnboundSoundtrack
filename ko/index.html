@@ -360,6 +360,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 @media (max-width: 479px) { .dl-pick { grid-template-columns: 1fr; } } /* телефон — одна под другой */
 .dl-pick .btn { min-height: 78px; padding: 14px 18px; font-size: 18px; letter-spacing: .12em; }
 .dl-pick .btn:hover { background: rgba(182,255,26,.07); }
+/* 02.12: плитка Steam Deck и ссылки «как установить» в окне «Скачать»; раздел «Как установить» (Windows + Steam Deck) */
+.dl-pick .dl-os, .dl-pick .dl-how { grid-column: 1 / -1; }
+.dl-how { justify-self: start; margin: -4px 0 2px; color: var(--acid); font-size: 14px; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 3px; }
+.inst { display: grid; gap: 44px 56px; }
+@media (min-width: 980px) { .inst { grid-template-columns: 1fr 1fr; } }
+.inst-col { scroll-margin-top: 90px; }
+.inst-h { margin: 0 0 24px; font: italic 700 22px/1.15 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--paper); }
+.inst-e { margin: 6px 0 16px; font: italic 700 17px/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--sun); }
+.inst-shot { margin-top: 12px; max-width: 460px; }
+.inst-shot img { border: 1px solid var(--line); transition: border-color .15s; }
+.inst-shot:hover img { border-color: var(--acid); }
+.cjk .inst-h, .cjk .inst-e { font-style: normal; letter-spacing: .03em; }
 .cjk .dl-head h2 { font-style: normal; letter-spacing: .03em; }
 
 /* ---------- подсказка «есть на твоем языке» ---------- */
@@ -520,6 +532,24 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </section>
     </div>
 
+    <section class="block" id="install">
+      <h2 class="h2"><span class="n">05</span><span>Unbound Soundtrack 설치 방법 — Windows와 Steam Deck</span></h2>
+<div class="inst">
+  <div class="inst-col" id="install-windows">
+    <h3 class="inst-h" translate="no">Windows 10 / 11</h3>
+    <ol class="steps"><li><b>Frosty Mod Manager</b>(한 번만): <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabt 릴리스</a> 열기 → 맨 위(<b>Latest</b>) → <b>Assets</b> → <b>Frosty.Mod.Manager…zip</b>(Editor 아님). 일반 폴더에 압축을 푸세요. 예: D:\Mods\Frosty.<span class="sub">Frosty는 모드 로더입니다: 이 프로그램이 모드를 만들고, Frosty가 게임에서 켭니다.</span></li><li><b>암호화 키</b>(한 번만): <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a>에서 NFS Unbound 키를 다운로드하세요. Nexus가 로그인을 요구할 수 있어요 — 무료 계정이면 충분합니다.</li><li><b>FrostyModManager.exe</b>를 실행하고 <b>Need for Speed Unbound</b>를 선택한 뒤 로딩이 끝날 때까지 기다리세요 — 처음엔 몇 분 걸립니다. 암호화 키를 물으면 — 키 파일을 지정하세요. 그다음 Frosty를 닫으세요.<span class="sub">Windows가 DLL이 없다고 하나요(VCRUNTIME, MSVCP)? <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener">Microsoft Visual C++ Redistributable x64</a>를 설치하세요 — 프로그램도 안내합니다.</span></li><li><b>Unbound Soundtrack 다운로드</b>: 이 페이지 위쪽의 <b>다운로드</b> 버튼 → <b>GitHub</b>(바로 zip) 또는 <b>Google 드라이브</b>(zip이 있는 폴더).</li><li><b>zip 전체 압축 풀기</b>: 파일을 마우스 오른쪽 클릭 → <b>압축 풀기…</b> → 일반 폴더 선택(바탕 화면, 문서, D:\Mods…) → <b>압축 풀기</b>. Program Files에는 넣지 마세요.<span class="sub">zip 안에서 바로 프로그램을 실행하지 마세요 — 옆에 있는 파일이 필요합니다.</span></li><li>압축을 푼 폴더를 열고 <b>Unbound Soundtrack.exe</b>를 더블 클릭하세요.<span class="sub">파란 창 “Windows의 PC 보호”이 뜨나요? <b>추가 정보</b> → <b>실행</b>을 누르세요. 유료 인증서로 서명하지 않았을 뿐입니다.</span></li><li>언어를 고르고 약관에 동의하세요. 프로그램이 게임과 Frosty Mod Manager를 스스로 찾아 <b>“맞나요?”</b> 하고 묻습니다 — 경로를 확인하고 확인을 누르세요. 첫 실행은 게임을 읽습니다 — 몇 분, 한 번만.<span class="sub">Frosty를 못 찾았나요? 그 창에서 <b>FrostyModManager.exe</b>가 있는 폴더를 열고 <b>이 폴더 사용</b>을 누르세요.</span><button class="shot-btn inst-shot" type="button" data-full="../img/lang-ko.jpg"><img src="../img/lang-ko-s.jpg" width="720" height="450" loading="lazy" alt="14개 언어 — 처음 실행할 때 고릅니다."></button></li><li><b>+ 노래 추가</b> → 파일 선택 → GO와 결승 설정 → <b>저장</b>.<span class="or">또는 <b>▶︎ YT Music에서</b> → 링크 붙여 넣기(노래, 재생목록, 앨범). 여러 링크나 .txt 목록도 가능 → <b>다운로드</b>.</span><button class="shot-btn inst-shot" type="button" data-full="../img/main-ko.jpg"><img src="../img/main-ko-s.jpg" width="720" height="450" loading="lazy" alt="내 노래가 게임 트랙 옆에."></button></li><li><b>모드 만들기</b>를 누르고 모드가 Frosty Mod Manager 목록에 들어갔다는 창이 뜰 때까지 기다리세요.<button class="shot-btn inst-shot" type="button" data-full="../img/built-ko.jpg"><img src="../img/built-ko-s.jpg" width="720" height="450" loading="lazy" alt="버튼 하나로 모드가 Frosty Mod Manager 목록에 들어갑니다."></button></li><li><b>Frosty Mod Manager</b>를 여세요(이미 열려 있으면 다시 시작), <b>Unbound Soundtrack</b>에 체크, 다른 음악 모드는 끄고 <b>Launch</b>. 첫 Launch는 관리자 권한을 요청합니다(“New installation detected”) — 정상이니 허용하세요.</li><li>내 음악으로 게임이 시작됩니다. <b>게임은 항상 Frosty의 Launch로 실행하세요</b> — Steam이나 EA app에서 바로 실행하면 모드 없이 돌아갑니다. 노래를 바꿨나요? 다시 <b>모드 만들기</b>, 그다음 Launch.</li></ol>
+    <h4 class="inst-e">문제가 생기면</h4>
+    <ul class="plus"><li><b>“Frosty Mod Manager가 아직 NFS Unbound용으로 설정되지 않았어요”</b> — Frosty를 한 번 실행해 게임을 고르고, 로딩이 끝나면 닫은 뒤 <b>다시 시도</b>를 누르세요.</li><li><b>“키가 맞지 않아요”</b> — <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a>에서 키를 다시 받아 예전 파일을 바꾸세요(같은 이름).</li><li><b>“Mod Manager 폴더에 접근할 수 없습니다”</b> — Frosty가 Program Files에 있습니다: 일반 폴더(문서, D:\Mods)로 옮기고 <b>폴더</b>에서 선택하세요.</li><li><b>“모드 파일을 쓸 수 없어요”</b> — Frosty Mod Manager를 닫고 다시 <b>모드 만들기</b>를 누르세요.</li><li><b>게임 원래 음악이 나옴</b> — Frosty 없이 실행했거나, 모드에 체크가 없거나, 다른 음악 모드가 켜져 있습니다.</li><li>게임 업데이트 후 <b>“게임이 바뀌었어요”</b> — 이 사이트에서 프로그램의 새 버전을 받으세요.</li><li><b>그 밖의 문제</b>: 로그는 <b>data\log.txt</b>(창의 <b>로그</b> 버튼). 무엇을 했는지 쓰고 로그 끝부분을 <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">버그 신고</a>에 붙여 넣으세요.</li></ul>
+  </div>
+  <div class="inst-col" id="install-steamos">
+    <h3 class="inst-h" translate="no">Steam Deck / SteamOS</h3>
+    <ol class="steps"><li>Deck을 <b>데스크톱 모드</b>로 전환: <b>Steam</b> 버튼 → <b>Power</b> → <b>Switch to Desktop</b> (Steam이 한국어면 같은 항목이 한국어로 보입니다).</li><li>브라우저를 여세요 — <b>Firefox</b> 또는 <b>Chrome</b>. 아직 없나요? <b>Discover</b>(아래 패널의 쇼핑백 아이콘) → Firefox 검색 → <b>Install</b>.<span class="sub">프로그램 창은 이 브라우저에서 열립니다 — SteamOS에서는 이렇게 동작하니 브라우저를 지우지 마세요.</span></li><li><b>SteamOS용 zip</b> 다운로드: 이 페이지에서 <b>다운로드</b> → <b>Steam Deck</b>. 파일은 <b>Downloads</b>에 저장됩니다.</li><li><a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a>에서 게임의 <b>암호화 키</b>를 다운로드하세요(무료 계정이면 충분) — <b>nfsunbound.key</b> 파일. Deck에서는 Frosty Mod Manager가 <b>필요 없습니다</b>: 프로그램이 직접 모드를 설치합니다.</li><li><b>Dolphin</b>(패널의 폴더 아이콘) 열기 → <b>Downloads</b> → zip을 마우스 오른쪽 클릭 → <b>Extract</b> → <b>Extract archive here</b>. <b>Unbound Soundtrack</b> 폴더가 생깁니다.</li><li><b>Unbound Soundtrack</b> 폴더를 열고 <b>First Launch</b>를 더블 클릭하세요. 실행할지 물으면 — 예.<span class="sub">SteamOS에서는 <b>Unbound Soundtrack.exe</b>가 더블 클릭으로 열리지 않습니다 — 정상이니 First Launch를 쓰세요.</span></li><li>언어 선택 → <b>시작</b>. 첫 실행은 최대 1분: Steam에 있는 Proton을 쓰고(아무것도 다운로드하지 않음) 앱 메뉴에 자신을 추가합니다. 그다음 창이 열립니다.</li><li>프로그램 창에서 약관에 동의하고, 키(32자)를 붙여 넣거나 <b>nfsunbound.key</b> 파일을 고르세요.</li><li>노래를 추가하고(<b>+ 노래 추가</b> 또는 <b>▶︎ YT Music에서</b>) <b>모드 만들기</b>를 누르세요. 모드는 바로 게임으로 들어가고(게임 옆 ModData 폴더) 게임 파일은 바뀌지 않습니다.</li><li>한 번만: 창이 <b>Steam 실행 옵션</b> — 모드를 켜는 한 줄 — 을 요청합니다. <b>Steam에 넣기</b>를 누르면 프로그램이 Steam을 1분 정도 닫고 줄을 넣은 뒤 Steam을 다시 엽니다. 또는 <b>직접</b> — 줄을 어디에 붙일지 단계별로 보여 줍니다(Steam → 라이브러리 → Need for Speed Unbound → ⚙ → 속성 → 일반 → 실행 옵션).<span class="sub">먼저 게임을 닫으세요. 프로그램을 Steam에서 실행했나요? 그러면 “직접”만 됩니다.</span></li><li><b>게임 모드</b>로 돌아가서(바탕 화면의 <b>Return to Gaming Mode</b> 아이콘) 평소처럼 라이브러리에서 게임을 실행하세요.</li><li>다음부터: 앱 메뉴 → <b>게임</b> → <b>Unbound Soundtrack</b>(또는 폴더의 <b>Launch</b>). 노래를 바꿨으면 — 다시 <b>모드 만들기</b>, 실행 옵션은 그대로입니다.</li></ol>
+    <h4 class="inst-e">문제가 생기면</h4>
+    <ul class="plus"><li><b>Unbound Soundtrack.exe를 더블 클릭해도 아무 일도 없음</b> — SteamOS에서는 정상: <b>First Launch</b>, 다음부터는 앱 메뉴(<b>게임</b> → <b>Unbound Soundtrack</b>)나 프로그램 폴더의 <b>Launch</b>를 쓰세요.</li><li><b>게임 원래 음악이 나옴</b> — Steam에 실행 옵션이 없습니다: 프로그램에서 <b>실행 옵션</b>을 누르거나 속성 → 일반 → 실행 옵션를 확인하세요.</li><li><b>“Steam에 넣기”가 안 됨</b> — 게임을 닫고 다시 누르세요. Steam이 안 닫히면 — 직접 닫거나 <b>직접</b>를 쓰세요.</li><li><b>“키가 아닌 것 같아요”</b> — 키는 32자(0-9, A-F) 또는 nfsunbound.key 파일입니다: 다시 다운로드하세요.</li><li><b>모드 끄기</b> — Steam 실행 옵션에서 그 줄을 지우세요. <b>완전히 지우기</b> — 프로그램 폴더도 지우세요.</li><li><b>그 밖의 문제</b>: 로그는 <b>data/log.txt</b>와 <b>data/steamos-start.log</b>. 무엇을 했는지 쓰고 로그 끝부분을 <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">버그 신고</a>에 붙여 넣으세요.</li></ul>
+  </div>
+</div>
+    </section>
+
     <section class="block" id="warn">
       <div class="alerts">
         <div class="alert red"><h2>오프라인 전용</h2><p>모드는 싱글 플레이용입니다. 온라인으로 하기 전에 게임을 <b>모드 없이</b> 실행하세요. 모드를 켠 채 온라인을 하면 EA 계정이 정지될 수 있습니다.</p></div>
@@ -528,7 +558,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="help">
-      <h2 class="h2"><span class="n">05</span><span>잘 안 될 때</span></h2>
+      <h2 class="h2"><span class="n">06</span><span>잘 안 될 때</span></h2>
       <ul class="plus">
         <li>로그: <b>data\log.txt</b> (창의 “로그” 버튼).</li>
         <li>처음부터 다시: 프로그램을 닫고 <b>data</b> 폴더를 삭제하세요.</li>
@@ -543,7 +573,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="changelog">
-      <h2 class="h2"><span class="n">06</span><span>업데이트 내역</span></h2>
+      <h2 class="h2"><span class="n">07</span><span>업데이트 내역</span></h2>
       <dl class="log"><div><dt>1.0.6<small>2026-12-02</small></dt><dd><b>대규모 업데이트.</b><br><b>새 기능:</b> 게임 인트로 영상(A$AP Rocky가 나오는 그 영상)에 내 노래 — 영상 전체 또는 A$AP 부분만(아이디어를 준 MtheAX 님 고마워요).<br>더 정확한 출발: 출발 구간을 미리 불러와서 낮이든 밤이든 거의 매번 GO에 드롭이 터져요. 컷신을 건너뛰어도 노래가 부드럽게 들어와요.<br>새 장소 <b>드리프트 · Takeover</b> — 전용 GO와 페이드인(아이디어를 준 Nickname4379 님 고마워요). 밋업: 도착하자마자 내 노래가 시작돼요.<br>Deezer — 링크로 노래, 앨범, 재생목록(노래는 YT Music에서).<br><b>Steam Deck(SteamOS):</b> 별도 zip — <a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">UnboundSoundtrack-1.0.6-SteamOS.zip</a>. 데스크톱 모드에서 “First Launch”를 더블클릭하세요. Frosty Mod Manager는 필요 없어요.<br>창: 시작 인트로, “⚙ 설정”, 목록 위 검색과 “필터”, 여러 노래 “선택” → “선택한 항목 작업”, 마우스 휠로 파형 확대, “완전히 삭제”, “사용 방법” 새로 작성.<br>UNITE Unbound와 함께 쓸 수 있어요.<br><b>수정:</b> 충돌이나 정전 뒤에도 설정이 사라지지 않아요. 좁은 창에서 “모드 만들기” 메뉴가 더 이상 사라지지 않아요. 노래 제목의 이모지 때문에 모드 만들기가 실패하지 않아요. 오류 대신 알기 쉬운 안내 창(20분 넘는 노래, 깨진 Frosty 키, 읽기 전용 Music 폴더 등). yt-dlp 2026.11.23.<br><b>업데이트:</b> 1.0.6을 새 폴더에 풀고, 예전 폴더에서 <b>data</b>와 <b>Music</b>을 복사한 뒤 <b>모드 만들기</b>를 한 번 더 누르세요.</dd></div><div><dt>1.0.5<small>2026-11-18</small></dt><dd><b>수정:</b> 긴 Frosty 키(nfsunbound.key, 16 416바이트) 때문에 모드 만들기가 실패하지 않아요 — mazidpvt93 님 고마워요.<br><b>새 기능:</b> 편집기에서 노래 볼륨 0–300 %(“자동”과 과부하 보호, 아이디어를 준 MGS3PLAYER 님 고마워요); 레이스 / 도시 / 차고 구역 — 어디서 무엇이 재생되는지 보이고 “+”로 그 장소의 노래를 골라요; 작은 타일.<br>창과 구역이 Unbound 스타일 글리치로 바뀌어요. 수백 곡에서 “모두 켜기 / 끄기”가 더 이상 오류를 내지 않아요.</dd></div><div><dt>1.0.4<small>2026-11-16</small></dt><dd><b>새 기능:</b> “Spotify에서” — 노래, 앨범, 재생목록 링크(최대 100곡) 또는 더 큰 재생목록은 exportify.app의 .csv 파일로. 목록은 Spotify에서, 노래는 YT Music에서 가져옵니다.<br>노래 편집기: 확대, GO와 피니시를 0.1초 단위로(방향키) 또는 직접 입력, GO 전 부드러운 페이드인, 피니시 페이드아웃도 원하는 대로(아이디어를 준 MtheAX에게 감사).<br><b>수정:</b> GO가 이른 노래에서 스타트 미리듣기가 처음으로 돌아갈 수 있었습니다.</dd></div><div><dt>1.0.3<small>2026-11-15</small></dt><dd><b>수정:</b> 내 노래가 많을 때(약 100곡 이상) 경찰 추격 음악이 나오지 않았습니다. 이제 모드는 게임의 음악 로직을 그대로 두고 내 노래만 추가합니다. 만들 때 이를 확인합니다.<br>창에 NFS Own Music 타일(NFS 시리즈 전체에 나만의 노래)과 “우리 페이지”의 NFSAddons를 추가했습니다.</dd></div><div><dt>1.0.2<small>2026-11-13</small></dt><dd><b>새 기능:</b> '차고' — 레이스와 도시 옆에 세 번째 스위치: 노래나 게임 트랙을 차고에서만 재생할 수 있습니다(Low Rider의 아이디어). 1.0.1의 노래와 프로필은 이전처럼 차고에서도 재생됩니다.<br>핀란드어 추가 — 이제 14개 언어.<br>새 디자인: 게임 메뉴처럼 반듯한 패널과 흰색 선택 표시, 넓은 제목, 어두운 배경, '재생 위치'는 아이콘으로.<br>감사: Low Rider — 피드백과 제안에 감사드립니다.<br>수정: '차고'만 켠 게임 트랙이 '꺼짐'으로 처리되어 내 노래에 자리를 내줄 수 있던 문제, Music 폴더에서 노래를 다시 가져오면 LOW가 사라지던 문제.</dd></div><div><dt>1.0.1<small>2026-11-13</small></dt><dd><b>대규모 업데이트.</b><br><b>새 기능:</b> YouTube / YT Music에서 노래 추가 — 한 곡, 플레이리스트, 앨범, 여러 링크 또는 .txt 목록. 뮤직비디오 링크면 YT Music의 같은 노래를 가져와요.<br>13개 언어(AI 번역).<br>모드 하나에 노래 수백 곡(277곡으로 테스트).<br>출발: GO에 드롭이 터져요(컷신 17초 + 카운트다운 3.45초). GO는 베이스가 들어오는 지점으로 자동으로 찾아요. 드롭이 이른 노래는 앞에 무음을 넣어요.<br>모든 트랙에 HIGH / LOW. 정렬, 필터, 목록 보기. 드래그 앤 드롭과 내 노래 순서.<br>내 노래도 ▶︎로 듣기. 커버: 업로드, 생성 또는 삭제.<br>노래마다 만들기 진행률과 “중지” 버튼. 브라우저 선택. “사용 방법” 도움말. Visual C++ 포함.<br><b>수정:</b> 라틴 문자가 아닌 글자가 들어간 폴더에서 모드 만들기 실패(1.0.0a에도 있었음). Visual C++가 없을 때 “FrostyHash.dll” 오류. “레이스만” 노래가 차고에서 재생됨. 라틴 문자가 아닌 제목이 게임 안 표시에서 비어 있음. 아주 긴 노래 이름 때문에 저장이 깨짐. 만드는 중에 창을 닫고 다시 만들면 오류. 폴더 선택, 첫 화면의 언어 변경, 작은 화면의 창 크기.<br><b>업데이트:</b> 1.0.1을 새 폴더에 풀고, 예전 폴더에서 <b>data</b>와 <b>Music</b>을 복사한 뒤 <b>모드 만들기</b>를 한 번 더 누르세요.</dd></div><div><dt>1.0.0a<small>2026-11-11</small></dt><dd>수정: Windows 탐색기로 zip을 풀면 “모드 만들기”가 FileLoadException(FrostySdk, 0x80131515)으로 실패하던 문제. 다른 변경은 없습니다.</dd></div><div><dt>1.0<small>2026-11-10</small></dt><dd>첫 릴리스.</dd></div></dl>
     </section>
   </div>
@@ -600,11 +630,14 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 </footer>
 
 <dialog id="dl" aria-labelledby="dlT"><div class="dl-box">
-  <div class="dl-head"><h2 id="dlT">다운로드</h2><small>v1.0.6 · zip 40.2 MB · Steam Deck: <a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">SteamOS용 zip</a></small></div>
+  <div class="dl-head"><h2 id="dlT">다운로드</h2><small>v1.0.6 · zip 40.2 MB</small></div>
   <button type="button" class="dl-x" aria-label="닫기">✕</button>
   <div class="dl-pick">
     <a class="btn" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip" target="_blank" rel="noopener"><span translate="no">GitHub</span><small>zip 바로 받기</small></a>
     <a class="btn" href="https://drive.google.com/drive/folders/1xj2YBqJ-sqB53Azt__dZNrsfP8iMbS_a?usp=sharing" target="_blank" rel="noopener"><span>Google 드라이브</span><small>zip이 있는 폴더</small></a>
+    <a class="dl-how" href="#install-windows">Windows에 설치하는 방법 →</a>
+    <a class="btn dl-os" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener"><span translate="no">Steam Deck</span><small>SteamOS용 zip</small></a>
+    <a class="dl-how" href="#install-steamos">Steam Deck에 설치하는 방법 →</a>
   </div>
 </div></dialog>
 <dialog id="lb"><button type="button" aria-label="닫기">✕</button><img alt=""></dialog>

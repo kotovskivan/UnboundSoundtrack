@@ -360,6 +360,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 @media (max-width: 479px) { .dl-pick { grid-template-columns: 1fr; } } /* телефон — одна под другой */
 .dl-pick .btn { min-height: 78px; padding: 14px 18px; font-size: 18px; letter-spacing: .12em; }
 .dl-pick .btn:hover { background: rgba(182,255,26,.07); }
+/* 02.12: плитка Steam Deck и ссылки «как установить» в окне «Скачать»; раздел «Как установить» (Windows + Steam Deck) */
+.dl-pick .dl-os, .dl-pick .dl-how { grid-column: 1 / -1; }
+.dl-how { justify-self: start; margin: -4px 0 2px; color: var(--acid); font-size: 14px; letter-spacing: .04em; text-decoration: underline; text-underline-offset: 3px; }
+.inst { display: grid; gap: 44px 56px; }
+@media (min-width: 980px) { .inst { grid-template-columns: 1fr 1fr; } }
+.inst-col { scroll-margin-top: 90px; }
+.inst-h { margin: 0 0 24px; font: italic 700 22px/1.15 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--paper); }
+.inst-e { margin: 6px 0 16px; font: italic 700 17px/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--sun); }
+.inst-shot { margin-top: 12px; max-width: 460px; }
+.inst-shot img { border: 1px solid var(--line); transition: border-color .15s; }
+.inst-shot:hover img { border-color: var(--acid); }
+.cjk .inst-h, .cjk .inst-e { font-style: normal; letter-spacing: .03em; }
 .cjk .dl-head h2 { font-style: normal; letter-spacing: .03em; }
 
 /* ---------- подсказка «есть на твоем языке» ---------- */
@@ -520,6 +532,24 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </section>
     </div>
 
+    <section class="block" id="install">
+      <h2 class="h2"><span class="n">05</span><span>如何安装 Unbound Soundtrack — Windows 和 Steam Deck</span></h2>
+<div class="inst">
+  <div class="inst-col" id="install-windows">
+    <h3 class="inst-h" translate="no">Windows 10 / 11</h3>
+    <ol class="steps"><li><b>Frosty Mod Manager</b>（只需一次）：打开 <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabt 的发布页</a> → 最上面的版本（<b>Latest</b>）→ <b>Assets</b> → <b>Frosty.Mod.Manager…zip</b>（不是 Editor）。解压到普通文件夹，比如 D:\Mods\Frosty。<span class="sub">Frosty 是模组加载器：我们的程序生成模组，Frosty 在游戏里启用它。</span></li><li><b>加密密钥</b>（只需一次）：从 <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> 下载 NFS Unbound 的密钥。Nexus 可能要求登录 —— 免费账号就够了。</li><li>运行 <b>FrostyModManager.exe</b>，选择 <b>Need for Speed Unbound</b>，等它加载完 —— 第一次要几分钟。如果它要加密密钥 —— 把密钥文件给它。然后关闭 Frosty。<span class="sub">Windows 提示缺少 DLL（VCRUNTIME、MSVCP）？安装 <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener">Microsoft Visual C++ Redistributable x64</a> —— 程序也会提示你安装。</span></li><li><b>下载 Unbound Soundtrack</b>：本页顶部的 <b>下载</b> 按钮 → <b>GitHub</b>（直接下载 zip）或 <b>Google 云端硬盘</b>（放 zip 的文件夹）。</li><li><b>解压整个 zip</b>：右键点击文件 → <b>全部解压缩…</b> → 选一个普通文件夹（桌面、文档、D:\Mods…）→ <b>解压缩</b>。不要放进 Program Files。<span class="sub">不要直接在 zip 里打开程序 —— 它需要旁边的文件。</span></li><li>打开解压出来的文件夹，双击 <b>Unbound Soundtrack.exe</b>。<span class="sub">弹出蓝色窗口 “Windows 已保护你的电脑”？点击 <b>更多信息</b> → <b>仍要运行</b>。程序没有用付费证书签名 —— 原因仅此而已。</span></li><li>选择语言并接受条款。程序会自己找到游戏和 Frosty Mod Manager，并问 <b>“这样对吗?”</b> —— 检查路径后确认。第一次启动会读取游戏 —— 几分钟，只有一次。<span class="sub">没找到 Frosty？在那个窗口里打开放 <b>FrostyModManager.exe</b> 的文件夹，点 <b>使用此文件夹</b>。</span><button class="shot-btn inst-shot" type="button" data-full="../img/lang-zh.jpg"><img src="../img/lang-zh-s.jpg" width="720" height="450" loading="lazy" alt="14 种语言 —— 首次启动时选择你的语言。"></button></li><li><b>+ 添加歌曲</b> → 选择文件 → 设置 GO 和终点 → <b>保存</b>。<span class="or">或者 <b>▶︎ 从 YT Music 导入</b> → 粘贴链接（单曲、播放列表、专辑），也可以多个链接或 .txt 列表 → <b>下载</b>。</span><button class="shot-btn inst-shot" type="button" data-full="../img/main-zh.jpg"><img src="../img/main-zh-s.jpg" width="720" height="450" loading="lazy" alt="你的歌曲和游戏曲目放在一起。"></button></li><li>点击 <b>生成模组</b>，等出现提示模组已在 Frosty Mod Manager 列表里的窗口。<button class="shot-btn inst-shot" type="button" data-full="../img/built-zh.jpg"><img src="../img/built-zh-s.jpg" width="720" height="450" loading="lazy" alt="一个按钮 —— 模组就出现在 Frosty Mod Manager 列表中。"></button></li><li>打开 <b>Frosty Mod Manager</b>（已经开着的话 —— 重启它），勾选 <b>Unbound Soundtrack</b>，关掉其他音乐模组，点 <b>Launch</b>。第一次 Launch 会要管理员权限（“New installation detected”）—— 这是正常的，同意即可。</li><li>游戏会带着你的音乐启动。<b>每次都用 Frosty 里的 Launch 启动游戏</b> —— 直接从 Steam 或 EA app 启动就没有模组。换了歌？再点 <b>生成模组</b>，然后 Launch。</li></ol>
+    <h4 class="inst-e">遇到问题时</h4>
+    <ul class="plus"><li><b>“Frosty Mod Manager 还没有为 NFS Unbound 设置好”</b> —— 运行一次 Frosty，选择游戏，等加载完，关掉它，再点 <b>重试</b>。</li><li><b>“密钥不匹配”</b> —— 从 <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> 重新下载密钥，替换旧文件（同名）。</li><li><b>“无法访问 Mod Manager 文件夹”</b> —— Frosty 在 Program Files 里：把它移到普通文件夹（文档、D:\Mods），并在 <b>文件夹</b> 里选它。</li><li><b>“无法写入模组文件”</b> —— 关闭 Frosty Mod Manager，再点一次 <b>生成模组</b>。</li><li><b>游戏里放的是原版音乐</b> —— 游戏没通过 Frosty 启动、模组没勾选，或开着别的音乐模组。</li><li>游戏更新后出现 <b>“游戏有变化”</b> —— 在本站下载程序的新版本。</li><li><b>其他问题</b>：日志是 <b>data\log.txt</b>（窗口里的 <b>日志</b> 按钮）。写下你做了什么，把日志末尾贴到 <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">错误报告</a> 里。</li></ul>
+  </div>
+  <div class="inst-col" id="install-steamos">
+    <h3 class="inst-h" translate="no">Steam Deck / SteamOS</h3>
+    <ol class="steps"><li>把 Deck 切换到 <b>桌面模式</b>：<b>Steam</b> 键 → <b>Power</b> → <b>Switch to Desktop</b>（Steam 是中文时，就是对应的中文菜单项）。</li><li>打开浏览器 —— <b>Firefox</b> 或 <b>Chrome</b>。还没有？<b>Discover</b>（底部任务栏上的购物袋图标）→ 搜索 Firefox → <b>Install</b>。<span class="sub">程序的窗口就是在这个浏览器里打开的 —— 在 SteamOS 上就是这样运行的，所以别卸载浏览器。</span></li><li>下载 <b>SteamOS 版 zip</b>：在本页 <b>下载</b> → <b>Steam Deck</b>。文件会保存到 <b>Downloads</b>。</li><li>从 <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> 下载游戏的 <b>加密密钥</b>（免费账号就够了）—— <b>nfsunbound.key</b> 文件。Deck 上 <b>不需要</b> Frosty Mod Manager：程序自己把模组装进游戏。</li><li>打开 <b>Dolphin</b>（任务栏上的文件夹图标）→ <b>Downloads</b> → 右键点击 zip → <b>Extract</b> → <b>Extract archive here</b>。会出现 <b>Unbound Soundtrack</b> 文件夹。</li><li>打开 <b>Unbound Soundtrack</b> 文件夹，双击 <b>First Launch</b>。如果系统问是否运行 —— 选是。<span class="sub">在 SteamOS 上双击 <b>Unbound Soundtrack.exe</b> 打不开 —— 这是正常的，请用 First Launch。</span></li><li>选择语言 → <b>启动</b>。第一次启动最多一分钟：程序使用你 Steam 里的 Proton（不下载任何东西），并把自己加入应用菜单。然后会打开它的窗口。</li><li>在程序窗口里接受条款，然后粘贴密钥（32 个字符）或选择 <b>nfsunbound.key</b> 文件。</li><li>添加你的歌（<b>+ 添加歌曲</b> 或 <b>▶︎ 从 YT Music 导入</b>），点 <b>生成模组</b>。模组直接进入游戏（游戏旁边的 ModData 文件夹），游戏文件不变。</li><li>只需一次：窗口会要求 <b>Steam 启动选项</b> —— 启用模组的那一行。点 <b>写入 Steam</b>：程序会把 Steam 关一分钟，写入这一行，再重新打开 Steam。或者点 <b>手动</b> —— 一步步告诉你把这一行贴到哪里（Steam → 库 → Need for Speed Unbound → ⚙ → 属性 → 通用 → 启动选项）。<span class="sub">先关闭游戏。程序是从 Steam 里启动的？那只能用“手动”。</span></li><li>回到 <b>游戏模式</b>（桌面上的 <b>Return to Gaming Mode</b> 图标），像平常一样从库里启动游戏。</li><li>下次：应用菜单 → <b>游戏</b> → <b>Unbound Soundtrack</b>（或它文件夹里的 <b>Launch</b>）。换了歌 —— 再点 <b>生成模组</b>，启动选项会保留。</li></ol>
+    <h4 class="inst-e">遇到问题时</h4>
+    <ul class="plus"><li><b>双击 Unbound Soundtrack.exe 没反应</b> —— 在 SteamOS 上这是正常的：用 <b>First Launch</b>，之后用应用菜单（<b>游戏</b> → <b>Unbound Soundtrack</b>）或程序文件夹里的 <b>Launch</b>。</li><li><b>游戏里放的是原版音乐</b> —— Steam 里没有启动选项：在程序里点 <b>启动选项</b>，或检查 属性 → 通用 → 启动选项。</li><li><b>“写入 Steam”没成功</b> —— 关闭游戏再点一次。Steam 关不掉 —— 自己关掉它，或用 <b>手动</b>。</li><li><b>“这看起来不是密钥”</b> —— 密钥是 32 个字符（0-9、A-F）或 nfsunbound.key 文件：重新下载。</li><li><b>关闭模组</b> —— 删除 Steam 启动选项里的那一行。<b>彻底删除</b> —— 再删掉程序文件夹。</li><li><b>其他问题</b>：日志是 <b>data/log.txt</b> 和 <b>data/steamos-start.log</b>。写下你做了什么，把日志末尾贴到 <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">错误报告</a> 里。</li></ul>
+  </div>
+</div>
+    </section>
+
     <section class="block" id="warn">
       <div class="alerts">
         <div class="alert red"><h2>仅限离线</h2><p>模组只用于单人游戏。玩 Online 前，请<b>不带模组</b>启动游戏。带模组玩 Online 可能导致 EA 账号被封。</p></div>
@@ -528,7 +558,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="help">
-      <h2 class="h2"><span class="n">05</span><span>如果出了问题</span></h2>
+      <h2 class="h2"><span class="n">06</span><span>如果出了问题</span></h2>
       <ul class="plus">
         <li>日志在 <b>data\log.txt</b>（窗口里的 “日志” 按钮）。</li>
         <li>重新开始：关闭程序并删除 <b>data</b> 文件夹。</li>
@@ -543,7 +573,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="changelog">
-      <h2 class="h2"><span class="n">06</span><span>更新内容</span></h2>
+      <h2 class="h2"><span class="n">07</span><span>更新内容</span></h2>
       <dl class="log"><div><dt>1.0.6<small>2026-12-02</small></dt><dd><b>大更新。</b><br><b>新增：</b>游戏开场视频（A$AP Rocky 那段）可以换成你的歌——整段视频，或只替换 A$AP 的部分（感谢 MtheAX 的点子）。<br>比赛起步更准：起步片段会提前加载——不论白天黑夜，Drop 几乎每次都落在 GO；跳过过场动画时，歌曲也会平滑切入。<br>新场景 <b>漂移 · Takeover</b>，有自己的 GO 和渐强（感谢 Nickname4379 的点子）。聚会（Meetup）：一到现场你的歌就开始播放。<br>Deezer——通过链接导入单曲、专辑或播放列表（歌曲从 YT Music 下载）。<br><b>Steam Deck（SteamOS）：</b>单独的 zip——<a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">UnboundSoundtrack-1.0.6-SteamOS.zip</a>。在桌面模式下双击“First Launch”即可，不需要 Frosty Mod Manager。<br>窗口：启动片头、“⚙ 设置”、列表上方的搜索和“筛选”、“选择”多首歌 → “对选中项操作”、鼠标滚轮缩放波形、“彻底删除”、“使用说明”全部重写。<br>兼容 UNITE Unbound——可以一起用。<br><b>修复：</b>崩溃或断电后设置不再丢失；窄窗口里带“生成模组”的菜单不再消失；歌名里的 emoji 不再导致生成失败；用清楚的提示窗口代替报错（歌曲超过 20 分钟、Frosty 密钥损坏、Music 文件夹只读……）；yt-dlp 2026.11.23。<br><b>更新：</b>把 1.0.6 解压到新文件夹，从旧文件夹复制 <b>data</b> 和 <b>Music</b>，再点一次 <b>生成模组</b>。</dd></div><div><dt>1.0.5<small>2026-11-18</small></dt><dd><b>修复：</b> 较长的 Frosty 密钥（nfsunbound.key，16 416 字节）不再导致模组生成失败 —— 感谢 mazidpvt93。<br><b>新功能：</b> 编辑器里的歌曲音量 0–300 %，带“自动”和过载保护（感谢 MGS3PLAYER 的点子）；比赛 / 城市 / 车库分区 —— 一眼看出哪里播放什么，用“+”为该场景挑选歌曲；小图块视图。<br>窗口和分区切换带 Unbound 风格的故障效果；数百首歌时“全部开启 / 关闭”不再报错。</dd></div><div><dt>1.0.4<small>2026-11-16</small></dt><dd><b>新功能：</b>「从 Spotify 导入」—— 单曲、专辑或播放列表的链接（最多 100 首），更大的播放列表可用 exportify.app 导出的 .csv 文件；列表来自 Spotify，歌曲从 YT Music 下载。<br>歌曲编辑器：放大波形，GO 和终点精确到 0.1 秒（方向键）或手动输入，GO 前平滑渐强，终点淡出可自定（感谢 MtheAX 的建议）。<br><b>修复：</b> GO 较早时，起跑试听可能跳回开头。</dd></div><div><dt>1.0.3<small>2026-11-15</small></dt><dd><b>修复：</b> 自己的歌很多时（约 100 首以上），警察追逐时的音乐会消失。现在模组保留游戏原有的音乐逻辑，只把你的歌加进去；生成模组时会检查这一点。<br>窗口里：NFS Own Music 卡片（整个 NFS 系列都能放自己的歌），“我们的页面”里加入 NFSAddons。</dd></div><div><dt>1.0.2<small>2026-11-13</small></dt><dd><b>新功能：</b>“车库”——在“比赛”和“城市”旁新增第三个开关：歌曲或游戏曲目可以只在车库播放（Low Rider 的建议）。1.0.1 的歌曲和配置在车库照常播放。<br>新增芬兰语——现在共 14 种语言。<br>新外观：像游戏菜单一样的直角面板和白色选中、宽体标题、深色背景，“播放场景”改为图标。<br>致谢：Low Rider——感谢反馈和建议。<br>修复：只开启“车库”的游戏曲目可能被当作“关闭”让给你的歌曲；从 Music 文件夹重新导入歌曲时 LOW 会丢失。</dd></div><div><dt>1.0.1<small>2026-11-13</small></dt><dd><b>大更新。</b><br><b>新增：</b>来自 YouTube / YT Music 的歌曲——单曲、播放列表、专辑、多个链接或 .txt 列表；MV 链接会从 YT Music 取同一首歌。<br>13 种语言（AI 翻译）。<br>一个模组可放数百首歌（已用 277 首测试）。<br>比赛起步：Drop 正好落在 GO（17 秒过场动画 + 3.45 秒倒计时）；GO 按低音冲击自动查找；Drop 来得早的歌曲前面会补上静音。<br>每首曲目都可设 HIGH / LOW；排序、筛选、列表视图；拖放和自定义歌曲顺序。<br>自己的歌曲可用 ▶︎ 试听；封面：上传、生成或删除。<br>生成时显示每首歌的进度，并有“停止”按钮；可选浏览器；“使用说明”帮助；已内置 Visual C++。<br><b>修复：</b>程序放在含非拉丁字母的文件夹中时无法生成模组（1.0.0a 也有）；没有 Visual C++ 时出现“FrostyHash.dll”错误；“仅比赛”的歌曲会在车库播放；非拉丁字母的歌名在游戏内标牌上显示为空；过长的歌名会导致保存失败；生成过程中关闭窗口后再次生成出错；文件夹选择、首屏语言切换、小屏幕上的窗口大小。<br><b>更新：</b>把 1.0.1 解压到新文件夹，从旧文件夹复制 <b>data</b> 和 <b>Music</b>，再点一次 <b>生成模组</b>。</dd></div><div><dt>1.0.0a<small>2026-11-11</small></dt><dd>修复：用 Windows 资源管理器解压 zip 后，“生成模组” 会报 FileLoadException（FrostySdk，0x80131515）错误。其他没有变化。</dd></div><div><dt>1.0<small>2026-11-10</small></dt><dd>首个版本。</dd></div></dl>
     </section>
   </div>
@@ -600,11 +630,14 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 </footer>
 
 <dialog id="dl" aria-labelledby="dlT"><div class="dl-box">
-  <div class="dl-head"><h2 id="dlT">下载</h2><small>v1.0.6 · zip 40.2 MB · Steam Deck：<a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">SteamOS 版 zip</a></small></div>
+  <div class="dl-head"><h2 id="dlT">下载</h2><small>v1.0.6 · zip 40.2 MB</small></div>
   <button type="button" class="dl-x" aria-label="关闭">✕</button>
   <div class="dl-pick">
     <a class="btn" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip" target="_blank" rel="noopener"><span translate="no">GitHub</span><small>直接下载 zip</small></a>
     <a class="btn" href="https://drive.google.com/drive/folders/1xj2YBqJ-sqB53Azt__dZNrsfP8iMbS_a?usp=sharing" target="_blank" rel="noopener"><span>Google 云端硬盘</span><small>zip 所在的文件夹</small></a>
+    <a class="dl-how" href="#install-windows">如何在 Windows 上安装 →</a>
+    <a class="btn dl-os" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener"><span translate="no">Steam Deck</span><small>SteamOS 版 zip</small></a>
+    <a class="dl-how" href="#install-steamos">如何在 Steam Deck 上安装 →</a>
   </div>
 </div></dialog>
 <dialog id="lb"><button type="button" aria-label="关闭">✕</button><img alt=""></dialog>
