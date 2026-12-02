@@ -1,6 +1,6 @@
 # Unbound Soundtrack — тексты лаунчера SteamOS на 14 языках окна программы (порядок и коды — web/i18n.js LANGS; переводы — ИИ, как в программе).
 # Подключает app/steamos/start.sh: t <ключ> — на языке $L, нет ключа — English.
-# Ключи: intro_title intro intro_yes intro_no first start running running_open noexe nowrite(%s папка) nosteam noproton failed(%s код, %s лог)
+# Ключи: intro_title intro intro_yes intro_no first start running running_open moved(одной строкой — уходит в Exec пункта меню) noexe nowrite(%s папка) nosteam noproton failed(%s код, %s лог) crashed(%s код, %s лог; работала и упала)
 
 LANG_CODES="en uk de es fr it pl pt tr zh ja ko fi ru"
 lang_name() {
@@ -38,11 +38,13 @@ To remove the program, delete its folder and the Unbound Soundtrack entry in the
     en.start) echo "Starting… the window will open in a few seconds.";;
     en.running) echo "Already running — opening the window.";;
     en.running_open) echo "The program is already open — its window is on the taskbar.";;
+    en.moved) echo "The Unbound Soundtrack folder was moved or deleted (or the SD card with it isn't inserted) — this menu entry leads nowhere. Moved it — double-click Launch in the new folder, and the entry will update itself. Deleted it — remove this entry from the app menu too.";;
     en.noexe) echo "“Unbound Soundtrack.exe” or the app folder is missing. Extract the whole archive first, then start it from the extracted folder.";;
     en.nowrite) echo "Can't write to the program folder:\n%s\n\nMove the folder, for example, to Desktop or Downloads.";;
     en.nosteam) echo "Steam not found. The program runs through Proton from Steam — install and start Steam.";;
     en.noproton) echo "Proton not found. In Steam: Library → search “Proton Experimental” → Install. Then start again.";;
     en.failed) echo "The program didn't start (code %s). Details are in the file:\n%s";;
+    en.crashed) echo "The program closed unexpectedly (code %s). Details are in the file:\n%s";;
 
     # ---------- Українська ----------
     uk.intro_title) echo "Unbound Soundtrack — перший запуск";;
@@ -61,11 +63,13 @@ To remove the program, delete its folder and the Unbound Soundtrack entry in the
     uk.start) echo "Запускаю… вікно відкриється за кілька секунд.";;
     uk.running) echo "Програма вже працює — відкриваю вікно.";;
     uk.running_open) echo "Програма вже відкрита — її вікно на панелі завдань.";;
+    uk.moved) echo "Папку Unbound Soundtrack перенесли або видалили (або не вставлена SD-карта з нею) — цей пункт меню веде в нікуди. Перенесли — двічі клацни Launch у новій папці, і пункт оновиться сам. Видалили — прибери й цей пункт із меню програм.";;
     uk.noexe) echo "Поруч немає «Unbound Soundtrack.exe» або папки app. Спершу розпакуй увесь архів, потім запускай із розпакованої папки.";;
     uk.nowrite) echo "Не можу писати в папку програми:\n%s\n\nПеремісти папку, наприклад, на Робочий стіл або в Завантаження.";;
     uk.nosteam) echo "Не знайдено Steam. Програма працює через Proton зі Steam — встанови й запусти Steam.";;
     uk.noproton) echo "Не знайдено Proton. У Steam: Бібліотека → пошук «Proton Experimental» → Встановити. Потім запусти знову.";;
     uk.failed) echo "Програма не запустилася (код %s). Подробиці — у файлі:\n%s";;
+    uk.crashed) echo "Програма несподівано закрилася (код %s). Подробиці — у файлі:\n%s";;
 
     # ---------- Deutsch ----------
     de.intro_title) echo "Unbound Soundtrack — erster Start";;
@@ -84,11 +88,13 @@ Programm entfernen: seinen Ordner und den Eintrag Unbound Soundtrack im Anwendun
     de.start) echo "Starte… das Fenster öffnet sich in ein paar Sekunden.";;
     de.running) echo "Läuft bereits — öffne das Fenster.";;
     de.running_open) echo "Das Programm ist bereits offen — sein Fenster ist in der Taskleiste.";;
+    de.moved) echo "Der Ordner Unbound Soundtrack wurde verschoben oder gelöscht (oder die SD-Karte damit steckt nicht) — dieser Menüeintrag führt ins Leere. Verschoben — doppelklicke Launch im neuen Ordner, dann aktualisiert sich der Eintrag selbst. Gelöscht — entferne auch diesen Eintrag aus dem Anwendungsmenü.";;
     de.noexe) echo "„Unbound Soundtrack.exe“ oder der Ordner app fehlt. Entpacke zuerst das ganze Archiv und starte dann aus dem entpackten Ordner.";;
     de.nowrite) echo "Kann nicht in den Programmordner schreiben:\n%s\n\nVerschiebe den Ordner, z. B. auf den Desktop oder in Downloads.";;
     de.nosteam) echo "Steam nicht gefunden. Das Programm läuft über Proton aus Steam — installiere und starte Steam.";;
     de.noproton) echo "Proton nicht gefunden. In Steam: Bibliothek → nach „Proton Experimental“ suchen → Installieren. Dann erneut starten.";;
     de.failed) echo "Das Programm ist nicht gestartet (Code %s). Details in der Datei:\n%s";;
+    de.crashed) echo "Das Programm wurde unerwartet beendet (Code %s). Details in der Datei:\n%s";;
 
     # ---------- Español ----------
     es.intro_title) echo "Unbound Soundtrack — primer inicio";;
@@ -107,11 +113,13 @@ Para quitar el programa, borra su carpeta y la entrada Unbound Soundtrack del me
     es.start) echo "Iniciando… la ventana se abrirá en unos segundos.";;
     es.running) echo "Ya está en marcha: abro la ventana.";;
     es.running_open) echo "El programa ya está abierto: su ventana está en la barra de tareas.";;
+    es.moved) echo "La carpeta Unbound Soundtrack se movió o se borró (o la tarjeta SD que la contiene no está puesta): esta entrada del menú no lleva a nada. Si la moviste, haz doble clic en Launch en la carpeta nueva y la entrada se actualizará sola. Si la borraste, quita también esta entrada del menú de aplicaciones.";;
     es.noexe) echo "Falta «Unbound Soundtrack.exe» o la carpeta app. Primero extrae todo el archivo y luego inícialo desde la carpeta extraída.";;
     es.nowrite) echo "No puedo escribir en la carpeta del programa:\n%s\n\nMueve la carpeta, por ejemplo, al Escritorio o a Descargas.";;
     es.nosteam) echo "No se encontró Steam. El programa funciona con Proton de Steam: instala e inicia Steam.";;
     es.noproton) echo "No se encontró Proton. En Steam: Biblioteca → busca «Proton Experimental» → Instalar. Luego inícialo de nuevo.";;
     es.failed) echo "El programa no se inició (código %s). Detalles en el archivo:\n%s";;
+    es.crashed) echo "El programa se cerró inesperadamente (código %s). Detalles en el archivo:\n%s";;
 
     # ---------- Français ----------
     fr.intro_title) echo "Unbound Soundtrack — premier lancement";;
@@ -130,11 +138,13 @@ Pour supprimer le programme, supprime son dossier et l'entrée Unbound Soundtrac
     fr.start) echo "Lancement… la fenêtre s'ouvrira dans quelques secondes.";;
     fr.running) echo "Déjà lancé — j'ouvre la fenêtre.";;
     fr.running_open) echo "Le programme est déjà ouvert — sa fenêtre est dans la barre des tâches.";;
+    fr.moved) echo "Le dossier Unbound Soundtrack a été déplacé ou supprimé (ou la carte SD qui le contient n'est pas insérée) — cette entrée de menu ne mène nulle part. Déplacé : double-clique sur Launch dans le nouveau dossier, et l'entrée se mettra à jour toute seule. Supprimé : retire aussi cette entrée du menu des applications.";;
     fr.noexe) echo "« Unbound Soundtrack.exe » ou le dossier app est introuvable. Extrais d'abord toute l'archive, puis lance depuis le dossier extrait.";;
     fr.nowrite) echo "Impossible d'écrire dans le dossier du programme :\n%s\n\nDéplace le dossier, par exemple sur le Bureau ou dans Téléchargements.";;
     fr.nosteam) echo "Steam introuvable. Le programme fonctionne avec Proton de Steam — installe et lance Steam.";;
     fr.noproton) echo "Proton introuvable. Dans Steam : Bibliothèque → recherche « Proton Experimental » → Installer. Puis relance.";;
     fr.failed) echo "Le programme n'a pas démarré (code %s). Détails dans le fichier :\n%s";;
+    fr.crashed) echo "Le programme s'est fermé de façon inattendue (code %s). Détails dans le fichier :\n%s";;
 
     # ---------- Italiano ----------
     it.intro_title) echo "Unbound Soundtrack — primo avvio";;
@@ -153,11 +163,13 @@ Per rimuovere il programma, elimina la sua cartella e la voce Unbound Soundtrack
     it.start) echo "Avvio… la finestra si aprirà tra pochi secondi.";;
     it.running) echo "Già in esecuzione — apro la finestra.";;
     it.running_open) echo "Il programma è già aperto: la sua finestra è nella barra delle applicazioni.";;
+    it.moved) echo "La cartella Unbound Soundtrack è stata spostata o eliminata (o la scheda SD che la contiene non è inserita): questa voce di menu non porta da nessuna parte. Spostata: fai doppio clic su Launch nella nuova cartella e la voce si aggiornerà da sola. Eliminata: rimuovi anche questa voce dal menu delle applicazioni.";;
     it.noexe) echo "Manca «Unbound Soundtrack.exe» o la cartella app. Prima estrai tutto l'archivio, poi avvia dalla cartella estratta.";;
     it.nowrite) echo "Non riesco a scrivere nella cartella del programma:\n%s\n\nSposta la cartella, ad esempio sul Desktop o in Download.";;
     it.nosteam) echo "Steam non trovato. Il programma funziona tramite Proton di Steam — installa e avvia Steam.";;
     it.noproton) echo "Proton non trovato. In Steam: Libreria → cerca «Proton Experimental» → Installa. Poi avvia di nuovo.";;
     it.failed) echo "Il programma non si è avviato (codice %s). Dettagli nel file:\n%s";;
+    it.crashed) echo "Il programma si è chiuso in modo imprevisto (codice %s). Dettagli nel file:\n%s";;
 
     # ---------- Polski ----------
     pl.intro_title) echo "Unbound Soundtrack — pierwsze uruchomienie";;
@@ -176,11 +188,13 @@ Aby usunąć program, usuń jego folder i pozycję Unbound Soundtrack w menu apl
     pl.start) echo "Uruchamiam… okno otworzy się za kilka sekund.";;
     pl.running) echo "Program już działa — otwieram okno.";;
     pl.running_open) echo "Program jest już otwarty — jego okno jest na pasku zadań.";;
+    pl.moved) echo "Folder Unbound Soundtrack został przeniesiony lub usunięty (albo nie włożono karty SD, na której jest) — ta pozycja menu prowadzi donikąd. Przeniesiony — kliknij dwukrotnie Launch w nowym folderze, a pozycja zaktualizuje się sama. Usunięty — usuń też tę pozycję z menu aplikacji.";;
     pl.noexe) echo "Brak „Unbound Soundtrack.exe” lub folderu app. Najpierw rozpakuj całe archiwum, potem uruchom z rozpakowanego folderu.";;
     pl.nowrite) echo "Nie mogę zapisywać w folderze programu:\n%s\n\nPrzenieś folder, np. na Pulpit lub do Pobranych.";;
     pl.nosteam) echo "Nie znaleziono Steam. Program działa przez Proton ze Steam — zainstaluj i uruchom Steam.";;
     pl.noproton) echo "Nie znaleziono Proton. W Steam: Biblioteka → wyszukaj „Proton Experimental” → Zainstaluj. Potem uruchom ponownie.";;
     pl.failed) echo "Program się nie uruchomił (kod %s). Szczegóły w pliku:\n%s";;
+    pl.crashed) echo "Program nieoczekiwanie się zamknął (kod %s). Szczegóły w pliku:\n%s";;
 
     # ---------- Português (Brasil) ----------
     pt.intro_title) echo "Unbound Soundtrack — primeira execução";;
@@ -199,11 +213,13 @@ Para remover o programa, apague a pasta dele e o item Unbound Soundtrack no menu
     pt.start) echo "Iniciando… a janela vai abrir em alguns segundos.";;
     pt.running) echo "Já está aberto — abrindo a janela.";;
     pt.running_open) echo "O programa já está aberto — a janela dele está na barra de tarefas.";;
+    pt.moved) echo "A pasta Unbound Soundtrack foi movida ou apagada (ou o cartão SD com ela não está inserido) — este item do menu não leva a lugar nenhum. Se você moveu a pasta, clique duas vezes em Launch na pasta nova e o item se atualiza sozinho. Se apagou, remova também este item do menu de aplicativos.";;
     pt.noexe) echo "Falta o “Unbound Soundtrack.exe” ou a pasta app. Primeiro extraia o arquivo inteiro e depois abra a partir da pasta extraída.";;
     pt.nowrite) echo "Não consigo gravar na pasta do programa:\n%s\n\nMova a pasta, por exemplo, para a Área de Trabalho ou Downloads.";;
     pt.nosteam) echo "Steam não encontrado. O programa roda pelo Proton do Steam — instale e abra o Steam.";;
     pt.noproton) echo "Proton não encontrado. No Steam: Biblioteca → pesquise “Proton Experimental” → Instalar. Depois abra de novo.";;
     pt.failed) echo "O programa não iniciou (código %s). Detalhes no arquivo:\n%s";;
+    pt.crashed) echo "O programa fechou inesperadamente (código %s). Detalhes no arquivo:\n%s";;
 
     # ---------- Türkçe ----------
     tr.intro_title) echo "Unbound Soundtrack — ilk çalıştırma";;
@@ -222,11 +238,13 @@ Programı kaldırmak için klasörünü ve uygulama menüsündeki Unbound Soundt
     tr.start) echo "Başlatılıyor… pencere birkaç saniye içinde açılacak.";;
     tr.running) echo "Zaten çalışıyor — pencereyi açıyorum.";;
     tr.running_open) echo "Program zaten açık — penceresi görev çubuğunda.";;
+    tr.moved) echo "Unbound Soundtrack klasörü taşınmış veya silinmiş (ya da klasörün bulunduğu SD kart takılı değil) — bu menü kaydı hiçbir yere götürmüyor. Taşıdıysan yeni klasörde Launch'a çift tıkla, kayıt kendiliğinden güncellenir. Sildiysen bu kaydı da uygulama menüsünden kaldır.";;
     tr.noexe) echo "“Unbound Soundtrack.exe” veya app klasörü yok. Önce arşivin tamamını çıkar, sonra çıkarılan klasörden başlat.";;
     tr.nowrite) echo "Program klasörüne yazamıyorum:\n%s\n\nKlasörü örneğin Masaüstü'ne veya İndirilenler'e taşı.";;
     tr.nosteam) echo "Steam bulunamadı. Program Steam'deki Proton ile çalışır — Steam'i kur ve başlat.";;
     tr.noproton) echo "Proton bulunamadı. Steam'de: Kütüphane → “Proton Experimental” ara → Yükle. Sonra tekrar başlat.";;
     tr.failed) echo "Program başlamadı (kod %s). Ayrıntılar dosyada:\n%s";;
+    tr.crashed) echo "Program beklenmedik şekilde kapandı (kod %s). Ayrıntılar dosyada:\n%s";;
 
     # ---------- 简体中文 ----------
     zh.intro_title) echo "Unbound Soundtrack — 首次启动";;
@@ -245,11 +263,13 @@ Programı kaldırmak için klasörünü ve uygulama menüsündeki Unbound Soundt
     zh.start) echo "正在启动……窗口将在几秒钟后打开。";;
     zh.running) echo "程序已在运行 —— 正在打开窗口。";;
     zh.running_open) echo "程序已经打开 —— 它的窗口在任务栏上。";;
+    zh.moved) echo "Unbound Soundtrack 文件夹已被移动或删除（或存放它的 SD 卡未插入）—— 此菜单项已经打不开任何东西。如果移动了文件夹，请在新文件夹中双击 Launch，菜单项会自动更新。如果已删除，请把此菜单项也从应用程序菜单中移除。";;
     zh.noexe) echo "缺少 “Unbound Soundtrack.exe” 或 app 文件夹。请先解压整个压缩包，再从解压后的文件夹启动。";;
     zh.nowrite) echo "无法写入程序文件夹：\n%s\n\n请把文件夹移到其他位置，例如桌面或下载文件夹。";;
     zh.nosteam) echo "未找到 Steam。本程序通过 Steam 中的 Proton 运行 —— 请安装并启动 Steam。";;
     zh.noproton) echo "未找到 Proton。在 Steam 中：库 → 搜索 “Proton Experimental” → 安装。然后重新启动。";;
     zh.failed) echo "程序未能启动（代码 %s）。详情见文件：\n%s";;
+    zh.crashed) echo "程序意外关闭（代码 %s）。详情见文件：\n%s";;
 
     # ---------- 日本語 ----------
     ja.intro_title) echo "Unbound Soundtrack — 初回起動";;
@@ -268,11 +288,13 @@ Programı kaldırmak için klasörünü ve uygulama menüsündeki Unbound Soundt
     ja.start) echo "起動中… 数秒でウィンドウが開きます。";;
     ja.running) echo "すでに起動しています — ウィンドウを開きます。";;
     ja.running_open) echo "プログラムはすでに開いています — ウィンドウはタスクバーにあります。";;
+    ja.moved) echo "Unbound Soundtrack のフォルダーが移動または削除されたか、フォルダーのある SD カードが挿入されていないため、このメニュー項目からは何も開けません。移動した場合は、新しいフォルダーで Launch をダブルクリックすると、項目が自動で更新されます。削除した場合は、この項目もアプリケーションメニューから削除してください。";;
     ja.noexe) echo "「Unbound Soundtrack.exe」または app フォルダーが見つかりません。まずアーカイブ全体を展開し、展開したフォルダーから起動してください。";;
     ja.nowrite) echo "プログラムのフォルダーに書き込めません：\n%s\n\nフォルダーをデスクトップやダウンロードなどに移動してください。";;
     ja.nosteam) echo "Steam が見つかりません。このプログラムは Steam の Proton で動きます。Steam をインストールして起動してください。";;
     ja.noproton) echo "Proton が見つかりません。Steam で：ライブラリ →「Proton Experimental」を検索 → インストール。その後もう一度起動してください。";;
     ja.failed) echo "プログラムが起動しませんでした（コード %s）。詳細はファイルを参照：\n%s";;
+    ja.crashed) echo "プログラムが予期せず終了しました（コード %s）。詳細はファイルを参照：\n%s";;
 
     # ---------- 한국어 ----------
     ko.intro_title) echo "Unbound Soundtrack — 첫 실행";;
@@ -291,11 +313,13 @@ Programı kaldırmak için klasörünü ve uygulama menüsündeki Unbound Soundt
     ko.start) echo "실행 중… 몇 초 후 창이 열립니다.";;
     ko.running) echo "이미 실행 중입니다 — 창을 엽니다.";;
     ko.running_open) echo "프로그램이 이미 열려 있습니다 — 창은 작업 표시줄에 있습니다.";;
+    ko.moved) echo "Unbound Soundtrack 폴더가 이동 또는 삭제되었거나 폴더가 있는 SD 카드가 꽂혀 있지 않습니다 — 이 메뉴 항목으로는 아무것도 열 수 없습니다. 폴더를 옮겼다면 새 폴더에서 Launch를 두 번 클릭하세요. 항목이 자동으로 업데이트됩니다. 삭제했다면 애플리케이션 메뉴에서 이 항목도 삭제하세요.";;
     ko.noexe) echo "“Unbound Soundtrack.exe” 또는 app 폴더가 없습니다. 먼저 압축 파일 전체를 풀고, 압축을 푼 폴더에서 실행하세요.";;
     ko.nowrite) echo "프로그램 폴더에 쓸 수 없습니다:\n%s\n\n폴더를 바탕 화면이나 다운로드 등으로 옮기세요.";;
     ko.nosteam) echo "Steam을 찾을 수 없습니다. 이 프로그램은 Steam의 Proton으로 실행됩니다 — Steam을 설치하고 실행하세요.";;
     ko.noproton) echo "Proton을 찾을 수 없습니다. Steam에서: 라이브러리 → “Proton Experimental” 검색 → 설치. 그다음 다시 실행하세요.";;
     ko.failed) echo "프로그램이 시작되지 않았습니다 (코드 %s). 자세한 내용은 파일 참조:\n%s";;
+    ko.crashed) echo "프로그램이 예기치 않게 종료되었습니다 (코드 %s). 자세한 내용은 파일 참조:\n%s";;
 
     # ---------- Suomi ----------
     fi.intro_title) echo "Unbound Soundtrack — ensimmäinen käynnistys";;
@@ -314,11 +338,13 @@ Ohjelman poistaminen: poista sen kansio ja Unbound Soundtrack -kohde sovellusval
     fi.start) echo "Käynnistetään… ikkuna aukeaa muutamassa sekunnissa.";;
     fi.running) echo "Ohjelma on jo käynnissä — avaan ikkunan.";;
     fi.running_open) echo "Ohjelma on jo auki — sen ikkuna on tehtäväpalkissa.";;
+    fi.moved) echo "Unbound Soundtrack -kansio on siirretty tai poistettu (tai SD-kortti, jolla se on, ei ole paikallaan) — tämä valikon kohde ei johda mihinkään. Jos siirsit kansion, kaksoisklikkaa uudessa kansiossa Launch, niin kohde päivittyy itse. Jos poistit sen, poista myös tämä kohde sovellusvalikosta.";;
     fi.noexe) echo "”Unbound Soundtrack.exe” tai app-kansio puuttuu. Pura ensin koko arkisto ja käynnistä sitten puretusta kansiosta.";;
     fi.nowrite) echo "En voi kirjoittaa ohjelmakansioon:\n%s\n\nSiirrä kansio esimerkiksi Työpöydälle tai Latauksiin.";;
     fi.nosteam) echo "Steamia ei löytynyt. Ohjelma toimii Steamin Protonin kautta — asenna ja käynnistä Steam.";;
     fi.noproton) echo "Protonia ei löytynyt. Steamissä: Kirjasto → hae ”Proton Experimental” → Asenna. Käynnistä sitten uudelleen.";;
     fi.failed) echo "Ohjelma ei käynnistynyt (koodi %s). Tiedot tiedostossa:\n%s";;
+    fi.crashed) echo "Ohjelma sulkeutui odottamatta (koodi %s). Tiedot tiedostossa:\n%s";;
 
     # ---------- Русский ----------
     ru.intro_title) echo "Unbound Soundtrack — первый запуск";;
@@ -337,10 +363,12 @@ Ohjelman poistaminen: poista sen kansio ja Unbound Soundtrack -kohde sovellusval
     ru.start) echo "Запускаю… окно откроется через несколько секунд.";;
     ru.running) echo "Программа уже работает — открываю окно.";;
     ru.running_open) echo "Программа уже открыта — ее окно на панели задач.";;
+    ru.moved) echo "Папку Unbound Soundtrack перенесли или удалили (или не вставлена SD-карта с ней) — этот пункт меню ведет в никуда. Перенесли — дважды щелкни Launch в новой папке, и пункт обновится сам. Удалили — убери и этот пункт из меню приложений.";;
     ru.noexe) echo "Рядом нет «Unbound Soundtrack.exe» или папки app. Сначала распакуй весь архив, потом запускай из распакованной папки.";;
     ru.nowrite) echo "Не могу писать в папку программы:\n%s\n\nПереложи папку, например, на Рабочий стол или в Загрузки.";;
     ru.nosteam) echo "Не найден Steam. Программа работает через Proton из Steam — установи и запусти Steam.";;
     ru.noproton) echo "Не найден Proton. В Steam: Библиотека → поиск «Proton Experimental» → Установить. Потом запусти снова.";;
     ru.failed) echo "Программа не запустилась (код %s). Подробности — в файле:\n%s";;
+    ru.crashed) echo "Программа неожиданно закрылась (код %s). Подробности — в файле:\n%s";;
   esac
 }

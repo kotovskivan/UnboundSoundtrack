@@ -482,7 +482,25 @@ static class Lx
         // 3) CryptBase.dll — в папку игры (после снятия защиты: старый файл мог быть только для чтения)
         string cb = Path.Combine(App.FrostyDir, "ThirdParty", "CryptBase.dll"), cbGame = Path.Combine(game, "CryptBase.dll");
         if (!File.Exists(cbGame) || new FileInfo(cbGame).Length != new FileInfo(cb).Length || !File.ReadAllBytes(cbGame).SequenceEqual(File.ReadAllBytes(cb)))
-        { File.Copy(cb, cbGame, true); App.Log("apply: CryptBase.dll -> " + cbGame); }
+        {
+            // 01.12 (дебаг 29.11, п. 18): в игре чужой CryptBase.dll (не равен нашему) — один раз копия рядом; копию, что уже лежит, не трогаем.
+            // Копия появляется после описи «до / после» (растяжка выше), в следующую установку она — обычный файл игры в описи и в страховке.
+            // Через .tmp: оборвали посреди — неполной копии под этим именем нет. Копия не вышла — оригинал не перезаписываем
+            string orig = cbGame + ".unbound-soundtrack-orig";
+            if (File.Exists(cbGame) && !File.Exists(orig))
+            {
+                try
+                {
+                    string tmp = orig + ".tmp";
+                    if (File.Exists(tmp)) { File.SetAttributes(tmp, FileAttributes.Normal); File.Delete(tmp); }
+                    File.Copy(cbGame, tmp); File.Move(tmp, orig);
+                }
+                catch (Exception e) { App.Log("apply: CryptBase.dll original copy failed: " + e); throw new UserError("applyFailed", "CryptBase.dll copy: " + e.Message.Trim()); }
+                App.Log("apply: CryptBase.dll in the game is not ours - original saved: " + orig);
+            }
+            else if (File.Exists(cbGame)) App.Log("apply: CryptBase.dll in the game is not ours - original copy already there, kept: " + orig);
+            File.Copy(cb, cbGame, true); App.Log("apply: CryptBase.dll -> " + cbGame);
+        }
         // 4) реестр префикса игры (запасной путь к WINEDLLOVERRIDES в строке запуска)
         res["reg"] = RegOverride(game);
         res["applied"] = true;

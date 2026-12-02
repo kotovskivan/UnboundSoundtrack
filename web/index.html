@@ -891,11 +891,14 @@ const AUDIO_EXT = [".mp3", ".wav", ".flac", ".ogg", ".oga", ".opus", ".m4a", ".a
 let S = null, tracks = [], songs = [], filter = "all";
 
 // ---------- связь с программой ----------
+// 01.12 (выпуск, п. 4): apiN — сколько правок окна (POST) сейчас в пути, apiSeq — счетчик всех правок; по ним перечитывание при фокусе (refreshState)
+// не берет ответ, если окно в это время само что-то сохраняло (старый ответ вернул бы щелчок назад)
+let apiN = 0, apiSeq = 0;
 async function api(path, body, raw) {
-  let r;
+  let r; const w = body !== undefined; if (w) { apiN++; apiSeq++; }
   try {
     r = await fetch(path, body === undefined ? {} : { method: "POST", body: raw ? body : JSON.stringify(body) });
-  } catch (e) { throw { key: "net" }; }
+  } catch (e) { throw { key: "net" }; } finally { if (w) apiN--; }
   let j = null; try { j = await r.json(); } catch (e) {}
   if (j && j.error) throw { key: j.error, arg: j.errorArg };
   if (!r.ok) throw { key: "crash", arg: "HTTP " + r.status };
@@ -1463,6 +1466,9 @@ async function flushChoice() {
   if (choiceDirty.size) { clearTimeout(saveT); await sendChoice(); }
   await flagsQ;
 }
+// 02.12 (1.0.6, перепроверка п. 4 — щелчок в A и сразу переход во второе окно): окно потеряло фокус — щелчки по трекам отправить сразу, не ждать 0,4 с,
+// чтобы второе окно, перечитывая программу при фокусе, их уже видело
+addEventListener("blur", () => { if (choiceDirty.size) { clearTimeout(saveT); sendChoice().catch(showError); } });
 // o = [гонки, город, гараж]
 // 17.11 (Ваня «делай»): трек выключили целиком и включили обложкой / «Увімкнути всі» — возвращаются прежние места ГОНКИ / МІСТО / ГАРАЖ, а не все три
 // (окно помнит их в x._last, пока программа открыта; запоминаем, когда выключены все места — обложкой, «Вимкнути всі» или значками)
@@ -2770,7 +2776,54 @@ async function importMusic(x) {
   }
   await api("/api/music/done", { id: x.newId || x.id, src: x.src, asig: x.asig, isig: x.isig, replace: x.kind === "new" ? x.id : null });
 }
-addEventListener("focus", syncMusic);
+// 01.12 (выпуск, п. 4 — два окна на одну программу: в одном сменили профиль / щелкнули трек, второе не знало и показывало старое):
+// окно снова в фокусе — после папки Music перечитать /api/state и обновить профили, треки игры, свои песни, заставку. Не сбиваем то, что человек делает:
+// открыта панель песни, окно / полоса работы (сборка, скачивание), выпадашка, перетаскивание, свои неотправленные щелчки и запросы — тогда еще раз через 2 с.
+// Не чаще раза в 2 с; ничего не поменялось — не перерисовываем (без мигания, прокрутка на месте)
+// 02.12 (1.0.6): читаем через 0,25 с — щелчок, который другое окно отправило при потере фокуса (blur ниже у flushChoice), успевает дойти до программы
+// (без паузы щелчок в A и переход в B за 50 мс: B читал раньше, чем щелчок A доходил, — 3 сбоя из 4)
+addEventListener("focus", () => syncMusic().then(() => { clearTimeout(refreshState.t); refreshState.t = setTimeout(refreshState, 250); }));
+// 02.12 (1.0.6, перепроверка п. 4): человек возвращается в окно щелчком по плитке / профилю / кнопке песни, а ответ перечитывания приходит
+// между нажатием и отпусканием — перерисовка подменяла плитку под мышью, и щелчок пропадал. Пока кнопка нажата — не перерисовываем;
+// после отпускания (setTimeout 0 — уже после click) применяем придержанный ответ: щелчок что-то сохранил / открыл — ответ выбрасывается (applyState), перечитаем через 2 с
+let mouseHeld = false, heldState = null;
+const mouseUp = () => {
+  if (!mouseHeld) return; mouseHeld = false;
+  setTimeout(() => { const h = heldState; heldState = null; if (h && !mouseHeld) applyState(h.n, h.seq); }, 0);
+};
+addEventListener("pointerdown", () => { mouseHeld = true; }, true);
+addEventListener("pointerup", mouseUp, true); addEventListener("pointercancel", mouseUp, true); addEventListener("blur", mouseUp);
+const stBusy =() => !booted || syncing || rp.open || !!dragId || choiceDirty.size > 0 || apiN > 0
+  || ["smenu", "flt", "acts"].some(id => $(id).classList.contains("open")) || [...document.querySelectorAll(".dlg-back")].some(b => !b._closing);
+async function refreshState() {
+  clearTimeout(refreshState.t);
+  if (document.hidden) return;   // свернуто — до следующего фокуса
+  const wait = (refreshState.at || 0) + 2000 - Date.now();
+  if (wait > 0 || stBusy()) { refreshState.t = setTimeout(refreshState, wait > 0 ? wait : 2000); return; }
+  refreshState.at = Date.now();
+  const seq = apiSeq; let n; heldState = null;
+  try { n = await api("/api/state"); } catch (e) { return; }   // нет связи — молча: скажет первый же щелчок
+  if (mouseHeld) { heldState = { n, seq }; return; }   // 02.12: кнопка мыши нажата — дорисуем после отпускания (mouseUp), щелчок не теряется
+  applyState(n, seq);
+}
+function applyState(n, seq) {
+  if (seq !== apiSeq || stBusy()) { refreshState.t = setTimeout(refreshState, 2000); return; }   // пока шел ответ, окно само что-то сохранило / открыло — ответ старый
+  if (!n || !n.ready || !Array.isArray(n.tracks) || !Array.isArray(n.songs)) return;
+  const js = JSON.stringify, same = (a, b) => a.length === b.length && b.every((y, i) => Object.keys(y).every(k => js(a[i][k]) === js(y[k])));   // по полям программы (у окна свои: _last, mine)
+  const lists = !same(tracks, n.tracks) || !same(songs, n.songs), prof = js([S.presets, S.active]) !== js([n.presets, n.active]), intro = js(S.intro) !== js(n.intro);
+  if (!lists && !prof && !intro) return;
+  if (lists) {   // прежние места трека / песни (x._last) окно помнит — переносим
+    const last = new Map(tracks.map(x => ["t:" + x.slot, x._last]).concat(songs.map(x => ["s:" + x.id, x._last])).filter(e => e[1]));
+    n.tracks.forEach(x => { if (last.has("t:" + x.slot)) x._last = last.get("t:" + x.slot); });
+    n.songs.forEach(x => { if (last.has("s:" + x.id)) x._last = last.get("s:" + x.id); });
+    tracks = n.tracks; songs = n.songs;
+    if (playing && !songs.some(x => x.id === playing) && !tracks.some(x => x.slot === playing)) stopPreview();   // песню удалили во втором окне
+  }
+  S = n;
+  if (prof) renderProfiles();
+  if (lists) render();
+  stats();   // счетчики и строка «Заставка» (fillIntro)
+}
 
 // ---------- песни по ссылкам YouTube / YT Music: программа качает их (yt-dlp) в Music\<номер>\, дальше — обычный импорт папки ----------
 // Ваня 12.11: «зашел как пользователь и думать не хочу» -> сначала выбор: одна песня / плейлист-альбом / много ссылок / список из .txt.
@@ -3353,9 +3406,15 @@ function fitLogo() {
 if (document.fonts) document.fonts.ready.then(fitLogo);
 
 // программа выключилась, а окно осталось — говорим прямо, а не показываем пустую сетку
-let pingFails = 0;
+// 01.12 (дебаг 29.11 п. 22): программа упала и запущена снова — у нее новый порт и новое окно, а это висит рядом мертвым.
+// ~20 с тишины — кнопка «Закрыть окно» (само не закрываем: сервер вернулся на этот порт — окно оживает, как раньше);
+// браузер не дал закрыть скриптом (Firefox / не --app) — вместо кнопки строка «закрой сам»
+let pingFails = 0, closeAsked = false;
+const closeDead = () => { if (closeAsked) return; closeAsked = true; window.close();
+  setTimeout(() => { if (pingFails >= 3) { showBusy(t("failT"), t("err_net")); busyLog(t("netCloseSelf"), "warn"); } }, 700); };
 setInterval(() => fetch("/api/ping").then(() => { if (pingFails >= 3) location.reload(); pingFails = 0; })
-  .catch(() => { if (++pingFails === 3) showBusy(t("failT"), t("err_net")); }), 2000);
+  .catch(() => { if (++pingFails === 3) showBusy(t("failT"), t("err_net"));
+    else if (pingFails === 10) showBusy(t("failT"), t("err_net"), { label: t("netCloseWin"), fn: closeDead }); }), 2000);
 fetch("/api/ping").catch(() => {});
 // 24.11 Ваня: закрыли окно программы с несохраненной песней — спросить (окно браузера: свой текст браузеры не позволяют)
 addEventListener("beforeunload", e => { if (rp.open && rp.snap != null && rpSnap() !== rp.snap) { e.preventDefault(); e.returnValue = ""; } });

@@ -107,6 +107,11 @@ Output: `out\Unbound Soundtrack\` — the same layout as the release zip.
     the Filter / Actions menus didn't fit at 150 %.
   - Clear messages instead of errors: a song longer than 20 min, a broken Frosty key, a read-only Music folder, a YouTube channel link,
     an incomplete Spotify / Deezer link, nothing found. Adding many files can be stopped.
+  - Two windows of one program: the second window picks up what was changed in the first (profile, tracks, songs) when you switch to it.
+  - After a crash and a restart the old, dead window offers Close window (after ~20 s without the program).
+  - Steam Deck: the menu entry says so when the program folder was moved or deleted (or its SD card is out) instead of doing nothing;
+    a crash after the start shows "closed unexpectedly" with the log file; the start notice goes away once the window opens;
+    a CryptBase.dll of another mod in the game is kept as `CryptBase.dll.unbound-soundtrack-orig` before ours is put in.
   - Compatible with UNITE Unbound. yt-dlp 2026.11.23. Text fixes in 14 languages; the README files are in `README\` (English — `README-EN.txt`).
   - Updating from 1.0.5: unpack 1.0.6 to a new folder, copy `data` and `Music` from the old one, press Build mod again.
 - **1.0.5**

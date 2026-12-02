@@ -25,10 +25,23 @@ L=""
 [ -f "$DATA/settings.json" ] && L="$(grep -o '"lang":"[a-zA-Z-]*"' "$DATA/settings.json" | head -1 | cut -d'"' -f4)"
 L="$(lang_of "${L:-${LC_ALL:-${LC_MESSAGES:-$LANG}}}")"
 
-note() {   # текст [секунды] — уведомление в углу
-  if command -v notify-send >/dev/null 2>&1; then notify-send -a "Unbound Soundtrack" -i "$ICON" -t "$(( ${2:-8} * 1000 ))" "Unbound Soundtrack" "$1" >/dev/null 2>&1
-  elif command -v kdialog >/dev/null 2>&1; then kdialog --title "Unbound Soundtrack" --passivepopup "$1" "${2:-8}" >/dev/null 2>&1 9>&- &
+note() {   # текст [секунды] [секунды, если погасить раньше нечем] — уведомление в углу; его номер — в NOTE_ID (note_close гасит раньше срока)
+  local s="${2:-8}" q="${3:-${2:-8}}"; NOTE_ID=""
+  command -v qdbus6 >/dev/null 2>&1 || command -v qdbus >/dev/null 2>&1 || command -v gdbus >/dev/null 2>&1 || s="$q"
+  if command -v notify-send >/dev/null 2>&1; then   # -p — номер (libnotify 0.7.10+); старый notify-send «-p» не знает — тогда без номера, на короткий срок
+    NOTE_ID="$(notify-send -p -a "Unbound Soundtrack" -i "$ICON" -t "$(( s * 1000 ))" "Unbound Soundtrack" "$1" 2>/dev/null)" ||
+      { NOTE_ID=""; notify-send -a "Unbound Soundtrack" -i "$ICON" -t "$(( q * 1000 ))" "Unbound Soundtrack" "$1" >/dev/null 2>&1; }
+    NOTE_ID="${NOTE_ID//[^0-9]/}"
+  elif command -v kdialog >/dev/null 2>&1; then kdialog --title "Unbound Soundtrack" --passivepopup "$1" "$q" >/dev/null 2>&1 9>&- &   # номера не дает — короткий срок
   fi
+}
+note_close() {   # погасить уведомление NOTE_ID раньше срока: окно программы открылось — «вікно відкриється саме» уже лежало бы поверх него (Deck 30.11 «Найдено» 1)
+  [ -n "$NOTE_ID" ] || return 0
+  local q; q="$(command -v qdbus6 || command -v qdbus)"
+  if [ -n "$q" ]; then "$q" org.freedesktop.Notifications /org/freedesktop/Notifications org.freedesktop.Notifications.CloseNotification "$NOTE_ID"
+  else gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.CloseNotification "uint32 $NOTE_ID"
+  fi >/dev/null 2>&1
+  NOTE_ID=""
 }
 err() {    # окно с ошибкой; после него лаунчер только выходит — замок отпускаем до окна (иначе щелчок «Launch», пока оно открыто, = «вже відкрита»; дебаг 29.11 Н5)
   echo "ERROR: $1"
@@ -124,10 +137,13 @@ read_port() { [ -f "$DATA/port.txt" ] && tr -dc 0-9 < "$DATA/port.txt"; }
 # пункт «Unbound Soundtrack» в меню приложений (Ваня 29.11 «да»): Plasma 6 спрашивает «Це запустить програму…» про КАЖДЫЙ .desktop вне меню
 # (exec-бит и «#!» не помогают), а из меню запускает без вопроса; там же правой кнопкой — «Добавить в Steam».
 # Нет пункта или он ведет в другую папку (перенесли / обновились) — пишем заново.
+# Папку потом перенесли / удалили / вынули SD — пункт не молчит: Exec сам проверяет start.sh, нет его — окно с подсказкой (kdialog → zenity → уведомление).
+# Текст — в самой строке Exec, на языке L (texts.sh тогда уже нет); сменили язык — строка другая, пункт перепишется (дебаг 29.11 Н9)
 MENU="$HOME/.local/share/applications/unbound-soundtrack.desktop"
 dq() { printf '%s' "$1" | sed -e 's/[\\"`$]/\\&/g' -e 's/\\/\\\\/g' -e 's/%/%%/g'; }   # путь для Exec .desktop: кавычки по стандарту + экранирование строки; «%» → «%%» (иначе KIO раскроет %k / %f… в пути; дебаг 29.11 Н8)
+MENU_MISS='[ -f "$0" ] && exec bash "$0"; t="Unbound Soundtrack"; if command -v kdialog >/dev/null 2>&1; then kdialog --title "$t" --error "$1"; elif command -v zenity >/dev/null 2>&1; then zenity --error --title="$t" --no-markup --text="$1"; else notify-send -a "$t" "$t" "$1"; fi'
 install_menu() {
-  local ex="Exec=bash \"$(dq "$HERE/start.sh")\""
+  local ex="Exec=bash -c \"$(dq "$MENU_MISS")\" \"$(dq "$HERE/start.sh")\" \"$(dq "$(t moved | tr '\n' ' ')")\""
   [ -f "$MENU" ] && grep -qxF "$ex" "$MENU" && return 0
   mkdir -p "$(dirname "$MENU")" || return 1
   { echo "[Desktop Entry]"; echo "Type=Application"; echo "Name=Unbound Soundtrack"
@@ -251,7 +267,7 @@ export STEAM_COMPAT_CLIENT_INSTALL_PATH="$STEAM" STEAM_COMPAT_DATA_PATH="$PFX" S
 unset SteamAppId SteamGameId SteamOverlayGameId
 echo "libraries: ${LIBS[*]}"
 echo "Proton: $PROTON | runtime: ${SLR:-none (need $need)} | prefix: $PFX (first: $first)"
-if [ "$first" = 1 ]; then note "$(t first)" 25; else note "$(t start)" 6; fi
+if [ "$first" = 1 ]; then note "$(t first)" 25 12; else note "$(t start)" 6; fi   # гасим, когда окно открылось (note_close); погасить нечем — 12 с (Deck 30.11: окно через 13,5 с)
 cd "$APP" || exit 1
 t0=$(date +%s)
 if [ -n "$SLR" ]; then
@@ -269,17 +285,18 @@ for i in $(seq 1 360); do   # до 3 минут: первый запуск — P
   sleep 0.5
 done
 if [ -n "$port" ]; then
-  echo "server up after $(( $(date +%s) - t0 )) s, port $port"; open_window "http://127.0.0.1:$port/"
+  echo "server up after $(( $(date +%s) - t0 )) s, port $port"; open_window "http://127.0.0.1:$port/"; note_close
   # первый запуск удался — «First Launch.desktop» → «Launch.desktop» (дальше программа запускается им же; Ваня 29.11: «написать, что это First Launch»)
   if [ -n "$DESK" ] && [ "$(basename "$DESK")" = "First Launch.desktop" ] && [ ! -e "$(dirname "$DESK")/Launch.desktop" ]; then
     mv -f "$DESK" "$(dirname "$DESK")/Launch.desktop" && echo "renamed: First Launch.desktop -> Launch.desktop"
   fi
   install_menu
-else echo "no server"; fi
+else echo "no server"; note_close; fi
 wait "$pid"; rc=$?
 # программа вышла (сервер молчит) — убираем ее port.txt, иначе он остается со старым портом (дебаг 29.11 Н3)
 [ -n "$port" ] && [ "$(read_port)" = "$port" ] && ! curl -s -o /dev/null -m 2 "http://127.0.0.1:$port/" && rm -f "$DATA/port.txt"
 el=$(( $(date +%s) - t0 ))
 echo "exit $rc after $el s"
-if [ "$rc" -ne 0 ] && [ "$el" -lt 60 ]; then err "$(printf "$(t failed)" "$rc" "$LOG")"; fi
+# сервер ответил (окно открывали) — программа работала и упала: «несподівано закрилася», не «не запустилася» (дебаг 29.11 п. 20)
+if [ "$rc" -ne 0 ] && [ "$el" -lt 60 ]; then k=failed; [ -n "$port" ] && k=crashed; err "$(printf "$(t "$k")" "$rc" "$LOG")"; fi
 exit "$rc"
