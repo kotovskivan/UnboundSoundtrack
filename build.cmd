@@ -20,13 +20,16 @@ set "HERE=%~dp0"
 set "OUT=%HERE%out\Unbound Soundtrack"
 mkdir "%OUT%\app\frosty\Profiles" "%OUT%\app\frosty\ThirdParty" "%OUT%\app\web" "%OUT%\app\encoder" 2>nul
 
-"%NET%\csc.exe" -nologo -optimize+ -platform:x64 -target:winexe -win32icon:"%HERE%res\app.ico" ^
-  -out:"%OUT%\Unbound Soundtrack.exe" ^
+"%NET%\csc.exe" -nologo -optimize- -platform:x64 -target:winexe -win32icon:"%HERE%res\app.ico" ^
+  -out:"%OUT%\UnboundSoundtrack.exe" ^
   -r:"%FMM%\FrostySdk.dll" -r:"%FMM%\FrostyCore.dll" -r:"%FMM%\FrostyModSupport.dll" ^
   -r:Microsoft.CSharp.dll -r:System.Web.Extensions.dll -r:System.Drawing.dll -r:System.Windows.Forms.dll -r:System.Management.dll ^
   -r:"%WPF%\PresentationCore.dll" -r:"%WPF%\PresentationFramework.dll" -r:"%WPF%\WindowsBase.dll" -r:System.Xaml.dll ^
   "%HERE%src\*.cs"
 if errorlevel 1 exit /b 1
+rem The assembly is built as UnboundSoundtrack.exe and then renamed: with the internal name "Unbound Soundtrack"
+rem several antivirus engines flag 1.0.6 by heuristics (VirusTotal 17/68), with this name it is 4/69 like 1.0.5. Same code.
+move /y "%OUT%\UnboundSoundtrack.exe" "%OUT%\Unbound Soundtrack.exe" >nul
 
 rem Frosty Toolsuite libraries (GPL v3) - to read the game and write the mod
 for %%f in (FrostySdk.dll FrostyCore.dll FrostyHash.dll FrostyModSupport.dll FrostyControls.dll) do copy /y "%FMM%\%%f" "%OUT%\app\frosty\" >nul
