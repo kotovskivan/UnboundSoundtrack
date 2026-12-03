@@ -170,6 +170,11 @@ h1 .sig { display: block; font: 400 clamp(44px, 5.4vw, 74px)/1 "Sedgwick UB", va
 .btn.primary { background: var(--acid); border-color: var(--acid); color: var(--ink); font-size: 20px; letter-spacing: .14em; padding: 14px 26px; transform: rotate(-1.5deg); box-shadow: 6px 6px 0 var(--sun); }
 .btn.primary:hover { color: var(--ink); transform: rotate(-1.5deg) translate(-2px,-2px); box-shadow: 9px 9px 0 var(--sun); }
 .btn.primary small { opacity: .8; }
+/* 02.12 (Ваня: «поправить кнопки»): все кнопки шапки — одна сетка 2 колонки, главная — цветом, без наклона и сдвинутой тени */
+.cta-grid { margin: 30px 0 18px; }
+.cta-grid .btn.primary { transform: none; box-shadow: none; font-size: 17px; letter-spacing: .1em; padding: 12px 18px; }
+.cta-grid .btn.primary:hover { transform: none; box-shadow: none; background: var(--sun); border-color: var(--sun); }
+.cta-grid .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .facts { color: var(--mute); font-size: 14px; letter-spacing: .03em; margin: 0; }
 .shot-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit; font: inherit; }
 .hero .shot-btn img { border: 1px solid var(--acid); box-shadow: 14px 14px 0 rgba(182,255,26,.16); transform: rotate(1deg); transition: transform .2s; }
@@ -262,6 +267,20 @@ h1 .sig { display: block; font: 400 clamp(44px, 5.4vw, 74px)/1 "Sedgwick UB", va
 .shots img { border: 1px solid var(--line); transition: border-color .15s; }
 .shots .shot-btn:hover img { border-color: var(--acid); }
 .shots figcaption { color: var(--mute); font-size: 15px; margin-top: 10px; }
+/* 02.12: «Как пользоваться» — кадр окна программы с номерами (позиции из окна программы, img/use-marks.json) + пояснения по номерам */
+.use { display: grid; gap: 56px; }
+.use-h { margin: 0 0 16px; font: italic 700 22px/1.15 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--paper); }
+.use-fig { position: relative; margin: 0 0 20px; max-width: 1100px; }
+.use-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); transition: border-color .15s; }
+.use-fig .shot-btn:hover img { border-color: var(--acid); }
+.use-fig .mk { position: absolute; z-index: 2; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: var(--acid); color: var(--ink);
+  font: normal 800 16px/30px var(--font); text-align: center; box-shadow: 0 0 0 3px var(--ink), 0 3px 12px rgba(0,0,0,.7); pointer-events: none; }
+.use-list { list-style: none; margin: 0; padding: 0; counter-reset: u; max-width: 1100px; columns: 2 380px; column-gap: 40px; }
+.use-list li { counter-increment: u; position: relative; padding: 0 0 14px 42px; color: var(--soft); break-inside: avoid; }
+.use-list li::before { content: counter(u); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%; background: var(--acid); color: var(--ink);
+  font: normal 800 15px/28px var(--font); text-align: center; }
+@media (max-width: 600px) { .use-fig .mk { width: 16px; height: 16px; font-size: 10px; line-height: 16px; box-shadow: 0 0 0 2px var(--ink), 0 2px 6px rgba(0,0,0,.7); } }
+.cjk .use-h { font-style: normal; letter-spacing: .03em; }
 .two { display: grid; gap: 0 56px; }
 @media (min-width: 980px) { .two { grid-template-columns: 5fr 7fr; } }
 .plus { list-style: none; margin: 0; padding: 0; }
@@ -314,7 +333,7 @@ h1 .sig { display: block; font: 400 clamp(44px, 5.4vw, 74px)/1 "Sedgwick UB", va
 }
 
 /* ---------- низ ---------- */
-footer { margin-top: 96px; border-top: 1px solid var(--line); background: rgba(255,255,255,.015); padding: 48px 0 40px; }
+
 .foot { display: grid; gap: 36px; }
 @media (min-width: 900px) { .foot { grid-template-columns: 1fr 1fr; } }
 .foot h2 { margin: 0 0 14px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
@@ -372,6 +391,22 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .inst-shot img { border: 1px solid var(--line); transition: border-color .15s; }
 .inst-shot:hover img { border-color: var(--acid); }
 .cjk .inst-h, .cjk .inst-e { font-style: normal; letter-spacing: .03em; }
+/* 02.12 (Ваня: «со скринами и чтоб не по уебски»): «Як встановити» — вкладки + карточки: номер, одна строка, скрин с метками */
+.itabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 26px; }
+.itab { padding: 12px 20px; border: 1px solid var(--line); background: rgba(255,255,255,.02); color: var(--paper); font: italic 700 16px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.itab:hover { border-color: var(--acid); }
+.itab.on { background: var(--acid); border-color: var(--acid); color: var(--ink); }
+.js .ipane:not(.on) { display: none; }
+.ipane { scroll-margin-top: 90px; }
+.icards { list-style: none; margin: 0; padding: 0; counter-reset: ic; display: grid; gap: 22px; }
+@media (min-width: 900px) { .icards { grid-template-columns: 1fr 1fr; } }
+.ic { counter-increment: ic; position: relative; border: 1px solid var(--line); background: rgba(255,255,255,.025); padding: 16px 16px 14px; border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 12px; }
+.ic-t { margin: 0; padding-left: 42px; min-height: 28px; color: var(--paper); font-size: 16px; line-height: 1.45; }
+.ic-t::before { content: counter(ic, decimal-leading-zero); position: absolute; left: 16px; top: 15px; min-width: 32px; height: 26px; padding: 0 4px; background: var(--sun); color: var(--ink); font: italic 800 15px/26px var(--font); text-align: center; transform: skewX(-8deg); }
+.use-fig .mk:empty { width: 26px; height: 26px; border: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--acid), 0 3px 12px rgba(0,0,0,.7); background: transparent; }
+.ic .use-fig { width: fit-content; max-width: 100%; margin: auto auto 0; }   /* рамка = картинка: номера в % от картинки */
+.ic .use-fig img { border-radius: 6px; width: auto; max-width: 100%; height: auto; }
+.ic-pend { margin-top: auto; padding: 26px 16px; border: 1px dashed var(--line); border-radius: 6px; color: var(--mute); font-size: 14px; text-align: center; }
 .cjk .dl-head h2 { font-style: normal; letter-spacing: .03em; }
 
 /* ---------- подсказка «есть на твоем языке» ---------- */
@@ -381,7 +416,6 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .suggest a:hover { background: var(--sun); color: var(--ink); }
 .suggest button { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--mute); width: 32px; height: 32px; cursor: pointer; font-size: 16px; }
 .suggest button:hover { color: var(--paper); border-color: var(--mute); }
-
 /* 03.12 (Ваня): ссылки на GitHub проекта и автора в шапке — один вид на всех сайтах NFS Own Music и Marstek Tray */
 .ghl{display:flex;align-items:center;gap:6px;flex:none}
 .ghl a{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 11px;box-sizing:border-box;border:1px solid color-mix(in srgb,currentColor 26%,transparent);border-radius:2px;background:transparent;color:inherit;opacity:.82;text-decoration:none;font-size:12px;font-weight:600;line-height:1;letter-spacing:.06em;white-space:nowrap;transition:opacity .15s,border-color .15s}
@@ -391,6 +425,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .top .ghl{margin-left:auto}.top .ghl+.langs{margin-left:0}
 @media (max-width:400px){.top .wrap{gap:10px}}
 </style>
+<link rel="stylesheet" href="../podval.css">
 </head>
 <body>
 
@@ -398,7 +433,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
   <div class="wrap">
     <a class="brand" href="../fi/" aria-label="Unbound Soundtrack" translate="no"><b>UNBOUND</b><span class="sig">Soundtrack</span></a>
     <div class="ghl"><a href="https://github.com/kotovskivan/UnboundSoundtrack" target="_blank" rel="noopener" title="Projektin koodi GitHubissa" aria-label="Projektin koodi GitHubissa"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.13 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Koodi</span></a><a href="https://github.com/kotovskivan" target="_blank" rel="noopener" title="Tekijä GitHubissa — kotovskivan" aria-label="Tekijä GitHubissa — kotovskivan"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 15.2c.6-3.3 3.1-5.3 6.2-5.3s5.6 2 6.2 5.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span translate="no">kotovskivan</span></a></div>
-  <details class="langs" id="langs">
+    <details class="langs" id="langs">
       <summary title="Kieli"><span>FI<span class="ln"> · Suomi</span></span><span class="ar" aria-hidden="true">▼</span></summary>
       <nav class="menu" aria-label="Kieli"><a href="../" hreflang="uk" lang="uk"><b>UA</b>Українська</a><a href="../en/" hreflang="en" lang="en"><b>EN</b>English</a><a href="../de/" hreflang="de" lang="de"><b>DE</b>Deutsch</a><a href="../es/" hreflang="es" lang="es"><b>ES</b>Español</a><a href="../fr/" hreflang="fr" lang="fr"><b>FR</b>Français</a><a href="../it/" hreflang="it" lang="it"><b>IT</b>Italiano</a><a href="../pl/" hreflang="pl" lang="pl"><b>PL</b>Polski</a><a href="../pt/" hreflang="pt" lang="pt"><b>PT</b>Português</a><a href="../tr/" hreflang="tr" lang="tr"><b>TR</b>Türkçe</a><a href="../ru/" hreflang="ru" lang="ru"><b>RU</b>Русский</a><a href="../zh/" hreflang="zh" lang="zh-Hans"><b>ZH</b>简体中文</a><a href="../ja/" hreflang="ja" lang="ja"><b>JA</b>日本語</a><a href="../ko/" hreflang="ko" lang="ko"><b>KO</b>한국어</a><a href="../fi/" hreflang="fi" lang="fi" aria-current="page"><b>FI</b>Suomi</a><p class="ai">Käännökset tehty tekoälyllä (Claude)</p></nav>
     </details>
@@ -415,17 +450,14 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
         <p class="tag">Oman musiikin modi · NFS Unbound · PC</p>
         <h1 translate="no"><b>Unbound</b> <span class="sig">Soundtrack</span></h1>
         <p class="lead">Täysi musiikin muokkaus <b>Need for Speed Unboundissa</b> omalla tavallasi: lisää omat biisisi kansikuvineen ja pidä pelin kappaleet tai kytke ne pois — valinnan vapaus.</p>
-        <div class="cta">
-          <a class="btn primary" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip" target="_blank" rel="noopener" data-dl>
-            <span>Lataa</span><small>v1.0.6 · zip 40,2 Mt · GitHub · Drive</small>
-          </a>
+        <div class="cta-more cta-grid">
+          <a class="btn primary" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip" target="_blank" rel="noopener" data-dl><span>Lataa</span><small>v1.0.6 · zip 40,2 Mt · GitHub · Drive</small></a>
+          <a class="btn" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener"><span translate="no">Steam Deck</span><small>zip SteamOSille</small></a>
           <a class="btn" href="https://github.com/kotovskivan/UnboundSoundtrack" target="_blank" rel="noopener"><span>Lähdekoodi</span><small>GitHub · GPL v3</small></a>
-        </div>
-        <div class="cta-more">
-          <a class="btn" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990" target="_blank" rel="noopener"><span>Steam-opas</span><small>EN</small></a>
           <a class="btn" href="https://nfsmods.xyz/mod/8161" target="_blank" rel="noopener"><span translate="no">NFSMods</span><small>nfsmods.xyz</small></a>
-          <a class="btn" href="https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html" target="_blank" rel="noopener"><span translate="no">NFSAddons</span><small>nfsaddons.com</small></a>
           <a class="btn" href="https://www.nexusmods.com/needforspeedunbound/mods/671" target="_blank" rel="noopener"><span translate="no">Nexus Mods</span><small>nexusmods.com</small></a>
+          <a class="btn" href="https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html" target="_blank" rel="noopener"><span translate="no">NFSAddons</span><small>nfsaddons.com</small></a>
+          <a class="btn" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990" target="_blank" rel="noopener"><span>Steam-opas</span><small>EN</small></a>
         </div>
         <p class="facts">Ilmainen · Windows 10/11 · Vain yksinpeli · Fanien tekemä, ei yhteydessä EA:han</p>
       </div>
@@ -481,42 +513,24 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </div>
     </section>
 
-    <section class="block" id="screens">
-      <h2 class="h2"><span class="n">02</span><span>Kuvakaappaukset</span></h2>
-      <div class="shots">
-        <!-- 16.11 (Ваня): первый ряд — языки, главное окно; дальше редактор + треки, YouTube + Spotify, как работает + мод готов. 8 кадров, PNG — outputs/nfs-unbound/skriny-1.0.4/png-sajt -->
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/lang-fi.jpg"><img src="../img/lang-fi-s.jpg" srcset="../img/lang-fi-s.jpg 720w, ../img/lang-fi.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="14 kieltä — valitset omasi ensimmäisellä käynnistyskerralla."></button>
-          <figcaption>14 kieltä — valitset omasi ensimmäisellä käynnistyskerralla.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/main-fi.jpg"><img src="../img/main-fi-s.jpg" srcset="../img/main-fi-s.jpg 720w, ../img/main-fi.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Omat biisisi pelin kappaleiden rinnalla."></button>
-          <figcaption>Omat biisisi pelin kappaleiden rinnalla.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/panel-fi.jpg"><img src="../img/panel-fi-s.jpg" srcset="../img/panel-fi-s.jpg 720w, ../img/panel-fi.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Kisan lähtö: drop iskee kohdassa GO. Maali: lyhyt pätkä maaliviivan jälkeen."></button>
-          <figcaption>Kisan lähtö: drop iskee kohdassa GO. Maali: lyhyt pätkä maaliviivan jälkeen.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/tracks-fi.jpg"><img src="../img/tracks-fi-s.jpg" srcset="../img/tracks-fi-s.jpg 720w, ../img/tracks-fi.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Pelin kappaleet päälle tai pois — erikseen kisoihin, kaupunkiin ja talliin."></button>
-          <figcaption>Pelin kappaleet päälle tai pois — erikseen kisoihin, kaupunkiin ja talliin.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/yt-fi.jpg"><img src="../img/yt-fi-s.jpg" srcset="../img/yt-fi-s.jpg 720w, ../img/yt-fi.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Biisit YouTubesta ja YT Musicista — linkki, soittolista tai .txt-lista."></button>
-          <figcaption>Biisit YouTubesta ja YT Musicista — linkki, soittolista tai .txt-lista.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/sp-fi.jpg"><img src="../img/sp-fi-s.jpg" srcset="../img/sp-fi-s.jpg 720w, ../img/sp-fi.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Myös Spotify — biisi, albumi tai soittolista. Ääni tulee YouTube Musicista."></button>
-          <figcaption>Myös Spotify — biisi, albumi tai soittolista. Ääni tulee YouTube Musicista.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/help-fi.jpg"><img src="../img/help-fi-s.jpg" srcset="../img/help-fi-s.jpg 720w, ../img/help-fi.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Ohjeet suoraan ohjelmassa — mitä klikata ja missä."></button>
-          <figcaption>Ohjeet suoraan ohjelmassa — mitä klikata ja missä.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/built-fi.jpg"><img src="../img/built-fi-s.jpg" srcset="../img/built-fi-s.jpg 720w, ../img/built-fi.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Yksi painike — ja modi on Frosty Mod Managerin listassa."></button>
-          <figcaption>Yksi painike — ja modi on Frosty Mod Managerin listassa.</figcaption>
-        </figure>
+    <section class="block" id="use" data-l="fi" data-marks="../img/use-marks.json">
+      <h2 class="h2"><span class="n">02</span><span>Näin käytät Unbound Soundtrackia</span></h2>
+      <div class="use">
+      <div class="use-step">
+        <h3 class="use-h">Pääikkuna: lisää biisit ja rakenna modi</h3>
+        <figure class="use-fig" data-use="main"><button class="shot-btn" type="button" data-full="../img/use-main-fi.webp"><img src="../img/use-main-fi-m.webp" srcset="../img/use-main-fi-m.webp 1440w, ../img/use-main-fi.webp 2880w" sizes="(min-width: 1180px) 1100px, 100vw" width="1440" height="900" loading="lazy" alt="Pääikkuna: lisää biisit ja rakenna modi"></button></figure>
+        <ol class="use-list"><li><b>+ Lisää biisi</b> — biisi tiedostosta (mp3, flac, wav, ogg, m4a). Valinnan jälkeen aukeaa sen paneeli.</li><li><b>▶︎ YT Musicista</b> — linkki biisiin, albumiin tai soittolistaan. Ohjelma lataa ja lisää itse.</li><li><b>♫ Spotifysta</b> ja <b>♫ Deezeristä</b> — Spotify- tai Deezer-linkki: lista tulee sieltä, biisit ladataan YT Musicista.</li><li>Klikkaa ruutua tai <b>✎</b> — biisin paneeli (kuva alla).</li><li>Ruudun kulman punainen painike — biisi pois päältä tai päälle. Pois päältä oleva biisi on harmaa ja siinä lukee ”POIS”.</li><li>Värilliset kuvakkeet — missä biisi soi: kisat, drift · takeover, kaupunki, talli. Harmaa kuvake — siellä se ei soi.</li><li><b>Kaikki kappaleet</b> — pelin biisit ja omasi yhdessä; <b>Päällä</b> ja <b>Pois päältä</b> — mikä soi ja mikä ei. Pelin biisit kytketään päälle ja pois kuten omasi.</li><li><b>Rakenna modi</b> — rakenna modi, muutama minuutti. Jokaisen muutoksen jälkeen — rakenna uudelleen.</li></ol>
+      </div>
+      <div class="use-step">
+        <h3 class="use-h">Biisin paneeli: missä soi ja mistä alkaa</h3>
+        <figure class="use-fig" data-use="panel"><button class="shot-btn" type="button" data-full="../img/use-panel-fi.webp"><img src="../img/use-panel-fi-m.webp" srcset="../img/use-panel-fi-m.webp 1440w, ../img/use-panel-fi.webp 2880w" sizes="(min-width: 1180px) 1100px, 100vw" width="1440" height="900" loading="lazy" alt="Biisin paneeli: missä soi ja mistä alkaa"></button></figure>
+        <ol class="use-list"><li><b>Esittäjä</b> ja <b>Nimi</b> — biisin nimi pelissä.</li><li><b>Missä soi</b> — ruksaa, missä biisi soi: kisat, drift · takeover, kaupunki, talli.</li><li><b>HIGH / LOW</b> — kuinka usein soi: HIGH — usein, LOW — harvoin.</li><li>Vihreä <b>GO</b>-merkki — biisin drop: kisan lähdössä se iskee GO:n kohdalla. Ohjelma asettaa sen itse — tarkista ja vedä tarvittaessa.</li><li><b>Äänenvoimakkuus</b> — biisin äänenvoimakkuus, <b>Auto</b> säätää itse.</li><li><b>Koko</b>, <b>Kisan lähtö</b>, <b>Maali</b> — biisin palat pelin eri hetkiin. <b>▶︎</b> — kuuntele, miltä se kuulostaa.</li><li><b>Tallenna</b> — tallenna muutokset.</li></ol>
+      </div>
+      <div class="use-step">
+        <h3 class="use-h">Modi valmis — käynnistä peli</h3>
+        <figure class="use-fig" data-use="built"><button class="shot-btn" type="button" data-full="../img/use-built-fi.webp"><img src="../img/use-built-fi-m.webp" srcset="../img/use-built-fi-m.webp 1440w, ../img/use-built-fi.webp 2880w" sizes="(min-width: 1180px) 1100px, 100vw" width="1440" height="900" loading="lazy" alt="Modi valmis — käynnistä peli"></button></figure>
+        <ol class="use-list"><li>Ikkuna ”Modi valmis”: modi on jo Frosty Mod Managerin listassa.</li><li><b>Avaa Mod Manager</b> — avaa Frostyn: ruksaa <b>Unbound Soundtrack</b> ja paina <b>Launch</b>. Käynnistä peli aina Frostyn Launchilla.</li></ol>
+      </div>
       </div>
     </section>
 
@@ -544,20 +558,11 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 
     <section class="block" id="install">
       <h2 class="h2"><span class="n">05</span><span>Näin asennat Unbound Soundtrackin — Windows ja Steam Deck</span></h2>
-<div class="inst">
-  <div class="inst-col" id="install-windows">
-    <h3 class="inst-h" translate="no">Windows 10 / 11</h3>
-    <ol class="steps"><li><b>Frosty Mod Manager</b> (kerran): avaa <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabtin julkaisut</a> → ylin julkaisu (<b>Latest</b>) → <b>Assets</b> → <b>Frosty.Mod.Manager…zip</b> (ei Editor). Pura se tavalliseen kansioon, esimerkiksi D:\Mods\Frosty.<span class="sub">Frosty on modien lataaja: meidän ohjelmamme rakentaa modin, Frosty kytkee sen päälle pelissä.</span></li><li><b>Salausavain</b> (kerran): lataa NFS Unboundin avain <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Modsista</a>. Nexus voi pyytää kirjautumaan — ilmainen tili riittää.</li><li>Käynnistä <b>FrostyModManager.exe</b>, valitse <b>Need for Speed Unbound</b> ja odota, kunnes lataus on valmis — ensimmäisellä kerralla muutama minuutti. Jos se kysyy salausavainta — anna sille avaintiedosto. Sulje sitten Frosty.<span class="sub">Windows sanoo, että DLL puuttuu (VCRUNTIME, MSVCP)? Asenna <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener">Microsoft Visual C++ Redistributable x64</a> — ohjelma tarjoaa sitä myös.</span></li><li><b>Lataa Unbound Soundtrack</b>: tämän sivun yläreunan <b>Lataa</b>-painike → <b>GitHub</b> (zip suoraan) tai <b>Google Drive</b> (kansio, jossa zip on).</li><li><b>Pura koko zip</b>: oikea klikkaus tiedostoon → <b>Pura kaikki…</b> → valitse tavallinen kansio (Työpöytä, Tiedostot, D:\Mods…) → <b>Pura</b>. Ei Program Filesiin.<span class="sub">Älä käynnistä ohjelmaa suoraan zipin sisältä — se tarvitsee tiedostonsa vierelleen.</span></li><li>Avaa purettu kansio ja kaksoisklikkaa <b>Unbound Soundtrack.exe</b>.<span class="sub">Sininen ikkuna ”Windows suojasi tietokonettasi”? Klikkaa <b>Lisätietoja</b> → <b>Suorita silti</b>. Ohjelmaa ei ole allekirjoitettu maksullisella varmenteella — siinä koko syy.</span></li><li>Valitse kieli ja hyväksy ehdot. Ohjelma löytää pelin ja Frosty Mod Managerin itse ja kysyy <b>”Onko tämä oikein?”</b> — tarkista polut ja vahvista. Ensimmäinen käynnistys lukee pelin — muutama minuutti, vain kerran.<span class="sub">Frostya ei löytynyt? Avaa siinä ikkunassa kansio, jossa <b>FrostyModManager.exe</b> on, ja paina <b>Valitse tämä kansio</b>.</span><button class="shot-btn inst-shot" type="button" data-full="../img/lang-fi.jpg"><img src="../img/lang-fi-s.jpg" width="720" height="450" loading="lazy" alt="14 kieltä — valitset omasi ensimmäisellä käynnistyskerralla."></button></li><li><b>+ LISÄÄ BIISI</b> → valitse tiedosto → aseta GO ja maali → <b>Tallenna</b>.<span class="or">Tai <b>▶︎ YT MUSICISTA</b> → liitä linkki (biisi, soittolista, albumi), monta linkkiä tai .txt-lista → <b>Lataa</b>.</span><button class="shot-btn inst-shot" type="button" data-full="../img/main-fi.jpg"><img src="../img/main-fi-s.jpg" width="720" height="450" loading="lazy" alt="Omat biisisi pelin kappaleiden rinnalla."></button></li><li>Paina <b>RAKENNA MODI</b> ja odota ikkunaa, jonka mukaan modi on Frosty Mod Managerin listassa.<button class="shot-btn inst-shot" type="button" data-full="../img/built-fi.jpg"><img src="../img/built-fi-s.jpg" width="720" height="450" loading="lazy" alt="Yksi painike — ja modi on Frosty Mod Managerin listassa."></button></li><li>Avaa <b>Frosty Mod Manager</b> (jo auki — käynnistä uudelleen), ruksaa <b>Unbound Soundtrack</b>, sammuta muut musiikkimodit ja paina <b>Launch</b>. Ensimmäinen Launch pyytää järjestelmänvalvojan oikeuksia (”New installation detected”) — se on normaalia, hyväksy.</li><li>Peli käynnistyy sinun musiikillasi. <b>Käynnistä peli aina Frostyn Launchilla</b> — suoraan Steamista tai EA appista käynnistettynä se toimii ilman modeja. Vaihdoitko biisejä? Taas <b>RAKENNA MODI</b>, sitten Launch.</li></ol>
-    <h4 class="inst-e">Jos jokin menee pieleen</h4>
-    <ul class="plus"><li><b>”Frosty Mod Manageria ei ole vielä määritetty NFS Unboundille”</b> — käynnistä Frosty kerran, valitse peli, odota latauksen loppuun, sulje se ja paina <b>Yritä uudelleen</b>.</li><li><b>”Avain ei sovi”</b> — lataa avain uudelleen <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Modsista</a> ja laita se vanhan tiedoston tilalle (sama nimi).</li><li><b>”Ei pääsyä Mod Managerin kansioon”</b> — Frosty on Program Filesissa: siirrä se tavalliseen kansioon (Tiedostot, D:\Mods) ja valitse se kohdasta <b>Kansiot</b>.</li><li><b>”Modin tiedostoa ei voi kirjoittaa”</b> — sulje Frosty Mod Manager ja paina <b>RAKENNA MODI</b> uudelleen.</li><li><b>Pelissä soi sen oma musiikki</b> — peli käynnistettiin ilman Frostya, modissa ei ole ruksia tai toinen musiikkimodi on päällä.</li><li><b>”Peli on muuttunut”</b> pelin päivityksen jälkeen — hae ohjelman uudempi versio tältä sivustolta.</li><li><b>Jotain muuta</b>: loki on <b>data\log.txt</b> (ikkunan <b>Loki</b>-painike). Kerro, mitä teit, ja liitä lokin loppu <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">vikailmoitukseen</a>.</li></ul>
-  </div>
-  <div class="inst-col" id="install-steamos">
-    <h3 class="inst-h" translate="no">Steam Deck / SteamOS</h3>
-    <ol class="steps"><li>Vaihda Deck <b>työpöytätilaan</b>: <b>Steam</b>-painike → <b>Power</b> → <b>Switch to Desktop</b> (suomenkielisessä Steamissa samat kohdat suomeksi).</li><li>Avaa selain — <b>Firefox</b> tai <b>Chrome</b>. Ei vielä selainta? <b>Discover</b> (ostoskassi alapaneelissa) → hae Firefox → <b>Install</b>.<span class="sub">Ohjelman ikkuna avautuu tässä selaimessa — SteamOS:ssä se toimii näin, joten pidä selain asennettuna.</span></li><li>Lataa <b>SteamOS-zip</b>: tällä sivulla <b>Lataa</b> → <b>Steam Deck</b>. Tiedosto menee kansioon <b>Downloads</b>.</li><li>Lataa pelin <b>salausavain</b> <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Modsista</a> (ilmainen tili riittää) — tiedosto <b>nfsunbound.key</b>. Frosty Mod Manageria <b>ei tarvita</b> Deckillä: ohjelma asentaa modin itse.</li><li>Avaa <b>Dolphin</b> (kansiokuvake paneelissa) → <b>Downloads</b> → oikea klikkaus zipiin → <b>Extract</b> → <b>Extract archive here</b>. Kansio <b>Unbound Soundtrack</b> ilmestyy.</li><li>Avaa kansio <b>Unbound Soundtrack</b> ja kaksoisklikkaa <b>First Launch</b>. Jos järjestelmä kysyy, ajetaanko se — kyllä.<span class="sub"><b>Unbound Soundtrack.exe</b> ei aukea SteamOS:ssä kaksoisklikkauksella — se on normaalia, käytä First Launchia.</span></li><li>Valitse kieli → <b>Käynnistä</b>. Ensimmäinen käynnistys vie enintään minuutin: ohjelma käyttää Steamisi Protonia (ei lataa mitään) ja lisää itsensä sovellusvalikkoon. Sitten sen ikkuna aukeaa.</li><li>Hyväksy ohjelman ikkunassa ehdot ja liitä sitten avain (32 merkkiä) tai valitse tiedosto <b>nfsunbound.key</b>.</li><li>Lisää biisisi (<b>+ LISÄÄ BIISI</b> tai <b>▶︎ YT MUSICISTA</b>) ja paina <b>RAKENNA MODI</b>. Modi menee suoraan peliin (sen vieressä oleva ModData-kansio), pelin tiedostot eivät muutu.</li><li>Kerran: ikkuna pyytää <b>Steamin käynnistysasetusta</b> — riviä, joka kytkee modin päälle. Paina <b>Lisää Steamiin</b>: ohjelma sulkee Steamin minuutiksi, lisää rivin ja avaa Steamin uudelleen. Tai <b>Käsin</b> — se näyttää vaihe vaiheelta, mihin rivi liitetään (Steam → Kirjasto → Need for Speed Unbound → ⚙ → Ominaisuudet → Yleistä → Käynnistysasetukset).<span class="sub">Sulje peli ensin. Käynnistitkö ohjelman itse Steamista? Silloin toimii vain ”Käsin”.</span></li><li>Palaa <b>pelitilaan</b> (työpöydän <b>Return to Gaming Mode</b> -kuvake) ja käynnistä peli kirjastosta tavalliseen tapaan.</li><li>Seuraavalla kerralla: sovellusvalikko → <b>Pelit</b> → <b>Unbound Soundtrack</b> (tai <b>Launch</b> sen kansiossa). Vaihdoit biisejä — taas <b>RAKENNA MODI</b>, käynnistysasetus pysyy.</li></ol>
-    <h4 class="inst-e">Jos jokin menee pieleen</h4>
-    <ul class="plus"><li><b>Kaksoisklikkaus Unbound Soundtrack.exe:hen ei tee mitään</b> — SteamOS:ssä normaalia: käytä <b>First Launchia</b>, myöhemmin sovellusvalikkoa (<b>Pelit</b> → <b>Unbound Soundtrack</b>) tai ohjelman kansion <b>Launchia</b>.</li><li><b>Pelissä soi sen oma musiikki</b> — käynnistysasetus puuttuu Steamista: paina ohjelmassa <b>Käynnistysasetus</b> tai tarkista Ominaisuudet → Yleistä → Käynnistysasetukset.</li><li><b>”Lisää Steamiin” ei toiminut</b> — sulje peli ja paina uudelleen. Steam ei sulkeudu — sulje se itse tai käytä <b>Käsin</b>.</li><li><b>”Tämä ei näytä avaimelta”</b> — avain on 32 merkkiä (0-9, A-F) tai tiedosto nfsunbound.key: lataa se uudelleen.</li><li><b>Modin pois päältä</b> — poista rivi Steamin käynnistysasetuksista. <b>Poisto kokonaan</b> — poista myös ohjelman kansio.</li><li><b>Jotain muuta</b>: lokit ovat <b>data/log.txt</b> ja <b>data/steamos-start.log</b>. Kerro, mitä teit, ja liitä lokien loppu <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">vikailmoitukseen</a>.</li></ul>
-  </div>
-</div>
+      <div class="itabs" role="tablist"><button type="button" class="itab on" data-t="install-windows" translate="no">Windows 10 / 11</button><button type="button" class="itab" data-t="install-steamos" translate="no">Steam Deck / SteamOS</button></div>
+      <div class="ipane" id="install-windows"><ol class="icards"><li class="ic"><p class="ic-t">Frosty Mod Manager: uusin julkaisu → <b>Assets</b> → <b>Frosty.Mod.Manager…zip</b> (ei Editor). Pura tavalliseen kansioon.</p><figure class="use-fig" data-use="ust-gh-frosty" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-gh-frosty.webp"><img src="../img/ust-gh-frosty-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Salausavain: paina Nexus Modsissa <b>Manual</b>.</p><figure class="use-fig" data-use="ust-nexus-key-u" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-nexus-key-u.webp"><img src="../img/ust-nexus-key-u-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Files-välilehti → <b>Manual download</b>. Ilmainen tili riittää.</p><figure class="use-fig" data-use="ust-nexus-files-u" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-nexus-files-u.webp"><img src="../img/ust-nexus-files-u-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Käynnistä <b>FrostyModManager.exe</b>: <b>Scan</b> löytää pelin itse (tai <b>Add</b> → pelin exe) → <b>Select</b>.</p><figure class="use-fig" data-use="ust-frosty-select" data-only="1,2,3"><button class="shot-btn" type="button" data-full="../img/ust-frosty-select.webp"><img src="../img/ust-frosty-select-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Frosty kysyy avainta: avaa Nexuksen avaintiedosto, kopioi rivi, liitä → <b>Done</b>. Odota latausta ja sulje Frosty.</p><figure class="use-fig" data-use="ust-frosty-key" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-frosty-key.webp"><img src="../img/ust-frosty-key-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Täällä sivulla: <b>Lataa</b>.</p><figure class="use-fig" data-use="ust-site-dl" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-site-dl-fi.webp"><img src="../img/ust-site-dl-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t"><b>GitHub</b> — zip suoraan, tai <b>Google Drive</b>.</p><figure class="use-fig" data-use="ust-site-dlg" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-site-dlg-fi.webp"><img src="../img/ust-site-dlg-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Pura <b>koko</b> zip tavalliseen kansioon (ei Program Files) ja käynnistä <b>Unbound Soundtrack.exe</b>. Sininen ikkuna — ”Lisätietoja” → ”Suorita silti”.</p><figure class="use-fig" data-use="ust-ss" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-ss.webp"><img src="../img/ust-ss-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Valitse kieli.</p><figure class="use-fig" data-use="ust-i-lang" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-i-lang-fi.webp"><img src="../img/ust-i-lang-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Hyväksy ehdot.</p><figure class="use-fig" data-use="ust-i-agree" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-i-agree-fi.webp"><img src="../img/ust-i-agree-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Ohjelma löysi pelin ja Frostyn itse — tarkista ja paina <b>Oikein</b>.</p><figure class="use-fig" data-use="ust-i-where" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-i-where-fi.webp"><img src="../img/ust-i-where-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Lisää biisit ja paina <b>Rakenna modi</b>.</p><figure class="use-fig" data-use="main" data-only="1,2,3,8"><button class="shot-btn" type="button" data-full="../img/use-main-fi.webp"><img src="../img/use-main-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Ikkuna ”Modi valmis”: paina <b>Avaa Mod Manager</b>.</p><figure class="use-fig" data-use="built" data-only="2"><button class="shot-btn" type="button" data-full="../img/use-built-fi.webp"><img src="../img/use-built-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Frostyssa: ruksaa <b>Unbound Soundtrack</b> → <b>Launch</b>. Käynnistä peli aina Frostyn Launchilla.</p><figure class="use-fig" data-use="ust-frosty-launch" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-frosty-launch.webp"><img src="../img/ust-frosty-launch-m.webp" loading="lazy" alt=""></button></figure></li></ol>
+        <h4 class="inst-e">Jos jokin menee pieleen</h4><ul class="plus"><li><b>”Frosty Mod Manageria ei ole vielä määritetty NFS Unboundille”</b> — käynnistä Frosty kerran, valitse peli, odota latauksen loppuun, sulje se ja paina <b>Yritä uudelleen</b>.</li><li><b>”Avain ei sovi”</b> — lataa avain uudelleen <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Modsista</a> ja laita se vanhan tiedoston tilalle (sama nimi).</li><li><b>”Ei pääsyä Mod Managerin kansioon”</b> — Frosty on Program Filesissa: siirrä se tavalliseen kansioon (Tiedostot, D:\Mods) ja valitse se kohdasta <b>Kansiot</b>.</li><li><b>”Modin tiedostoa ei voi kirjoittaa”</b> — sulje Frosty Mod Manager ja paina <b>RAKENNA MODI</b> uudelleen.</li><li><b>Pelissä soi sen oma musiikki</b> — peli käynnistettiin ilman Frostya, modissa ei ole ruksia tai toinen musiikkimodi on päällä.</li><li><b>”Peli on muuttunut”</b> pelin päivityksen jälkeen — hae ohjelman uudempi versio tältä sivustolta.</li><li><b>Jotain muuta</b>: loki on <b>data\log.txt</b> (ikkunan <b>Loki</b>-painike). Kerro, mitä teit, ja liitä lokin loppu <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">vikailmoitukseen</a>.</li></ul></div>
+      <div class="ipane" id="install-steamos"><ol class="icards"><li class="ic"><p class="ic-t">Työpöytätila: <b>Steam</b>-painike → <b>Power</b> → <b>Switch to Desktop</b>. Tältä se näyttää.</p><figure class="use-fig" data-use="ust-deck-desk" data-only="0"><button class="shot-btn" type="button" data-full="../img/ust-deck-desk.webp"><img src="../img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Tarvitaan selain: <b>Discover</b> → Firefox → Install. Firefox on jo — avaa se.</p><figure class="use-fig" data-use="ust-deck-desk" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-deck-desk.webp"><img src="../img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Tällä sivulla: <b>Lataa</b> → <b>Steam Deck</b>.</p><figure class="use-fig" data-use="ust-site-dlg" data-only="3"><button class="shot-btn" type="button" data-full="../img/ust-site-dlg-fi.webp"><img src="../img/ust-site-dlg-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Salausavain Nexus Modsista: <b>Manual</b> → Files → <b>Manual download</b>.</p><figure class="use-fig" data-use="ust-nexus-key-u" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-nexus-key-u.webp"><img src="../img/ust-nexus-key-u-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t"><b>Dolphin</b> → Downloads → oikea klikkaus zipiin → <b>Extract</b> → <b>Extract archive here</b>.</p><figure class="use-fig" data-use="ust-deck-desk" data-only="3"><button class="shot-btn" type="button" data-full="../img/ust-deck-desk.webp"><img src="../img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Avaa kansio <b>Unbound Soundtrack</b>, kaksoisklikkaa <b>First Launch</b> ja valitse kieli.</p><figure class="use-fig" data-use="ust-deck-lang" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-deck-lang.webp"><img src="../img/ust-deck-lang-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Paina ”Käynnistä”: enintään minuutti — sitten ohjelman ikkuna aukeaa.</p><figure class="use-fig" data-use="ust-deck-first" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-deck-first.webp"><img src="../img/ust-deck-first-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Hyväksy ehdot ja liitä avain (tai valitse tiedosto <b>nfsunbound.key</b>).</p><figure class="use-fig" data-use="ust-i-key" data-only="1,2,3"><button class="shot-btn" type="button" data-full="../img/ust-i-key-fi.webp"><img src="../img/ust-i-key-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Lisää biisit ja paina <b>Rakenna modi</b>.</p><figure class="use-fig" data-use="main" data-only="1,2,3,8"><button class="shot-btn" type="button" data-full="../img/use-main-fi.webp"><img src="../img/use-main-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Kerran: <b>Lisää Steamiin</b> — ohjelma lisää käynnistysasetuksen Steamiin itse.</p><figure class="use-fig" data-use="ust-i-launch" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-i-launch-fi.webp"><img src="../img/ust-i-launch-fi-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t"><b>Return to Gaming Mode</b> → käynnistä peli tavalliseen tapaan.</p><figure class="use-fig" data-use="ust-deck-desk" data-only="4"><button class="shot-btn" type="button" data-full="../img/ust-deck-desk.webp"><img src="../img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li></ol>
+        <h4 class="inst-e">Jos jokin menee pieleen</h4><ul class="plus"><li><b>Kaksoisklikkaus Unbound Soundtrack.exe:hen ei tee mitään</b> — SteamOS:ssä normaalia: käytä <b>First Launchia</b>, myöhemmin sovellusvalikkoa (<b>Pelit</b> → <b>Unbound Soundtrack</b>) tai ohjelman kansion <b>Launchia</b>.</li><li><b>Pelissä soi sen oma musiikki</b> — käynnistysasetus puuttuu Steamista: paina ohjelmassa <b>Käynnistysasetus</b> tai tarkista Ominaisuudet → Yleistä → Käynnistysasetukset.</li><li><b>”Lisää Steamiin” ei toiminut</b> — sulje peli ja paina uudelleen. Steam ei sulkeudu — sulje se itse tai käytä <b>Käsin</b>.</li><li><b>”Tämä ei näytä avaimelta”</b> — avain on 32 merkkiä (0-9, A-F) tai tiedosto nfsunbound.key: lataa se uudelleen.</li><li><b>Modin pois päältä</b> — poista rivi Steamin käynnistysasetuksista. <b>Poisto kokonaan</b> — poista myös ohjelman kansio.</li><li><b>Jotain muuta</b>: lokit ovat <b>data/log.txt</b> ja <b>data/steamos-start.log</b>. Kerro, mitä teit, ja liitä lokien loppu <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">vikailmoitukseen</a>.</li></ul></div>
     </section>
 
     <section class="block" id="warn">
@@ -589,54 +594,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
   </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div>
-        <h2>Koko sarjan sivustomme</h2>
-        <div class="makers">
-          <a class="maker" href="https://kotovskivan.github.io/NFSOwnMusic/fi/" target="_blank" rel="noopener">
-            <span class="ic own"><svg viewBox="10 6 52 52" aria-hidden="true"><path fill="#0b0c10" d="M24 14v26.5a8 8 0 1 0 5 7.4V24l20-5v16.5a8 8 0 1 0 5 7.4V8z"/></svg></span>
-            <span class="mk"><strong translate="no">NFS <b>Own Music</b></strong><span>NFS-sarja · Verkkosivu ↗</span></span>
-          </a>
-        </div>
-        <h2 class="h2b">Tekijät</h2>
-        <div class="makers">
-          <a class="maker" href="https://claude.ai" target="_blank" rel="noopener">
-            <span class="ic claude"><svg viewBox="-24 -24 48 48" aria-hidden="true"><g fill="#d97757">
-              <rect x="-1.9" y="-20" width="3.8" height="20" rx="1.9"/><rect x="-1.6" y="-15" width="3.2" height="15" rx="1.6" transform="rotate(29)"/>
-              <rect x="-1.9" y="-18.5" width="3.8" height="18.5" rx="1.9" transform="rotate(61)"/><rect x="-1.6" y="-14" width="3.2" height="14" rx="1.6" transform="rotate(90)"/>
-              <rect x="-1.9" y="-19.5" width="3.8" height="19.5" rx="1.9" transform="rotate(119)"/><rect x="-1.6" y="-15" width="3.2" height="15" rx="1.6" transform="rotate(151)"/>
-              <rect x="-1.9" y="-17.5" width="3.8" height="17.5" rx="1.9" transform="rotate(180)"/><rect x="-1.6" y="-14" width="3.2" height="14" rx="1.6" transform="rotate(209)"/>
-              <rect x="-1.9" y="-19.5" width="3.8" height="19.5" rx="1.9" transform="rotate(241)"/><rect x="-1.6" y="-15" width="3.2" height="15" rx="1.6" transform="rotate(270)"/>
-              <rect x="-1.9" y="-18.5" width="3.8" height="18.5" rx="1.9" transform="rotate(299)"/><rect x="-1.6" y="-14" width="3.2" height="14" rx="1.6" transform="rotate(331)"/>
-              <circle r="4.2"/></g></svg></span>
-            <span class="mk"><strong translate="no">Claude</strong><span>Anthropicin tekoäly · claude.ai ↗</span></span>
-          </a>
-          <a class="maker" href="https://steamcommunity.com/id/kitivski/" target="_blank" rel="noopener">
-            <span class="ic cat"><svg viewBox="0 0 48 48" aria-hidden="true">
-              <path fill="#0a0a0a" d="M6 30C6 22 9 17 11 15L10 4l9 7c3-1 7-1 10 0l9-7-1 11c2 2 5 7 5 15 0 9-8 14-18 14S6 39 6 30z"/>
-              <path fill="#ff6fa8" d="M12.3 8.2l.8 5.6 3.6-2.6zM35.7 8.2l-.8 5.6-3.6-2.6z"/>
-              <ellipse cx="17" cy="25.5" rx="4.3" ry="3.4" fill="#ffe600"/><ellipse cx="31" cy="25.5" rx="4.3" ry="3.4" fill="#ffe600"/>
-              <ellipse cx="17" cy="25.5" rx="1.1" ry="3" fill="#0a0a0a"/><ellipse cx="31" cy="25.5" rx="1.1" ry="3" fill="#0a0a0a"/>
-              <circle cx="18.4" cy="24.3" r=".9" fill="#fff"/><circle cx="32.4" cy="24.3" r=".9" fill="#fff"/>
-              <path fill="#ff6fa8" d="M21.8 31.4h4.4L24 34z"/>
-              <path fill="none" stroke="#f4f4f0" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round"
-                d="M24 34q-1.4 2.6-4 1.6M24 34q1.4 2.6 4 1.6M17 32.5l-8.5-1.6M17 34.3l-8.5 1M31 32.5l8.5-1.6M31 34.3l8.5 1"/>
-            </svg></span>
-            <span class="mk"><strong translate="no">Kitivski</strong><span>kehittäjä · Steam ↗</span></span>
-          </a>
-        </div>
-      </div>
-      <div>
-        <h2>Opimme näiltä</h2>
-        <p><a href="https://github.com/CadeEvs/FrostyToolsuite" target="_blank" rel="noopener">Frosty Toolsuite</a> (CadeEvs) ja <a href="https://github.com/HarGabt/FrostyToolsuite" target="_blank" rel="noopener">HarGabtin NFS Unbound -forkki</a> — kirjastot ja EA:n äänienkooderi.</p>
-        <p><a href="https://www.nexusmods.com/needforspeedunbound/mods/340" target="_blank" rel="noopener">Alternate Waves</a>, <a href="https://nfsmods.xyz/mod/7400" target="_blank" rel="noopener">The Lakeshore Sound</a>, <a href="https://github.com/vgmstream/vgmstream" target="_blank" rel="noopener">vgmstream</a> — ne näyttivät meille, miten pelin musiikki toimii.</p>
-        <p>Koodi on kirjoitettu tekoälyn avulla (Claude, Anthropic). Lisenssi — GNU GPL v3: käytä, jaa, muokkaa — säilytä maininta ”Kitivski + Claude” ja pidä lähdekoodi avoimena.</p>
-      </div>
-    </div>
-    <p class="legal">Need for Speed and NFS Unbound are trademarks of Electronic Arts Inc. This fan-made tool is not made, approved or supported by Electronic Arts or Criterion Games.</p>
-  </div>
+<footer class="nomf">
+<div class="nomf-in">
+<div class="nomf-cols">
+<div class="nomf-col nomf-unbound"><h3 translate="no">Unbound <span class="nomf-st">Soundtrack</span></h3><ul><li><a href="https://kotovskivan.github.io/UnboundSoundtrack/fi/" target="_blank" rel="noopener">Sivusto</a></li><li><a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip" target="_blank" rel="noopener">Lataa</a></li><li><a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener" translate="no">Steam Deck</a></li><li><a href="https://drive.google.com/drive/folders/1xj2YBqJ-sqB53Azt__dZNrsfP8iMbS_a?usp=sharing" target="_blank" rel="noopener" translate="no">Google Drive</a></li><li><a href="https://github.com/kotovskivan/UnboundSoundtrack" target="_blank" rel="noopener" translate="no">GitHub</a></li><li><a href="https://www.nexusmods.com/needforspeedunbound/mods/671" target="_blank" rel="noopener" translate="no">Nexus Mods</a></li><li><a href="https://nfsmods.xyz/mod/8161" target="_blank" rel="noopener" translate="no">NFSMods</a></li><li><a href="https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html" target="_blank" rel="noopener" translate="no">NFSAddons</a></li><li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990" target="_blank" rel="noopener">Steam-opas</a></li></ul></div>
+<div class="nomf-col nomf-hp"><h3 translate="no">Hot Pursuit <span class="nomf-st">Soundtrack</span></h3><ul><li><a href="https://kotovskivan.github.io/HotPursuitSoundtrack/fi/" target="_blank" rel="noopener">Sivusto</a></li><li><a href="https://github.com/kotovskivan/HotPursuitSoundtrack/releases/latest/download/HotPursuitSoundtrack.zip" target="_blank" rel="noopener">Lataa</a></li><li><a href="https://github.com/kotovskivan/HotPursuitSoundtrack/releases/download/v1.0/HotPursuitSoundtrack-1.0-SteamOS.zip" target="_blank" rel="noopener" translate="no">Steam Deck</a></li><li><a href="https://drive.google.com/drive/folders/1s1v5vTKoa0yYAqg7Wx2BgcLDJpnSq7_H?usp=drive_link" target="_blank" rel="noopener" translate="no">Google Drive</a></li><li><a href="https://github.com/kotovskivan/HotPursuitSoundtrack" target="_blank" rel="noopener" translate="no">GitHub</a></li><li><a href="https://www.nexusmods.com/needforspeed3hotpursuitremastered/mods/51" target="_blank" rel="noopener" translate="no">Nexus Mods</a></li><li><a href="https://www.nfsaddons.com/downloads/nfshp2010/tools/11730/hot-pursuit-soundtrack-add-your-own-music-2010-remastered.html" target="_blank" rel="noopener" translate="no">NFSAddons</a></li><li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3849740870" target="_blank" rel="noopener">Steam-opas · Remastered</a></li><li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3849741325" target="_blank" rel="noopener">Steam-opas · 2010</a></li></ul></div>
+<div class="nomf-col nomf-heat"><h3 translate="no">Heat <span class="nomf-st">Soundtrack</span></h3><ul><li><a href="https://kotovskivan.github.io/HeatSoundtrack/fi/" target="_blank" rel="noopener">Sivusto</a></li><li><a href="https://github.com/kotovskivan/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip" target="_blank" rel="noopener">Lataa</a></li><li><a href="https://github.com/kotovskivan/HeatSoundtrack/releases/download/v1.0.1/HeatSoundtrack-1.0.1-SteamOS.zip" target="_blank" rel="noopener" translate="no">Steam Deck</a></li><li><a href="https://drive.google.com/drive/folders/1sasgAa-bdl1MwqELdWtK0XwmWAlZoQRO?usp=sharing" target="_blank" rel="noopener" translate="no">Google Drive</a></li><li><a href="https://github.com/kotovskivan/HeatSoundtrack" target="_blank" rel="noopener" translate="no">GitHub</a></li><li><a href="https://www.nexusmods.com/needforspeedheat/mods/821" target="_blank" rel="noopener" translate="no">Nexus Mods</a></li><li><a href="https://nfsmods.xyz/mod/8202" target="_blank" rel="noopener" translate="no">NFSMods</a></li><li><a href="https://www.nfsaddons.com/downloads/heat/tools/11683/heat-soundtrack-add-your-own-music.html" target="_blank" rel="noopener" translate="no">NFSAddons</a></li><li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3843273992" target="_blank" rel="noopener">Steam-opas</a></li></ul></div>
+<div class="nomf-col "><h3>Seuraa</h3><ul><li><a href="https://www.youtube.com/@kitivski" target="_blank" rel="noopener" translate="no">YouTube</a></li><li><a href="https://www.twitch.tv/ivan_kotovski" target="_blank" rel="noopener" translate="no">Twitch</a></li><li><a href="https://steamcommunity.com/id/kitivski/" target="_blank" rel="noopener">Steam-profiili</a></li><li><a href="https://github.com/kotovskivan" target="_blank" rel="noopener" translate="no">GitHub</a></li></ul></div>
+<div class="nomf-col "><h3>Projekti</h3><ul><li><a href="https://kotovskivan.github.io/NFSOwnMusic/fi/" translate="no">NFS Own Music</a></li><li><a href="https://kotovskivan.github.io/NFSOwnMusic/fi/#games">Koko sarja</a></li><li><a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">Ilmoita virheestä</a></li><li><a href="https://github.com/kotovskivan/NFSOwnMusic" target="_blank" rel="noopener" translate="no">GitHub · NFS Own Music</a></li><li><a href="https://claude.ai" target="_blank" rel="noopener" translate="no">Claude</a></li></ul></div>
+</div>
+<div class="nomf-base"><p>Need for Speed and NFS Unbound are trademarks of Electronic Arts Inc. This fan-made tool is not made, approved or supported by Electronic Arts or Criterion Games.</p><p><span translate="no">Kitivski + Claude</span> · Käännökset tehty tekoälyllä (Claude)</p></div>
+<p class="nomf-mark" aria-hidden="true" translate="no">NFS Own Music</p>
+</div>
 </footer>
 
 <dialog id="dl" aria-labelledby="dlT"><div class="dl-box">
@@ -673,6 +642,30 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
   dl.addEventListener("click", function (e) { if (e.target === dl) dl.close(); });   // клик мимо окна
   dl.querySelectorAll(".dl-pick a").forEach(function (a) { a.addEventListener("click", function () { dl.close(); }); });
   /* скрин на весь экран */
+  // 02.12: номера на кадрах («Як користуватись», «Як встановити») — позиции для языка страницы из img/use-marks.json; data-only — какие номера
+  (function () {
+    var sec = document.getElementById("use"); if (!sec || !window.fetch) return;
+    fetch(sec.getAttribute("data-marks")).then(function (r) { return r.json(); }).then(function (M) {
+      var L = sec.getAttribute("data-l");
+      document.querySelectorAll(".use-fig").forEach(function (fig) {
+        var f = M[fig.getAttribute("data-use")] || {}, list = f[L] || f["*"] || [];
+        var only = (fig.getAttribute("data-only") || "").split(",").filter(Boolean);
+        list.forEach(function (m) { if (only.length && only.indexOf(String(m[0])) < 0) return;
+          var s = document.createElement("span"); s.className = "mk"; s.textContent = only.length === 1 ? "" : (only.length ? only.indexOf(String(m[0])) + 1 : m[0]);
+          s.style.left = m[1] + "%"; s.style.top = m[2] + "%"; s.setAttribute("aria-hidden", "true"); fig.appendChild(s); });
+      });
+    }).catch(function () {});
+  })();
+  // 02.12: вкладки «Як встановити» (Windows / Steam Deck); ссылка #install-steamos из окна «Завантажити» открывает свою вкладку
+  (function () {
+    var tabs = document.querySelectorAll(".itab"); if (!tabs.length) return;
+    document.documentElement.classList.add("js");
+    function show(id) { tabs.forEach(function (t) { t.classList.toggle("on", t.getAttribute("data-t") === id); });
+      document.querySelectorAll(".ipane").forEach(function (p) { p.classList.toggle("on", p.id === id); }); }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { show(t.getAttribute("data-t")); }); });
+    function fromHash() { var h = location.hash.slice(1); if (h === "install-windows" || h === "install-steamos") show(h); }
+    show("install-windows"); fromHash(); window.addEventListener("hashchange", fromHash);
+  })();
   var lb = document.getElementById("lb"), lbImg = lb.querySelector("img");
   document.querySelectorAll(".shot-btn").forEach(function (b) {
     b.addEventListener("click", function () {

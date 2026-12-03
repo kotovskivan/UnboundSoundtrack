@@ -170,6 +170,11 @@ h1 .sig { display: block; font: 400 clamp(44px, 5.4vw, 74px)/1 "Sedgwick UB", va
 .btn.primary { background: var(--acid); border-color: var(--acid); color: var(--ink); font-size: 20px; letter-spacing: .14em; padding: 14px 26px; transform: rotate(-1.5deg); box-shadow: 6px 6px 0 var(--sun); }
 .btn.primary:hover { color: var(--ink); transform: rotate(-1.5deg) translate(-2px,-2px); box-shadow: 9px 9px 0 var(--sun); }
 .btn.primary small { opacity: .8; }
+/* 02.12 (Ваня: «поправить кнопки»): все кнопки шапки — одна сетка 2 колонки, главная — цветом, без наклона и сдвинутой тени */
+.cta-grid { margin: 30px 0 18px; }
+.cta-grid .btn.primary { transform: none; box-shadow: none; font-size: 17px; letter-spacing: .1em; padding: 12px 18px; }
+.cta-grid .btn.primary:hover { transform: none; box-shadow: none; background: var(--sun); border-color: var(--sun); }
+.cta-grid .btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .facts { color: var(--mute); font-size: 14px; letter-spacing: .03em; margin: 0; }
 .shot-btn { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit; font: inherit; }
 .hero .shot-btn img { border: 1px solid var(--acid); box-shadow: 14px 14px 0 rgba(182,255,26,.16); transform: rotate(1deg); transition: transform .2s; }
@@ -262,6 +267,20 @@ h1 .sig { display: block; font: 400 clamp(44px, 5.4vw, 74px)/1 "Sedgwick UB", va
 .shots img { border: 1px solid var(--line); transition: border-color .15s; }
 .shots .shot-btn:hover img { border-color: var(--acid); }
 .shots figcaption { color: var(--mute); font-size: 15px; margin-top: 10px; }
+/* 02.12: «Как пользоваться» — кадр окна программы с номерами (позиции из окна программы, img/use-marks.json) + пояснения по номерам */
+.use { display: grid; gap: 56px; }
+.use-h { margin: 0 0 16px; font: italic 700 22px/1.15 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--paper); }
+.use-fig { position: relative; margin: 0 0 20px; max-width: 1100px; }
+.use-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line); transition: border-color .15s; }
+.use-fig .shot-btn:hover img { border-color: var(--acid); }
+.use-fig .mk { position: absolute; z-index: 2; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: var(--acid); color: var(--ink);
+  font: normal 800 16px/30px var(--font); text-align: center; box-shadow: 0 0 0 3px var(--ink), 0 3px 12px rgba(0,0,0,.7); pointer-events: none; }
+.use-list { list-style: none; margin: 0; padding: 0; counter-reset: u; max-width: 1100px; columns: 2 380px; column-gap: 40px; }
+.use-list li { counter-increment: u; position: relative; padding: 0 0 14px 42px; color: var(--soft); break-inside: avoid; }
+.use-list li::before { content: counter(u); position: absolute; left: 0; top: -2px; width: 28px; height: 28px; border-radius: 50%; background: var(--acid); color: var(--ink);
+  font: normal 800 15px/28px var(--font); text-align: center; }
+@media (max-width: 600px) { .use-fig .mk { width: 16px; height: 16px; font-size: 10px; line-height: 16px; box-shadow: 0 0 0 2px var(--ink), 0 2px 6px rgba(0,0,0,.7); } }
+.cjk .use-h { font-style: normal; letter-spacing: .03em; }
 .two { display: grid; gap: 0 56px; }
 @media (min-width: 980px) { .two { grid-template-columns: 5fr 7fr; } }
 .plus { list-style: none; margin: 0; padding: 0; }
@@ -314,7 +333,7 @@ h1 .sig { display: block; font: 400 clamp(44px, 5.4vw, 74px)/1 "Sedgwick UB", va
 }
 
 /* ---------- низ ---------- */
-footer { margin-top: 96px; border-top: 1px solid var(--line); background: rgba(255,255,255,.015); padding: 48px 0 40px; }
+
 .foot { display: grid; gap: 36px; }
 @media (min-width: 900px) { .foot { grid-template-columns: 1fr 1fr; } }
 .foot h2 { margin: 0 0 14px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--mute); font-weight: 600; }
@@ -372,6 +391,22 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .inst-shot img { border: 1px solid var(--line); transition: border-color .15s; }
 .inst-shot:hover img { border-color: var(--acid); }
 .cjk .inst-h, .cjk .inst-e { font-style: normal; letter-spacing: .03em; }
+/* 02.12 (Ваня: «со скринами и чтоб не по уебски»): «Як встановити» — вкладки + карточки: номер, одна строка, скрин с метками */
+.itabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 26px; }
+.itab { padding: 12px 20px; border: 1px solid var(--line); background: rgba(255,255,255,.02); color: var(--paper); font: italic 700 16px/1 var(--font); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; }
+.itab:hover { border-color: var(--acid); }
+.itab.on { background: var(--acid); border-color: var(--acid); color: var(--ink); }
+.js .ipane:not(.on) { display: none; }
+.ipane { scroll-margin-top: 90px; }
+.icards { list-style: none; margin: 0; padding: 0; counter-reset: ic; display: grid; gap: 22px; }
+@media (min-width: 900px) { .icards { grid-template-columns: 1fr 1fr; } }
+.ic { counter-increment: ic; position: relative; border: 1px solid var(--line); background: rgba(255,255,255,.025); padding: 16px 16px 14px; border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,.35); display: flex; flex-direction: column; gap: 12px; }
+.ic-t { margin: 0; padding-left: 42px; min-height: 28px; color: var(--paper); font-size: 16px; line-height: 1.45; }
+.ic-t::before { content: counter(ic, decimal-leading-zero); position: absolute; left: 16px; top: 15px; min-width: 32px; height: 26px; padding: 0 4px; background: var(--sun); color: var(--ink); font: italic 800 15px/26px var(--font); text-align: center; transform: skewX(-8deg); }
+.use-fig .mk:empty { width: 26px; height: 26px; border: 3px solid var(--ink); box-shadow: 0 0 0 3px var(--acid), 0 3px 12px rgba(0,0,0,.7); background: transparent; }
+.ic .use-fig { width: fit-content; max-width: 100%; margin: auto auto 0; }   /* рамка = картинка: номера в % от картинки */
+.ic .use-fig img { border-radius: 6px; width: auto; max-width: 100%; height: auto; }
+.ic-pend { margin-top: auto; padding: 26px 16px; border: 1px dashed var(--line); border-radius: 6px; color: var(--mute); font-size: 14px; text-align: center; }
 .cjk .dl-head h2 { font-style: normal; letter-spacing: .03em; }
 
 /* ---------- подсказка «есть на твоем языке» ---------- */
@@ -381,7 +416,6 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .suggest a:hover { background: var(--sun); color: var(--ink); }
 .suggest button { margin-left: auto; background: none; border: 1px solid var(--line); color: var(--mute); width: 32px; height: 32px; cursor: pointer; font-size: 16px; }
 .suggest button:hover { color: var(--paper); border-color: var(--mute); }
-
 /* 03.12 (Ваня): ссылки на GitHub проекта и автора в шапке — один вид на всех сайтах NFS Own Music и Marstek Tray */
 .ghl{display:flex;align-items:center;gap:6px;flex:none}
 .ghl a{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 11px;box-sizing:border-box;border:1px solid color-mix(in srgb,currentColor 26%,transparent);border-radius:2px;background:transparent;color:inherit;opacity:.82;text-decoration:none;font-size:12px;font-weight:600;line-height:1;letter-spacing:.06em;white-space:nowrap;transition:opacity .15s,border-color .15s}
@@ -391,6 +425,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .top .ghl{margin-left:auto}.top .ghl+.langs{margin-left:0}
 @media (max-width:400px){.top .wrap{gap:10px}}
 </style>
+<link rel="stylesheet" href="../podval.css">
 </head>
 <body>
 
@@ -398,7 +433,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
   <div class="wrap">
     <a class="brand" href="../en/" aria-label="Unbound Soundtrack" translate="no"><b>UNBOUND</b><span class="sig">Soundtrack</span></a>
     <div class="ghl"><a href="https://github.com/kotovskivan/UnboundSoundtrack" target="_blank" rel="noopener" title="Project code on GitHub" aria-label="Project code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8a8 8 0 005.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.13 0 0 .67-.21 2.2.82a7.6 7.6 0 014 0c1.53-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Code</span></a><a href="https://github.com/kotovskivan" target="_blank" rel="noopener" title="Author on GitHub — kotovskivan" aria-label="Author on GitHub — kotovskivan"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M1.8 15.2c.6-3.3 3.1-5.3 6.2-5.3s5.6 2 6.2 5.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span translate="no">kotovskivan</span></a></div>
-  <details class="langs" id="langs">
+    <details class="langs" id="langs">
       <summary title="Language"><span>EN<span class="ln"> · English</span></span><span class="ar" aria-hidden="true">▼</span></summary>
       <nav class="menu" aria-label="Language"><a href="../" hreflang="uk" lang="uk"><b>UA</b>Українська</a><a href="../en/" hreflang="en" lang="en" aria-current="page"><b>EN</b>English</a><a href="../de/" hreflang="de" lang="de"><b>DE</b>Deutsch</a><a href="../es/" hreflang="es" lang="es"><b>ES</b>Español</a><a href="../fr/" hreflang="fr" lang="fr"><b>FR</b>Français</a><a href="../it/" hreflang="it" lang="it"><b>IT</b>Italiano</a><a href="../pl/" hreflang="pl" lang="pl"><b>PL</b>Polski</a><a href="../pt/" hreflang="pt" lang="pt"><b>PT</b>Português</a><a href="../tr/" hreflang="tr" lang="tr"><b>TR</b>Türkçe</a><a href="../ru/" hreflang="ru" lang="ru"><b>RU</b>Русский</a><a href="../zh/" hreflang="zh" lang="zh-Hans"><b>ZH</b>简体中文</a><a href="../ja/" hreflang="ja" lang="ja"><b>JA</b>日本語</a><a href="../ko/" hreflang="ko" lang="ko"><b>KO</b>한국어</a><a href="../fi/" hreflang="fi" lang="fi"><b>FI</b>Suomi</a><p class="ai">Translations made with AI (Claude)</p></nav>
     </details>
@@ -415,17 +450,14 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
         <p class="tag">Custom music mod · NFS Unbound · PC</p>
         <h1 translate="no"><b>Unbound</b> <span class="sig">Soundtrack</span></h1>
         <p class="lead">Full music customization in <b>Need for Speed Unbound</b>, your way: add your own songs with covers, and keep or turn off the game's tracks — freedom of choice.</p>
-        <div class="cta">
-          <a class="btn primary" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip" target="_blank" rel="noopener" data-dl>
-            <span>Download</span><small>v1.0.6 · zip 40.2 MB · GitHub · Drive</small>
-          </a>
+        <div class="cta-more cta-grid">
+          <a class="btn primary" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip" target="_blank" rel="noopener" data-dl><span>Download</span><small>v1.0.6 · zip 40.2 MB · GitHub · Drive</small></a>
+          <a class="btn" href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener"><span translate="no">Steam Deck</span><small>SteamOS zip</small></a>
           <a class="btn" href="https://github.com/kotovskivan/UnboundSoundtrack" target="_blank" rel="noopener"><span>Source code</span><small>GitHub · GPL v3</small></a>
-        </div>
-        <div class="cta-more">
-          <a class="btn" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990" target="_blank" rel="noopener"><span>Steam guide</span><small>EN</small></a>
           <a class="btn" href="https://nfsmods.xyz/mod/8161" target="_blank" rel="noopener"><span translate="no">NFSMods</span><small>nfsmods.xyz</small></a>
-          <a class="btn" href="https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html" target="_blank" rel="noopener"><span translate="no">NFSAddons</span><small>nfsaddons.com</small></a>
           <a class="btn" href="https://www.nexusmods.com/needforspeedunbound/mods/671" target="_blank" rel="noopener"><span translate="no">Nexus Mods</span><small>nexusmods.com</small></a>
+          <a class="btn" href="https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html" target="_blank" rel="noopener"><span translate="no">NFSAddons</span><small>nfsaddons.com</small></a>
+          <a class="btn" href="https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990" target="_blank" rel="noopener"><span>Steam guide</span><small>EN</small></a>
         </div>
         <p class="facts">Free · Windows 10/11 · Single player only · Fan-made, not affiliated with EA</p>
       </div>
@@ -481,42 +513,24 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </div>
     </section>
 
-    <section class="block" id="screens">
-      <h2 class="h2"><span class="n">02</span><span>Screenshots</span></h2>
-      <div class="shots">
-        <!-- 16.11 (Ваня): первый ряд — языки, главное окно; дальше редактор + треки, YouTube + Spotify, как работает + мод готов. 8 кадров, PNG — outputs/nfs-unbound/skriny-1.0.4/png-sajt -->
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/lang-en.jpg"><img src="../img/lang-en-s.jpg" srcset="../img/lang-en-s.jpg 720w, ../img/lang-en.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="14 languages — you pick yours at the first launch."></button>
-          <figcaption>14 languages — you pick yours at the first launch.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/main-en.jpg"><img src="../img/main-en-s.jpg" srcset="../img/main-en-s.jpg 720w, ../img/main-en.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Your songs next to the game&#x27;s tracks."></button>
-          <figcaption>Your songs next to the game's tracks.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/panel-en.jpg"><img src="../img/panel-en-s.jpg" srcset="../img/panel-en-s.jpg 720w, ../img/panel-en.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Race start: the drop hits at GO. Finish: a short piece after the line."></button>
-          <figcaption>Race start: the drop hits at GO. Finish: a short piece after the line.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/tracks-en.jpg"><img src="../img/tracks-en-s.jpg" srcset="../img/tracks-en-s.jpg 720w, ../img/tracks-en.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Game tracks on or off — separately for races, the city and the garage."></button>
-          <figcaption>Game tracks on or off — separately for races, the city and the garage.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/yt-en.jpg"><img src="../img/yt-en-s.jpg" srcset="../img/yt-en-s.jpg 720w, ../img/yt-en.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Songs from YouTube and YT Music — a link, a playlist or a .txt list."></button>
-          <figcaption>Songs from YouTube and YT Music — a link, a playlist or a .txt list.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/sp-en.jpg"><img src="../img/sp-en-s.jpg" srcset="../img/sp-en-s.jpg 720w, ../img/sp-en.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Spotify too — a song, an album or a playlist. The sound comes from YouTube Music."></button>
-          <figcaption>Spotify too — a song, an album or a playlist. The sound comes from YouTube Music.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/help-en.jpg"><img src="../img/help-en-s.jpg" srcset="../img/help-en-s.jpg 720w, ../img/help-en.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="Help right inside the program — what to click and where."></button>
-          <figcaption>Help right inside the program — what to click and where.</figcaption>
-        </figure>
-        <figure>
-          <button class="shot-btn" type="button" data-full="../img/built-en.jpg"><img src="../img/built-en-s.jpg" srcset="../img/built-en-s.jpg 720w, ../img/built-en.jpg 1440w" sizes="(min-width: 760px) 50vw, 100vw" width="720" height="450" loading="lazy" alt="One button — and the mod is in Frosty Mod Manager&#x27;s list."></button>
-          <figcaption>One button — and the mod is in Frosty Mod Manager's list.</figcaption>
-        </figure>
+    <section class="block" id="use" data-l="en" data-marks="../img/use-marks.json">
+      <h2 class="h2"><span class="n">02</span><span>How to use Unbound Soundtrack</span></h2>
+      <div class="use">
+      <div class="use-step">
+        <h3 class="use-h">Main window: add songs and build the mod</h3>
+        <figure class="use-fig" data-use="main"><button class="shot-btn" type="button" data-full="../img/use-main-en.webp"><img src="../img/use-main-en-m.webp" srcset="../img/use-main-en-m.webp 1440w, ../img/use-main-en.webp 2880w" sizes="(min-width: 1180px) 1100px, 100vw" width="1440" height="900" loading="lazy" alt="Main window: add songs and build the mod"></button></figure>
+        <ol class="use-list"><li><b>+ Add song</b> — a song from a file (mp3, flac, wav, ogg, m4a). Its panel opens after you pick it.</li><li><b>▶︎ From YT Music</b> — a link to a song, album or playlist. The program downloads and adds it by itself.</li><li><b>♫ From Spotify</b> and <b>♫ From Deezer</b> — a Spotify or Deezer link: the list comes from there, the songs are downloaded from YT Music.</li><li>Click a tile or <b>✎</b> — the song panel (frame below).</li><li>The red button in the tile corner — turn a song off or on. A song that's off is grey with “OFF” on it.</li><li>Colored icons — where the song plays: races, drift · takeover, city, garage. A grey icon — it doesn't play there.</li><li><b>All tracks</b> — the game's songs and yours together; <b>Playing</b> and <b>Disabled</b> — what plays and what doesn't. Game songs turn on and off just like yours.</li><li><b>Build mod</b> — build the mod, a few minutes. After any change — build again.</li></ol>
+      </div>
+      <div class="use-step">
+        <h3 class="use-h">Song panel: where it plays and where it starts</h3>
+        <figure class="use-fig" data-use="panel"><button class="shot-btn" type="button" data-full="../img/use-panel-en.webp"><img src="../img/use-panel-en-m.webp" srcset="../img/use-panel-en-m.webp 1440w, ../img/use-panel-en.webp 2880w" sizes="(min-width: 1180px) 1100px, 100vw" width="1440" height="900" loading="lazy" alt="Song panel: where it plays and where it starts"></button></figure>
+        <ol class="use-list"><li><b>Artist</b> and <b>Title</b> — how the song is named in the game.</li><li><b>Plays in</b> — tick where the song plays: races, drift · takeover, city, garage.</li><li><b>HIGH / LOW</b> — how often it plays: HIGH — often, LOW — rarely.</li><li>The green <b>GO</b> marker — the song's drop: at the race start it hits on GO. The program sets it by itself — check it and drag it if needed.</li><li><b>Volume</b> — the song's volume, <b>Auto</b> levels it by itself.</li><li><b>Full</b>, <b>Race start</b>, <b>Finish</b> — pieces of the song for different moments of the game. <b>▶︎</b> — hear how it will sound.</li><li><b>Save</b> — save the changes.</li></ol>
+      </div>
+      <div class="use-step">
+        <h3 class="use-h">Mod built — start the game</h3>
+        <figure class="use-fig" data-use="built"><button class="shot-btn" type="button" data-full="../img/use-built-en.webp"><img src="../img/use-built-en-m.webp" srcset="../img/use-built-en-m.webp 1440w, ../img/use-built-en.webp 2880w" sizes="(min-width: 1180px) 1100px, 100vw" width="1440" height="900" loading="lazy" alt="Mod built — start the game"></button></figure>
+        <ol class="use-list"><li>The “Mod ready” window: the mod is already in Frosty Mod Manager's list.</li><li><b>Open Mod Manager</b> — opens Frosty: tick <b>Unbound Soundtrack</b> and press <b>Launch</b>. Always start the game with Launch in Frosty.</li></ol>
+      </div>
       </div>
     </section>
 
@@ -544,20 +558,11 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 
     <section class="block" id="install">
       <h2 class="h2"><span class="n">05</span><span>How to install Unbound Soundtrack — Windows and Steam Deck</span></h2>
-<div class="inst">
-  <div class="inst-col" id="install-windows">
-    <h3 class="inst-h" translate="no">Windows 10 / 11</h3>
-    <ol class="steps"><li><b>Frosty Mod Manager</b> (once): open <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabt's releases</a> → the top release (<b>Latest</b>) → <b>Assets</b> → <b>Frosty.Mod.Manager…zip</b> (not Editor). Unpack it to a normal folder, for example D:\Mods\Frosty.<span class="sub">Frosty is the mod loader: our program builds the mod, Frosty turns it on in the game.</span></li><li><b>Encryption key</b> (once): download the NFS Unbound key from <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a>. Nexus may ask you to log in — a free account is enough.</li><li>Start <b>FrostyModManager.exe</b>, pick <b>Need for Speed Unbound</b> and wait until it finishes loading — the first time takes a few minutes. If it asks for the encryption key — give it the key file. Then close Frosty.<span class="sub">Windows says a DLL is missing (VCRUNTIME, MSVCP)? Install <a href="https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist" target="_blank" rel="noopener">Microsoft Visual C++ Redistributable x64</a> — the program offers it too.</span></li><li><b>Download Unbound Soundtrack</b>: the <b>Download</b> button at the top of this page → <b>GitHub</b> (the zip right away) or <b>Google Drive</b> (a folder with the zip).</li><li><b>Unpack the whole zip</b>: right-click the file → <b>Extract All…</b> → pick a normal folder (Desktop, Documents, D:\Mods…) → <b>Extract</b>. Not into Program Files.<span class="sub">Don't start the program straight from the zip — it needs the files next to it.</span></li><li>Open the unpacked folder and double-click <b>Unbound Soundtrack.exe</b>.<span class="sub">A blue window “Windows protected your PC”? Click <b>More info</b> → <b>Run anyway</b>. The program isn't signed with a paid certificate — that's the only reason.</span></li><li>Choose the language and accept the terms. The program finds the game and Frosty Mod Manager by itself and asks <b>“Is this right?”</b> — check the paths and confirm. The first start reads the game — a few minutes, only once.<span class="sub">Frosty not found? In that window open the folder with <b>FrostyModManager.exe</b> and press <b>Use this folder</b>.</span><button class="shot-btn inst-shot" type="button" data-full="../img/lang-en.jpg"><img src="../img/lang-en-s.jpg" width="720" height="450" loading="lazy" alt="14 languages — you pick yours at the first launch."></button></li><li><b>+ ADD SONG</b> → choose a file → set GO and the finish → <b>Save</b>.<span class="or">Or <b>▶︎ FROM YT MUSIC</b> → paste a link (song, playlist, album), many links or a .txt list → <b>Download</b>.</span><button class="shot-btn inst-shot" type="button" data-full="../img/main-en.jpg"><img src="../img/main-en-s.jpg" width="720" height="450" loading="lazy" alt="Your songs next to the game&#x27;s tracks."></button></li><li>Press <b>BUILD MOD</b> and wait for the window saying the mod is in Frosty Mod Manager's list.<button class="shot-btn inst-shot" type="button" data-full="../img/built-en.jpg"><img src="../img/built-en-s.jpg" width="720" height="450" loading="lazy" alt="One button — and the mod is in Frosty Mod Manager&#x27;s list."></button></li><li>Open <b>Frosty Mod Manager</b> (already open — restart it), tick <b>Unbound Soundtrack</b>, turn off other music mods and press <b>Launch</b>. The first Launch asks for administrator rights (“New installation detected”) — that's normal, accept.</li><li>The game starts with your music. <b>Always start it with Launch in Frosty</b> — started straight from Steam or the EA app, the game runs without mods. Changed your songs? <b>BUILD MOD</b> again, then Launch.</li></ol>
-    <h4 class="inst-e">If something goes wrong</h4>
-    <ul class="plus"><li><b>“Frosty Mod Manager isn't set up for NFS Unbound yet”</b> — start Frosty once, pick the game, wait for the loading to finish, close it, then press <b>Retry</b>.</li><li><b>“The key doesn't fit”</b> — download the key again from <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> and put it in place of the old file (same name).</li><li><b>“No access to the Mod Manager folder”</b> — Frosty is in Program Files: move it to a normal folder (Documents, D:\Mods) and pick it in <b>Folders</b>.</li><li><b>“Can't write the mod file”</b> — close Frosty Mod Manager and press <b>BUILD MOD</b> again.</li><li><b>The game plays its own music</b> — it was started without Frosty, the mod isn't ticked, or another music mod is on.</li><li><b>“The game has changed”</b> after a game update — get the newer version of the program on this site.</li><li><b>Anything else</b>: the log is <b>data\log.txt</b> (button <b>Log</b> in the window). Send what you did and the end of the log through the <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">bug report</a>.</li></ul>
-  </div>
-  <div class="inst-col" id="install-steamos">
-    <h3 class="inst-h" translate="no">Steam Deck / SteamOS</h3>
-    <ol class="steps"><li>Switch the Deck to <b>Desktop Mode</b>: <b>Steam</b> button → <b>Power</b> → <b>Switch to Desktop</b>.</li><li>Open a browser — <b>Firefox</b> or <b>Chrome</b>. No browser yet? <b>Discover</b> (the shopping bag on the bottom panel) → find Firefox → <b>Install</b>.<span class="sub">The program window opens in this browser — that's how it works on SteamOS, so keep the browser installed.</span></li><li>Download the <b>SteamOS zip</b>: on this page <b>Download</b> → <b>Steam Deck</b>. The file lands in <b>Downloads</b>.</li><li>Download the game's <b>encryption key</b> from <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> (a free account is enough) — the <b>nfsunbound.key</b> file. Frosty Mod Manager is <b>not</b> needed on the Deck: the program installs the mod itself.</li><li>Open <b>Dolphin</b> (the folder icon on the panel) → <b>Downloads</b> → right-click the zip → <b>Extract</b> → <b>Extract archive here</b>. A <b>Unbound Soundtrack</b> folder appears.</li><li>Open the <b>Unbound Soundtrack</b> folder and double-click <b>First Launch</b>. If the system asks whether to run it — yes.<span class="sub"><b>Unbound Soundtrack.exe</b> doesn't open by double-click on SteamOS — that's normal, use First Launch.</span></li><li>Choose the language → <b>Start</b>. The first start takes up to a minute: the program uses Proton from your Steam (nothing is downloaded) and adds itself to the app menu. Then its window opens.</li><li>In the program window accept the terms, then paste the key (32 characters) or choose the <b>nfsunbound.key</b> file.</li><li>Add your songs (<b>+ ADD SONG</b> or <b>▶︎ FROM YT MUSIC</b>) and press <b>BUILD MOD</b>. The mod goes straight into the game (the ModData folder next to it), the game files are not changed.</li><li>Once: the window asks for the <b>Steam launch option</b> — the line that turns the mod on. Press <b>Add to Steam</b>: the program closes Steam for a minute, adds the line and opens Steam again. Or <b>Manually</b> — it shows step by step where to paste the line (Steam → Library → Need for Speed Unbound → ⚙ → Properties → General → Launch Options).<span class="sub">Close the game first. Started the program from Steam itself? Then only Manually works.</span></li><li>Go back to <b>Gaming Mode</b> (the <b>Return to Gaming Mode</b> icon on the desktop) and start the game from your Library as usual.</li><li>Next time: app menu → <b>Games</b> → <b>Unbound Soundtrack</b> (or <b>Launch</b> in its folder). Changed your songs — <b>BUILD MOD</b> again, the launch option stays.</li></ol>
-    <h4 class="inst-e">If something goes wrong</h4>
-    <ul class="plus"><li><b>Double-clicking Unbound Soundtrack.exe does nothing</b> — normal on SteamOS: use <b>First Launch</b>, later the app menu (<b>Games</b> → <b>Unbound Soundtrack</b>) or <b>Launch</b> in the program folder.</li><li><b>The game plays its own music</b> — the launch option isn't in Steam: press <b>Launch option</b> in the program, or check Properties → General → Launch Options.</li><li><b>Add to Steam didn't work</b> — close the game and press it again. Steam won't close — close it yourself, or use <b>Manually</b>.</li><li><b>“That doesn't look like the key”</b> — the key is 32 characters (0-9, A-F) or the nfsunbound.key file: download it again.</li><li><b>Turn the mod off</b> — delete the line from Launch Options in Steam. <b>Remove it</b> — also delete the program folder.</li><li><b>Anything else</b>: the logs are <b>data/log.txt</b> and <b>data/steamos-start.log</b>. Send what you did and the end of the logs through the <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">bug report</a>.</li></ul>
-  </div>
-</div>
+      <div class="itabs" role="tablist"><button type="button" class="itab on" data-t="install-windows" translate="no">Windows 10 / 11</button><button type="button" class="itab" data-t="install-steamos" translate="no">Steam Deck / SteamOS</button></div>
+      <div class="ipane" id="install-windows"><ol class="icards"><li class="ic"><p class="ic-t">Frosty Mod Manager: the latest release → <b>Assets</b> → <b>Frosty.Mod.Manager…zip</b> (not Editor). Unpack it to a normal folder.</p><figure class="use-fig" data-use="ust-gh-frosty" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-gh-frosty.webp"><img src="../img/ust-gh-frosty-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Encryption key: on Nexus Mods press <b>Manual</b>.</p><figure class="use-fig" data-use="ust-nexus-key-u" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-nexus-key-u.webp"><img src="../img/ust-nexus-key-u-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Files tab → <b>Manual download</b>. A free account is enough.</p><figure class="use-fig" data-use="ust-nexus-files-u" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-nexus-files-u.webp"><img src="../img/ust-nexus-files-u-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Start <b>FrostyModManager.exe</b>: <b>Scan</b> finds the game by itself (or <b>Add</b> → the game exe) → <b>Select</b>.</p><figure class="use-fig" data-use="ust-frosty-select" data-only="1,2,3"><button class="shot-btn" type="button" data-full="../img/ust-frosty-select.webp"><img src="../img/ust-frosty-select-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Frosty asks for the key: open the key file from Nexus, copy the line, paste it → <b>Done</b>. Wait for loading and close Frosty.</p><figure class="use-fig" data-use="ust-frosty-key" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-frosty-key.webp"><img src="../img/ust-frosty-key-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Here, on this site: <b>Download</b>.</p><figure class="use-fig" data-use="ust-site-dl" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-site-dl-en.webp"><img src="../img/ust-site-dl-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t"><b>GitHub</b> — the zip right away, or <b>Google Drive</b>.</p><figure class="use-fig" data-use="ust-site-dlg" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-site-dlg-en.webp"><img src="../img/ust-site-dlg-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Unpack the <b>whole</b> zip to a normal folder (not Program Files) and start <b>Unbound Soundtrack.exe</b>. A blue window — “More info” → “Run anyway”.</p><figure class="use-fig" data-use="ust-ss" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-ss.webp"><img src="../img/ust-ss-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Pick the language.</p><figure class="use-fig" data-use="ust-i-lang" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-i-lang-en.webp"><img src="../img/ust-i-lang-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Accept the terms.</p><figure class="use-fig" data-use="ust-i-agree" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-i-agree-en.webp"><img src="../img/ust-i-agree-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">The program found the game and Frosty by itself — check and press <b>Correct</b>.</p><figure class="use-fig" data-use="ust-i-where" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-i-where-en.webp"><img src="../img/ust-i-where-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Add songs and press <b>Build mod</b>.</p><figure class="use-fig" data-use="main" data-only="1,2,3,8"><button class="shot-btn" type="button" data-full="../img/use-main-en.webp"><img src="../img/use-main-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">The “Mod ready” window: press <b>Open Mod Manager</b>.</p><figure class="use-fig" data-use="built" data-only="2"><button class="shot-btn" type="button" data-full="../img/use-built-en.webp"><img src="../img/use-built-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">In Frosty: tick <b>Unbound Soundtrack</b> → <b>Launch</b>. Always start the game with Launch in Frosty.</p><figure class="use-fig" data-use="ust-frosty-launch" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-frosty-launch.webp"><img src="../img/ust-frosty-launch-m.webp" loading="lazy" alt=""></button></figure></li></ol>
+        <h4 class="inst-e">If something goes wrong</h4><ul class="plus"><li><b>“Frosty Mod Manager isn't set up for NFS Unbound yet”</b> — start Frosty once, pick the game, wait for the loading to finish, close it, then press <b>Retry</b>.</li><li><b>“The key doesn't fit”</b> — download the key again from <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> and put it in place of the old file (same name).</li><li><b>“No access to the Mod Manager folder”</b> — Frosty is in Program Files: move it to a normal folder (Documents, D:\Mods) and pick it in <b>Folders</b>.</li><li><b>“Can't write the mod file”</b> — close Frosty Mod Manager and press <b>BUILD MOD</b> again.</li><li><b>The game plays its own music</b> — it was started without Frosty, the mod isn't ticked, or another music mod is on.</li><li><b>“The game has changed”</b> after a game update — get the newer version of the program on this site.</li><li><b>Anything else</b>: the log is <b>data\log.txt</b> (button <b>Log</b> in the window). Send what you did and the end of the log through the <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">bug report</a>.</li></ul></div>
+      <div class="ipane" id="install-steamos"><ol class="icards"><li class="ic"><p class="ic-t">Desktop Mode: <b>Steam</b> button → <b>Power</b> → <b>Switch to Desktop</b>. This is how it looks.</p><figure class="use-fig" data-use="ust-deck-desk" data-only="0"><button class="shot-btn" type="button" data-full="../img/ust-deck-desk.webp"><img src="../img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">You need a browser: <b>Discover</b> → Firefox → Install. Firefox is already there — open it.</p><figure class="use-fig" data-use="ust-deck-desk" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-deck-desk.webp"><img src="../img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">On this site: <b>Download</b> → <b>Steam Deck</b>.</p><figure class="use-fig" data-use="ust-site-dlg" data-only="3"><button class="shot-btn" type="button" data-full="../img/ust-site-dlg-en.webp"><img src="../img/ust-site-dlg-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">The encryption key from Nexus Mods: <b>Manual</b> → Files → <b>Manual download</b>.</p><figure class="use-fig" data-use="ust-nexus-key-u" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-nexus-key-u.webp"><img src="../img/ust-nexus-key-u-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t"><b>Dolphin</b> → Downloads → right-click the zip → <b>Extract</b> → <b>Extract archive here</b>.</p><figure class="use-fig" data-use="ust-deck-desk" data-only="3"><button class="shot-btn" type="button" data-full="../img/ust-deck-desk.webp"><img src="../img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Open the <b>Unbound Soundtrack</b> folder, double-click <b>First Launch</b> and pick the language.</p><figure class="use-fig" data-use="ust-deck-lang" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-deck-lang.webp"><img src="../img/ust-deck-lang-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Press “Start”: up to a minute — and the program window opens.</p><figure class="use-fig" data-use="ust-deck-first" data-only="1"><button class="shot-btn" type="button" data-full="../img/ust-deck-first.webp"><img src="../img/ust-deck-first-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Accept the terms and paste the key (or pick the <b>nfsunbound.key</b> file).</p><figure class="use-fig" data-use="ust-i-key" data-only="1,2,3"><button class="shot-btn" type="button" data-full="../img/ust-i-key-en.webp"><img src="../img/ust-i-key-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Add songs and press <b>Build mod</b>.</p><figure class="use-fig" data-use="main" data-only="1,2,3,8"><button class="shot-btn" type="button" data-full="../img/use-main-en.webp"><img src="../img/use-main-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t">Once: <b>Add to Steam</b> — the program adds the Steam launch option by itself.</p><figure class="use-fig" data-use="ust-i-launch" data-only="1,2"><button class="shot-btn" type="button" data-full="../img/ust-i-launch-en.webp"><img src="../img/ust-i-launch-en-m.webp" loading="lazy" alt=""></button></figure></li><li class="ic"><p class="ic-t"><b>Return to Gaming Mode</b> → start the game as usual.</p><figure class="use-fig" data-use="ust-deck-desk" data-only="4"><button class="shot-btn" type="button" data-full="../img/ust-deck-desk.webp"><img src="../img/ust-deck-desk-m.webp" loading="lazy" alt=""></button></figure></li></ol>
+        <h4 class="inst-e">If something goes wrong</h4><ul class="plus"><li><b>Double-clicking Unbound Soundtrack.exe does nothing</b> — normal on SteamOS: use <b>First Launch</b>, later the app menu (<b>Games</b> → <b>Unbound Soundtrack</b>) or <b>Launch</b> in the program folder.</li><li><b>The game plays its own music</b> — the launch option isn't in Steam: press <b>Launch option</b> in the program, or check Properties → General → Launch Options.</li><li><b>Add to Steam didn't work</b> — close the game and press it again. Steam won't close — close it yourself, or use <b>Manually</b>.</li><li><b>“That doesn't look like the key”</b> — the key is 32 characters (0-9, A-F) or the nfsunbound.key file: download it again.</li><li><b>Turn the mod off</b> — delete the line from Launch Options in Steam. <b>Remove it</b> — also delete the program folder.</li><li><b>Anything else</b>: the logs are <b>data/log.txt</b> and <b>data/steamos-start.log</b>. Send what you did and the end of the logs through the <a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">bug report</a>.</li></ul></div>
     </section>
 
     <section class="block" id="warn">
@@ -589,54 +594,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
   </div>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="foot">
-      <div>
-        <h2>Our series site</h2>
-        <div class="makers">
-          <a class="maker" href="https://kotovskivan.github.io/NFSOwnMusic/en/" target="_blank" rel="noopener">
-            <span class="ic own"><svg viewBox="10 6 52 52" aria-hidden="true"><path fill="#0b0c10" d="M24 14v26.5a8 8 0 1 0 5 7.4V24l20-5v16.5a8 8 0 1 0 5 7.4V8z"/></svg></span>
-            <span class="mk"><strong translate="no">NFS <b>Own Music</b></strong><span>all NFS games · Website ↗</span></span>
-          </a>
-        </div>
-        <h2 class="h2b">Made by</h2>
-        <div class="makers">
-          <a class="maker" href="https://claude.ai" target="_blank" rel="noopener">
-            <span class="ic claude"><svg viewBox="-24 -24 48 48" aria-hidden="true"><g fill="#d97757">
-              <rect x="-1.9" y="-20" width="3.8" height="20" rx="1.9"/><rect x="-1.6" y="-15" width="3.2" height="15" rx="1.6" transform="rotate(29)"/>
-              <rect x="-1.9" y="-18.5" width="3.8" height="18.5" rx="1.9" transform="rotate(61)"/><rect x="-1.6" y="-14" width="3.2" height="14" rx="1.6" transform="rotate(90)"/>
-              <rect x="-1.9" y="-19.5" width="3.8" height="19.5" rx="1.9" transform="rotate(119)"/><rect x="-1.6" y="-15" width="3.2" height="15" rx="1.6" transform="rotate(151)"/>
-              <rect x="-1.9" y="-17.5" width="3.8" height="17.5" rx="1.9" transform="rotate(180)"/><rect x="-1.6" y="-14" width="3.2" height="14" rx="1.6" transform="rotate(209)"/>
-              <rect x="-1.9" y="-19.5" width="3.8" height="19.5" rx="1.9" transform="rotate(241)"/><rect x="-1.6" y="-15" width="3.2" height="15" rx="1.6" transform="rotate(270)"/>
-              <rect x="-1.9" y="-18.5" width="3.8" height="18.5" rx="1.9" transform="rotate(299)"/><rect x="-1.6" y="-14" width="3.2" height="14" rx="1.6" transform="rotate(331)"/>
-              <circle r="4.2"/></g></svg></span>
-            <span class="mk"><strong translate="no">Claude</strong><span>AI by Anthropic · claude.ai ↗</span></span>
-          </a>
-          <a class="maker" href="https://steamcommunity.com/id/kitivski/" target="_blank" rel="noopener">
-            <span class="ic cat"><svg viewBox="0 0 48 48" aria-hidden="true">
-              <path fill="#0a0a0a" d="M6 30C6 22 9 17 11 15L10 4l9 7c3-1 7-1 10 0l9-7-1 11c2 2 5 7 5 15 0 9-8 14-18 14S6 39 6 30z"/>
-              <path fill="#ff6fa8" d="M12.3 8.2l.8 5.6 3.6-2.6zM35.7 8.2l-.8 5.6-3.6-2.6z"/>
-              <ellipse cx="17" cy="25.5" rx="4.3" ry="3.4" fill="#ffe600"/><ellipse cx="31" cy="25.5" rx="4.3" ry="3.4" fill="#ffe600"/>
-              <ellipse cx="17" cy="25.5" rx="1.1" ry="3" fill="#0a0a0a"/><ellipse cx="31" cy="25.5" rx="1.1" ry="3" fill="#0a0a0a"/>
-              <circle cx="18.4" cy="24.3" r=".9" fill="#fff"/><circle cx="32.4" cy="24.3" r=".9" fill="#fff"/>
-              <path fill="#ff6fa8" d="M21.8 31.4h4.4L24 34z"/>
-              <path fill="none" stroke="#f4f4f0" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round"
-                d="M24 34q-1.4 2.6-4 1.6M24 34q1.4 2.6 4 1.6M17 32.5l-8.5-1.6M17 34.3l-8.5 1M31 32.5l8.5-1.6M31 34.3l8.5 1"/>
-            </svg></span>
-            <span class="mk"><strong translate="no">Kitivski</strong><span>developer · Steam ↗</span></span>
-          </a>
-        </div>
-      </div>
-      <div>
-        <h2>We learned from</h2>
-        <p><a href="https://github.com/CadeEvs/FrostyToolsuite" target="_blank" rel="noopener">Frosty Toolsuite</a> (CadeEvs) and <a href="https://github.com/HarGabt/FrostyToolsuite" target="_blank" rel="noopener">HarGabt's NFS Unbound fork</a> — libraries and the EA audio encoder.</p>
-        <p><a href="https://www.nexusmods.com/needforspeedunbound/mods/340" target="_blank" rel="noopener">Alternate Waves</a>, <a href="https://nfsmods.xyz/mod/7400" target="_blank" rel="noopener">The Lakeshore Sound</a>, <a href="https://github.com/vgmstream/vgmstream" target="_blank" rel="noopener">vgmstream</a> — they showed us how the game's music works.</p>
-        <p>The code was written with AI (Claude by Anthropic). License — GNU GPL v3: use it, share it, change it — keep the credit “Kitivski + Claude” and the source open.</p>
-      </div>
-    </div>
-    <p class="legal">Need for Speed and NFS Unbound are trademarks of Electronic Arts Inc. This fan-made tool is not made, approved or supported by Electronic Arts or Criterion Games.</p>
-  </div>
+<footer class="nomf">
+<div class="nomf-in">
+<div class="nomf-cols">
+<div class="nomf-col nomf-unbound"><h3 translate="no">Unbound <span class="nomf-st">Soundtrack</span></h3><ul><li><a href="https://kotovskivan.github.io/UnboundSoundtrack/en/" target="_blank" rel="noopener">Website</a></li><li><a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/latest/download/UnboundSoundtrack.zip" target="_blank" rel="noopener">Download</a></li><li><a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener" translate="no">Steam Deck</a></li><li><a href="https://drive.google.com/drive/folders/1xj2YBqJ-sqB53Azt__dZNrsfP8iMbS_a?usp=sharing" target="_blank" rel="noopener" translate="no">Google Drive</a></li><li><a href="https://github.com/kotovskivan/UnboundSoundtrack" target="_blank" rel="noopener" translate="no">GitHub</a></li><li><a href="https://www.nexusmods.com/needforspeedunbound/mods/671" target="_blank" rel="noopener" translate="no">Nexus Mods</a></li><li><a href="https://nfsmods.xyz/mod/8161" target="_blank" rel="noopener" translate="no">NFSMods</a></li><li><a href="https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html" target="_blank" rel="noopener" translate="no">NFSAddons</a></li><li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990" target="_blank" rel="noopener">Steam guide</a></li></ul></div>
+<div class="nomf-col nomf-hp"><h3 translate="no">Hot Pursuit <span class="nomf-st">Soundtrack</span></h3><ul><li><a href="https://kotovskivan.github.io/HotPursuitSoundtrack/en/" target="_blank" rel="noopener">Website</a></li><li><a href="https://github.com/kotovskivan/HotPursuitSoundtrack/releases/latest/download/HotPursuitSoundtrack.zip" target="_blank" rel="noopener">Download</a></li><li><a href="https://github.com/kotovskivan/HotPursuitSoundtrack/releases/download/v1.0/HotPursuitSoundtrack-1.0-SteamOS.zip" target="_blank" rel="noopener" translate="no">Steam Deck</a></li><li><a href="https://drive.google.com/drive/folders/1s1v5vTKoa0yYAqg7Wx2BgcLDJpnSq7_H?usp=drive_link" target="_blank" rel="noopener" translate="no">Google Drive</a></li><li><a href="https://github.com/kotovskivan/HotPursuitSoundtrack" target="_blank" rel="noopener" translate="no">GitHub</a></li><li><a href="https://www.nexusmods.com/needforspeed3hotpursuitremastered/mods/51" target="_blank" rel="noopener" translate="no">Nexus Mods</a></li><li><a href="https://www.nfsaddons.com/downloads/nfshp2010/tools/11730/hot-pursuit-soundtrack-add-your-own-music-2010-remastered.html" target="_blank" rel="noopener" translate="no">NFSAddons</a></li><li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3849740870" target="_blank" rel="noopener">Steam guide · Remastered</a></li><li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3849741325" target="_blank" rel="noopener">Steam guide · 2010</a></li></ul></div>
+<div class="nomf-col nomf-heat"><h3 translate="no">Heat <span class="nomf-st">Soundtrack</span></h3><ul><li><a href="https://kotovskivan.github.io/HeatSoundtrack/en/" target="_blank" rel="noopener">Website</a></li><li><a href="https://github.com/kotovskivan/HeatSoundtrack/releases/latest/download/HeatSoundtrack.zip" target="_blank" rel="noopener">Download</a></li><li><a href="https://github.com/kotovskivan/HeatSoundtrack/releases/download/v1.0.1/HeatSoundtrack-1.0.1-SteamOS.zip" target="_blank" rel="noopener" translate="no">Steam Deck</a></li><li><a href="https://drive.google.com/drive/folders/1sasgAa-bdl1MwqELdWtK0XwmWAlZoQRO?usp=sharing" target="_blank" rel="noopener" translate="no">Google Drive</a></li><li><a href="https://github.com/kotovskivan/HeatSoundtrack" target="_blank" rel="noopener" translate="no">GitHub</a></li><li><a href="https://www.nexusmods.com/needforspeedheat/mods/821" target="_blank" rel="noopener" translate="no">Nexus Mods</a></li><li><a href="https://nfsmods.xyz/mod/8202" target="_blank" rel="noopener" translate="no">NFSMods</a></li><li><a href="https://www.nfsaddons.com/downloads/heat/tools/11683/heat-soundtrack-add-your-own-music.html" target="_blank" rel="noopener" translate="no">NFSAddons</a></li><li><a href="https://steamcommunity.com/sharedfiles/filedetails/?id=3843273992" target="_blank" rel="noopener">Steam guide</a></li></ul></div>
+<div class="nomf-col "><h3>Follow</h3><ul><li><a href="https://www.youtube.com/@kitivski" target="_blank" rel="noopener" translate="no">YouTube</a></li><li><a href="https://www.twitch.tv/ivan_kotovski" target="_blank" rel="noopener" translate="no">Twitch</a></li><li><a href="https://steamcommunity.com/id/kitivski/" target="_blank" rel="noopener">Steam profile</a></li><li><a href="https://github.com/kotovskivan" target="_blank" rel="noopener" translate="no">GitHub</a></li></ul></div>
+<div class="nomf-col "><h3>Project</h3><ul><li><a href="https://kotovskivan.github.io/NFSOwnMusic/en/" translate="no">NFS Own Music</a></li><li><a href="https://kotovskivan.github.io/NFSOwnMusic/en/#games">The whole series</a></li><li><a href="https://forms.gle/StNa4GFZRHckFVpi8" target="_blank" rel="noopener">Report a bug</a></li><li><a href="https://github.com/kotovskivan/NFSOwnMusic" target="_blank" rel="noopener" translate="no">GitHub · NFS Own Music</a></li><li><a href="https://claude.ai" target="_blank" rel="noopener" translate="no">Claude</a></li></ul></div>
+</div>
+<div class="nomf-base"><p>Need for Speed and NFS Unbound are trademarks of Electronic Arts Inc. This fan-made tool is not made, approved or supported by Electronic Arts or Criterion Games.</p><p><span translate="no">Kitivski + Claude</span> · Translations made with AI (Claude)</p></div>
+<p class="nomf-mark" aria-hidden="true" translate="no">NFS Own Music</p>
+</div>
 </footer>
 
 <dialog id="dl" aria-labelledby="dlT"><div class="dl-box">
@@ -673,6 +642,30 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
   dl.addEventListener("click", function (e) { if (e.target === dl) dl.close(); });   // клик мимо окна
   dl.querySelectorAll(".dl-pick a").forEach(function (a) { a.addEventListener("click", function () { dl.close(); }); });
   /* скрин на весь экран */
+  // 02.12: номера на кадрах («Як користуватись», «Як встановити») — позиции для языка страницы из img/use-marks.json; data-only — какие номера
+  (function () {
+    var sec = document.getElementById("use"); if (!sec || !window.fetch) return;
+    fetch(sec.getAttribute("data-marks")).then(function (r) { return r.json(); }).then(function (M) {
+      var L = sec.getAttribute("data-l");
+      document.querySelectorAll(".use-fig").forEach(function (fig) {
+        var f = M[fig.getAttribute("data-use")] || {}, list = f[L] || f["*"] || [];
+        var only = (fig.getAttribute("data-only") || "").split(",").filter(Boolean);
+        list.forEach(function (m) { if (only.length && only.indexOf(String(m[0])) < 0) return;
+          var s = document.createElement("span"); s.className = "mk"; s.textContent = only.length === 1 ? "" : (only.length ? only.indexOf(String(m[0])) + 1 : m[0]);
+          s.style.left = m[1] + "%"; s.style.top = m[2] + "%"; s.setAttribute("aria-hidden", "true"); fig.appendChild(s); });
+      });
+    }).catch(function () {});
+  })();
+  // 02.12: вкладки «Як встановити» (Windows / Steam Deck); ссылка #install-steamos из окна «Завантажити» открывает свою вкладку
+  (function () {
+    var tabs = document.querySelectorAll(".itab"); if (!tabs.length) return;
+    document.documentElement.classList.add("js");
+    function show(id) { tabs.forEach(function (t) { t.classList.toggle("on", t.getAttribute("data-t") === id); });
+      document.querySelectorAll(".ipane").forEach(function (p) { p.classList.toggle("on", p.id === id); }); }
+    tabs.forEach(function (t) { t.addEventListener("click", function () { show(t.getAttribute("data-t")); }); });
+    function fromHash() { var h = location.hash.slice(1); if (h === "install-windows" || h === "install-steamos") show(h); }
+    show("install-windows"); fromHash(); window.addEventListener("hashchange", fromHash);
+  })();
   var lb = document.getElementById("lb"), lbImg = lb.querySelector("img");
   document.querySelectorAll(".shot-btn").forEach(function (b) {
     b.addEventListener("click", function () {
