@@ -17,6 +17,8 @@ Free fan-made tool by **Kitivski + Claude** (Claude — AI by Anthropic). Not af
 [**UnboundSoundtrack-1.0.6-SteamOS.zip** (Steam Deck / SteamOS)](https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip) · [website](https://kotovskivan.github.io/UnboundSoundtrack/) · [Nexus Mods](https://www.nexusmods.com/needforspeedunbound/mods/671) · [NFSMods](https://nfsmods.xyz/mod/8161) · [NFSAddons](https://www.nfsaddons.com/downloads/unbound/tools/11657/unbound-soundtrack-add-your-own-music.html) ·
 **Guide with screenshots (UA/EN):** [Steam](https://steamcommunity.com/sharedfiles/filedetails/?id=3837419990)
 
+**Website:** [UA](https://kotovskivan.github.io/UnboundSoundtrack/) · [EN](https://kotovskivan.github.io/UnboundSoundtrack/en/) · [DE](https://kotovskivan.github.io/UnboundSoundtrack/de/) · [ES](https://kotovskivan.github.io/UnboundSoundtrack/es/) · [FR](https://kotovskivan.github.io/UnboundSoundtrack/fr/) · [IT](https://kotovskivan.github.io/UnboundSoundtrack/it/) · [PL](https://kotovskivan.github.io/UnboundSoundtrack/pl/) · [PT](https://kotovskivan.github.io/UnboundSoundtrack/pt/) · [TR](https://kotovskivan.github.io/UnboundSoundtrack/tr/) · [RU](https://kotovskivan.github.io/UnboundSoundtrack/ru/) · [ZH](https://kotovskivan.github.io/UnboundSoundtrack/zh/) · [JA](https://kotovskivan.github.io/UnboundSoundtrack/ja/) · [KO](https://kotovskivan.github.io/UnboundSoundtrack/ko/) · [FI](https://kotovskivan.github.io/UnboundSoundtrack/fi/)
+
 ## How it works
 
 `Unbound Soundtrack.exe` is a small C# (.NET Framework 4.8) program: a local HTTP server on 127.0.0.1 plus a Microsoft Edge
