@@ -88,6 +88,48 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "url": "https://kotovskivan.github.io/UnboundSoundtrack/",
+ "inLanguage": "uk",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Чи можна замінити музику в NFS Unbound своїми піснями?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Так. З Unbound Soundtrack твої пісні додаються новими треками зі своїми назвами й обкладинками, а треки гри можна вимкнути окремо для гонок, міста й гаража. Додай пісню (+ ДОДАТИ ПІСНЮ або ▶︎ З YT MUSIC), натисни ЗІБРАТИ МОД, потім у Frosty Mod Manager постав галочку на Unbound Soundtrack і натисни Launch."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Чи потрібні Frosty Mod Manager і ключ шифрування?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "На Windows — так: Frosty Mod Manager від HarGabt для NFS Unbound і ключ гри з Nexus Mods (вистачить безкоштовного акаунта). На Steam Deck Frosty не потрібен: програма сама встановлює мод і бере той самий ключ."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Чи працює зі Steam, EA app і Steam Deck?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Так. На Windows 10 або 11 — з Need for Speed Unbound зі Steam чи EA app. На Steam Deck (SteamOS) — з версією зі Steam, окремим zip для SteamOS: налаштовуєш у режимі робочого столу, граєш в ігровому. Лише одиночна гра: за онлайн з модами EA може заблокувати акаунт."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Як повернути оригінальну музику?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Файли гри не змінюються. На Windows зніми галочку з Unbound Soundtrack у Frosty Mod Manager або запусти гру просто зі Steam чи EA app — вона піде без модів. На Steam Deck видали рядок із параметрів запуску гри в Steam. Щоб прибрати програму — видали ще й її папку."
+   }
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -456,6 +498,16 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .use-h{margin:0 0 18px;font-size:clamp(23px,2vw,27px);font-weight:800;line-height:1.15;letter-spacing:.06em;text-shadow:0 2px 16px rgba(182,255,26,.13)}
 
 .use-fig .mk.mk-rect:empty{border-width:0;aspect-ratio:auto}
+/* 11.12 SEO: вопросы и ответы — плашки в цвет карточек и «Только офлайн», две колонки */
+.faq { display: grid; gap: 16px; }
+@media (min-width: 760px) { .faq { grid-template-columns: 1fr 1fr; } }
+.faq article { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--acid); padding: 22px 22px 22px; }
+.faq article:nth-child(2), .faq article:nth-child(3) { border-left-color: var(--sun); }
+.faq h3 { margin: 0 0 12px; font: italic 800 20px/1.2 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--acid); }
+.faq article:nth-child(2) h3, .faq article:nth-child(3) h3 { color: var(--sun); }
+.faq p { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; }
+.faq-go { align-self: flex-start; margin-top: 12px; font-size: 14px; letter-spacing: .04em; }
+.cjk .faq h3 { font-style: normal; letter-spacing: .03em; }
 </style>
 <link rel="stylesheet" href="podval.css">
 <link rel="stylesheet" href="komiks.css"><!-- 04.12 раздел 02 попапом-комиксом (komiks.js) -->
@@ -604,8 +656,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </div>
     </section>
 
+    <section class="block" id="faq">
+      <h2 class="h2"><span class="n">06</span><span>Запитання та відповіді</span></h2>
+      <div class="faq">
+      <article><h3>Чи можна замінити музику в NFS Unbound своїми піснями?</h3><p>Так. З Unbound Soundtrack твої пісні додаються <b>новими</b> треками зі своїми назвами й обкладинками, а треки гри можна вимкнути окремо для гонок, міста й гаража. Додай пісню (<b>+ ДОДАТИ ПІСНЮ</b> або <b>▶︎ З YT MUSIC</b>), натисни <b>ЗІБРАТИ МОД</b>, потім у Frosty Mod Manager постав галочку на <b>Unbound Soundtrack</b> і натисни <b>Launch</b>.</p><a class="faq-go" href="#install-windows">Як встановити на Windows →</a></article>
+      <article><h3>Чи потрібні Frosty Mod Manager і ключ шифрування?</h3><p>На Windows — так: <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">Frosty Mod Manager від HarGabt</a> для NFS Unbound і ключ гри з <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> (вистачить безкоштовного акаунта). На Steam Deck Frosty не потрібен: програма сама встановлює мод і бере той самий ключ.</p></article>
+      <article><h3>Чи працює зі Steam, EA app і Steam Deck?</h3><p>Так. На Windows 10 або 11 — з Need for Speed Unbound зі Steam чи EA app. На Steam Deck (SteamOS) — з версією зі Steam, окремим zip для SteamOS: налаштовуєш у режимі робочого столу, граєш в ігровому. Лише одиночна гра: за онлайн з модами EA може заблокувати акаунт.</p></article>
+      <article><h3>Як повернути оригінальну музику?</h3><p>Файли гри не змінюються. На Windows зніми галочку з <b>Unbound Soundtrack</b> у Frosty Mod Manager або запусти гру просто зі Steam чи EA app — вона піде без модів. На Steam Deck видали рядок із параметрів запуску гри в Steam. Щоб прибрати програму — видали ще й її папку.</p></article>
+      </div>
+    </section>
+
     <section class="block" id="help">
-      <h2 class="h2"><span class="n">06</span><span>Якщо не працює</span></h2>
+      <h2 class="h2"><span class="n">07</span><span>Якщо не працює</span></h2>
       <ul class="plus">
         <li>Лог — <b>data\log.txt</b> (кнопка «Лог» у вікні).</li>
         <li>Почати заново: закрий програму й видали папку <b>data</b>.</li>
@@ -620,7 +682,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="changelog">
-      <h2 class="h2"><span class="n">07</span><span>Що нового</span></h2>
+      <h2 class="h2"><span class="n">08</span><span>Що нового</span></h2>
       <dl class="log"><div><dt>1.0.6<small>2026-12-02</small></dt><dd><b>Велике оновлення.</b><br><b>Нове:</b> своя пісня на заставці гри (та, де A$AP Rocky) — на весь ролик або тільки замість A$AP (дякуємо MtheAX за ідею).<br>Старт гонки точніший: шматок старту підвантажується заздалегідь — дроп б'є на GO майже завжди, і вдень, і вночі; пропустив катсцену — пісня входить м'яко.<br>Нове місце <b>Дрифт · Takeover</b> зі своїм GO і наростанням (дякуємо Nickname4379 за ідею). Мітапи: твоя пісня починається одразу, як заїжджаєш.<br>Deezer — пісня, альбом чи плейлист за посиланням (пісні — з YT Music).<br><b>Steam Deck (SteamOS):</b> окремий zip — <a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">UnboundSoundtrack-1.0.6-SteamOS.zip</a>. Подвійний клік по «First Launch» у режимі робочого столу; Frosty Mod Manager не потрібен.<br>У вікні: інтро при запуску, «⚙ Налаштування», пошук і «Фільтр» над списком, «Вибрати» кілька пісень → «Дії з вибраними», коліщатко — зум хвилі, «Видалити повністю», «Як це працює» переписано.<br>Сумісна з UNITE Unbound — можна разом.<br><b>Виправлено:</b> налаштування не губляться після збою чи вимкнення світла; у вузькому вікні меню з «Зібрати мод» більше не зникає; емодзі в назві пісні більше не ламає збирання; зрозумілі вікна замість помилок (пісня довша за 20 хв, битий ключ Frosty, папка Music тільки для читання…); yt-dlp 2026.11.23.<br><b>Оновлення:</b> розпакуй 1.0.6 у нову папку, скопіюй <b>data</b> і <b>Music</b> зі старої, натисни <b>ЗІБРАТИ МОД</b> ще раз.</dd></div><div><dt>1.0.5<small>2026-11-18</small></dt><dd><b>Фікс:</b> довгий ключ Frosty (nfsunbound.key 16 416 байт) більше не ламає збирання мода — дякуємо mazidpvt93.<br><b>Нове:</b> гучність пісні в редакторі 0–300 % з «Авто» і захистом від перевантаження (дякуємо MGS3PLAYER за ідею); розділи ГОНКИ / МІСТО / ГАРАЖ — видно, що де грає, і «+», щоб обрати пісні для місця; дрібні плитки.<br>Вікна й розділи перемикаються з глітчем у стилі Unbound; «Увімкнути / Вимкнути всі» на сотнях пісень більше не сипле помилками.</dd></div><div><dt>1.0.4<small>2026-11-16</small></dt><dd><b>Нове:</b> «Зі Spotify» — посилання на пісню, альбом чи плейлист (до 100 пісень) або файл .csv з exportify.app для більшого плейлиста; список — зі Spotify, пісні — з YT Music.<br>Редактор пісні: зум, GO і фініш з точністю 0,1 с (стрілками) або вписати вручну, плавне наростання перед GO, своє затухання на фініші (дякуємо MtheAX за ідею).<br><b>Виправлено:</b> прослуховування старту могло перескакувати на початок, коли GO стоїть рано.</dd></div><div><dt>1.0.3<small>2026-11-15</small></dt><dd><b>Фікс:</b> коли своїх пісень багато (приблизно від 100), у погоні пропадала музика. Тепер мод лишає музичну логіку гри як є й лише додає до неї твої пісні; збірка це перевіряє.<br>У вікні — плитка NFS Own Music (свої пісні в усій серії NFS) і NFSAddons у «наші сторінки».</dd></div><div><dt>1.0.2<small>2026-11-13</small></dt><dd><b>Нове:</b> «Гараж» — третій перемикач поруч із «Гонки» і «Місто»: пісня чи трек гри може грати тільки в гаражі (ідея Low Rider). Пісні й профілі з 1.0.1 грають у гаражі, як і раніше.<br>Фінська мова — тепер 14 мов.<br>Новий вигляд: прямі плашки й біле виділення, як у меню гри, широкі заголовки, темний фон, «де грає» — значками.<br>Подяки: Low Rider — за відгуки й доповнення.<br>Виправлено: трек гри з одним «Гаражем» міг віддатися твоїм пісням як вимкнений; LOW губився при повторному імпорті пісні з папки Music.</dd></div><div><dt>1.0.1<small>2026-11-13</small></dt><dd><b>Велике оновлення.</b><br><b>Нове:</b> пісні з YouTube / YT Music — пісня, плейлист, альбом, багато посилань або список .txt; якщо посилання на кліп — програма бере ту саму пісню з YT Music.<br>13 мов (переклад ШІ).<br>Сотні пісень в одному моді (перевірено на 277).<br>Старт гонки: дроп б'є на GO (17 с катсцени + 3,45 с відліку); GO шукається по удару басу; якщо дроп у пісні ранній — перед нею ставиться тиша.<br>HIGH / LOW для кожного треку; сортування, фільтри, вигляд списком; перетягування й свій порядок пісень.<br>▶︎ для своїх пісень; обкладинки: завантажити, згенерувати або видалити.<br>Прогрес збірки по кожній пісні й кнопка «Стоп»; вибір браузера; довідка «Як це працює»; Visual C++ всередині.<br><b>Виправлено:</b> збірка в папці з не латинськими літерами (було й в 1.0.0a); помилка «FrostyHash.dll» без Visual C++; пісні «тільки Гонки» грали в гаражі; назви не латиницею були порожні на плашці в грі; довгі назви пісень ламали збереження; повторна збірка після закриття вікна під час збірки; вибір папки, мова на перших екранах, розмір вікна на малих екранах.<br><b>Оновлення:</b> розпакуй 1.0.1 у нову папку, скопіюй <b>data</b> і <b>Music</b> зі старої, натисни <b>ЗІБРАТИ МОД</b> ще раз.</dd></div><div><dt>1.0.0a<small>2026-11-11</small></dt><dd>Фікс: «Зібрати мод» падав з FileLoadException (FrostySdk, 0x80131515), якщо zip розпаковано Провідником. Більше нічого не змінено.</dd></div><div><dt>1.0<small>2026-11-10</small></dt><dd>Перший реліз.</dd></div></dl>
     </section>
   </div>

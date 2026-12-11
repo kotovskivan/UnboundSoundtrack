@@ -88,6 +88,48 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "url": "https://kotovskivan.github.io/UnboundSoundtrack/ja/",
+ "inLanguage": "ja",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "NFS Unbound（アンバウンド）の音楽を自分の曲に差し替えられますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "できます。Unbound Soundtrack では、曲がタイトルとジャケット付きの新しいトラックとして追加され、ゲームの曲はレース・街・ガレージごとにオフにできます。曲を追加（+ 曲を追加 または ▶︎ YT Music から）し、MOD を作成 を押してから、Frosty Mod Manager で Unbound Soundtrack にチェックを入れて Launch を押します。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Frosty Mod Manager と暗号化キーは必要ですか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Windows では必要です：NFS Unbound 用の HarGabt 版 Frosty Mod Manager と、Nexus Mods のゲームのキー（無料アカウントで OK）。Steam Deck では Frosty は不要で、プログラムが MOD を直接インストールします（キーは同じものを使います）。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Steam、EA app、Steam Deck で動きますか？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "動きます。Windows 10／11 では Steam か EA app の Need for Speed Unbound で。Steam Deck（SteamOS）では Steam 版と専用の SteamOS 用 zip を使い、デスクトップモードで設定してゲームモードで遊びます。シングルプレイ専用です：MOD を入れてオンラインで遊ぶと EA アカウントが BAN される可能性があります。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "元の音楽に戻すには？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "ゲームのファイルは変更されません。Windows では Frosty Mod Manager で Unbound Soundtrack のチェックを外すか、Steam や EA app から直接ゲームを起動すると MOD なしになります。Steam Deck では Steam の起動オプションから行を削除します。プログラムを消すには、そのフォルダーも削除してください。"
+   }
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../img/icon-180.png">
@@ -456,6 +498,16 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .use-h{margin:0 0 18px;font-size:clamp(23px,2vw,27px);font-weight:800;line-height:1.15;letter-spacing:.06em;text-shadow:0 2px 16px rgba(182,255,26,.13)}
 
 .use-fig .mk.mk-rect:empty{border-width:0;aspect-ratio:auto}
+/* 11.12 SEO: вопросы и ответы — плашки в цвет карточек и «Только офлайн», две колонки */
+.faq { display: grid; gap: 16px; }
+@media (min-width: 760px) { .faq { grid-template-columns: 1fr 1fr; } }
+.faq article { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--acid); padding: 22px 22px 22px; }
+.faq article:nth-child(2), .faq article:nth-child(3) { border-left-color: var(--sun); }
+.faq h3 { margin: 0 0 12px; font: italic 800 20px/1.2 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--acid); }
+.faq article:nth-child(2) h3, .faq article:nth-child(3) h3 { color: var(--sun); }
+.faq p { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; }
+.faq-go { align-self: flex-start; margin-top: 12px; font-size: 14px; letter-spacing: .04em; }
+.cjk .faq h3 { font-style: normal; letter-spacing: .03em; }
 </style>
 <link rel="stylesheet" href="../podval.css">
 <link rel="stylesheet" href="../komiks.css"><!-- 04.12 раздел 02 попапом-комиксом (komiks.js) -->
@@ -604,8 +656,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </div>
     </section>
 
+    <section class="block" id="faq">
+      <h2 class="h2"><span class="n">06</span><span>よくある質問</span></h2>
+      <div class="faq">
+      <article><h3>NFS Unbound（アンバウンド）の音楽を自分の曲に差し替えられますか？</h3><p>できます。Unbound Soundtrack では、曲がタイトルとジャケット付きの<b>新しい</b>トラックとして追加され、ゲームの曲はレース・街・ガレージごとにオフにできます。曲を追加（<b>+ 曲を追加</b> または <b>▶︎ YT Music から</b>）し、<b>MOD を作成</b> を押してから、Frosty Mod Manager で <b>Unbound Soundtrack</b> にチェックを入れて <b>Launch</b> を押します。</p><a class="faq-go" href="#install-windows">Windows へのインストール方法 →</a></article>
+      <article><h3>Frosty Mod Manager と暗号化キーは必要ですか？</h3><p>Windows では必要です：NFS Unbound 用の <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabt 版 Frosty Mod Manager</a> と、<a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> のゲームのキー（無料アカウントで OK）。Steam Deck では Frosty は不要で、プログラムが MOD を直接インストールします（キーは同じものを使います）。</p></article>
+      <article><h3>Steam、EA app、Steam Deck で動きますか？</h3><p>動きます。Windows 10／11 では Steam か EA app の Need for Speed Unbound で。Steam Deck（SteamOS）では Steam 版と専用の SteamOS 用 zip を使い、デスクトップモードで設定してゲームモードで遊びます。シングルプレイ専用です：MOD を入れてオンラインで遊ぶと EA アカウントが BAN される可能性があります。</p></article>
+      <article><h3>元の音楽に戻すには？</h3><p>ゲームのファイルは変更されません。Windows では Frosty Mod Manager で <b>Unbound Soundtrack</b> のチェックを外すか、Steam や EA app から直接ゲームを起動すると MOD なしになります。Steam Deck では Steam の起動オプションから行を削除します。プログラムを消すには、そのフォルダーも削除してください。</p></article>
+      </div>
+    </section>
+
     <section class="block" id="help">
-      <h2 class="h2"><span class="n">06</span><span>うまく動かないとき</span></h2>
+      <h2 class="h2"><span class="n">07</span><span>うまく動かないとき</span></h2>
       <ul class="plus">
         <li>ログは <b>data\log.txt</b>（ウィンドウの「ログ」ボタン）。</li>
         <li>最初からやり直す：プログラムを閉じて <b>data</b> フォルダーを削除。</li>
@@ -620,7 +682,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="changelog">
-      <h2 class="h2"><span class="n">07</span><span>更新履歴</span></h2>
+      <h2 class="h2"><span class="n">08</span><span>更新履歴</span></h2>
       <dl class="log"><div><dt>1.0.6<small>2026-12-02</small></dt><dd><b>大型アップデート。</b><br><b>新機能：</b>ゲームのオープニングムービー（A$AP Rocky のあれ）に自分の曲を——ムービー全体、または A$AP の部分だけ（アイデアをくれた MtheAX さん、ありがとう）。<br>スタートがより正確に：スタート部分を先に読み込むので、昼でも夜でもほぼ毎回 GO の瞬間にドロップ。カットシーンを飛ばしても曲はなめらかに入ります。<br>新しい場所 <b>ドリフト · Takeover</b>——専用の GO とフェードイン（アイデアをくれた Nickname4379 さん、ありがとう）。ミートアップ：到着した瞬間に自分の曲がスタート。<br>Deezer——曲・アルバム・プレイリストをリンクで（曲は YT Music から）。<br><b>Steam Deck（SteamOS）：</b>別の zip——<a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">UnboundSoundtrack-1.0.6-SteamOS.zip</a>。デスクトップモードで「First Launch」をダブルクリック。Frosty Mod Manager は不要です。<br>ウィンドウ：起動時のイントロ、「⚙ 設定」、リストの上に検索と「フィルター」、複数の曲を「選択」→「選択した曲の操作」、マウスホイールで波形をズーム、「完全に削除」、「使い方」を全面的に書き直し。<br>UNITE Unbound と併用できます。<br><b>修正：</b>クラッシュや停電のあとも設定が消えません。狭いウィンドウで「MOD を作成」のメニューが消えなくなりました。曲名の絵文字で MOD の作成が失敗しなくなりました。エラーの代わりにわかりやすい案内（20 分を超える曲、壊れた Frosty キー、読み取り専用の Music フォルダーなど）。yt-dlp 2026.11.23。<br><b>アップデート方法：</b>1.0.6 を新しいフォルダーに展開し、古いフォルダーから <b>data</b> と <b>Music</b> をコピーして、もう一度 <b>MOD を作成</b> を押してください。</dd></div><div><dt>1.0.5<small>2026-11-18</small></dt><dd><b>修正：</b> 長い Frosty キー（nfsunbound.key、16 416 バイト）で MOD の作成が失敗しなくなりました — mazidpvt93 さん、ありがとう。<br><b>新機能：</b> エディターで曲の音量 0〜300 %（「自動」と過負荷保護つき。アイデアをくれた MGS3PLAYER さん、ありがとう）。「レース / 街 / ガレージ」の区分で、どこで何が流れるかひと目でわかり、「+」でその場所の曲を選べます。小さいタイル表示。<br>ウィンドウと区分の切り替えに Unbound 風のグリッチ。数百曲での「すべてオン / オフ」でエラーが出なくなりました。</dd></div><div><dt>1.0.4<small>2026-11-16</small></dt><dd><b>新機能：</b>「Spotify から」— 曲・アルバム・プレイリストのリンク（最大 100 曲）、もっと大きいプレイリストは exportify.app の .csv ファイルで。リストは Spotify から、曲は YT Music から。<br>曲エディター：ズーム、GO とゴールを 0.1 秒単位で（矢印キー）または手入力、GO 前のなめらかなフェードイン、ゴールのフェードアウトも自由に（アイデアをくれた MtheAX に感謝）。<br><b>修正：</b> GO が早い曲で、スタートの試聴が最初に戻ってしまうことがありました。</dd></div><div><dt>1.0.3<small>2026-11-15</small></dt><dd><b>修正：</b> 自分の曲が多いとき（約 100 曲以上）、追跡中の音楽が鳴らなくなっていました。MOD はゲームの音楽ロジックをそのまま残し、あなたの曲だけを追加するようになりました（作成時に確認します）。<br>ウィンドウに NFS Own Music のタイル（NFS シリーズ全体に自分の曲を）、「私たちのページ」に NFSAddons を追加。</dd></div><div><dt>1.0.2<small>2026-11-13</small></dt><dd><b>新機能：</b>「ガレージ」— レースと街の横に3つ目のスイッチ。曲やゲームの曲をガレージだけで流せます（Low Rider さんのアイデア）。1.0.1 の曲とプロファイルはこれまでどおりガレージでも流れます。<br>フィンランド語を追加 — 14言語に。<br>新デザイン：ゲームのメニューのような真っすぐなパネルと白い選択表示、幅広の見出し、暗い背景、「流れる場所」はアイコンに。<br>感謝：Low Rider さん — フィードバックと提案をありがとう。<br>修正：「ガレージ」だけオンのゲームの曲が「オフ」として自分の曲に回されることがあった問題、Music フォルダーから曲を再インポートすると LOW が消える問題。</dd></div><div><dt>1.0.1<small>2026-11-13</small></dt><dd><b>大型アップデート。</b><br><b>新機能：</b>YouTube / YT Music から曲を追加——1 曲、プレイリスト、アルバム、複数のリンク、.txt リスト。MV のリンクなら YT Music の同じ曲を取得します。<br>13 言語（AI 翻訳）。<br>1 つの MOD に数百曲（277 曲でテスト済み）。<br>スタート：GO の瞬間にドロップ（17 秒のカットシーン + 3.45 秒のカウントダウン）。GO はベースの入りで自動検出。ドロップが早い曲は前に無音を入れます。<br>すべての曲に HIGH / LOW。並べ替え、フィルター、リスト表示。ドラッグ＆ドロップと自分の曲順。<br>自分の曲も ▶︎ で試聴。ジャケット：アップロード、生成、削除。<br>曲ごとの作成の進行状況と「停止」ボタン。ブラウザーの選択。「使い方」ヘルプ。Visual C++ 同梱。<br><b>修正：</b>ラテン文字以外を含むフォルダーで MOD を作成できない問題（1.0.0a にもありました）。Visual C++ がない環境での「FrostyHash.dll」エラー。「レースのみ」の曲がガレージで流れる問題。ラテン文字以外の曲名がゲーム内の表示で空になる問題。長すぎる曲名で保存が壊れる問題。作成中にウィンドウを閉じて再作成するとエラーになる問題。フォルダー選択、最初の画面での言語切り替え、小さい画面でのウィンドウサイズ。<br><b>アップデート方法：</b>1.0.1 を新しいフォルダーに展開し、古いフォルダーから <b>data</b> と <b>Music</b> をコピーして、もう一度 <b>MOD を作成</b> を押してください。</dd></div><div><dt>1.0.0a<small>2026-11-11</small></dt><dd>修正：zip を Windows エクスプローラーで展開すると「MOD を作成」が FileLoadException（FrostySdk、0x80131515）で失敗していました。ほかの変更はありません。</dd></div><div><dt>1.0<small>2026-11-10</small></dt><dd>最初のリリース。</dd></div></dl>
     </section>
   </div>

@@ -88,6 +88,48 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "url": "https://kotovskivan.github.io/UnboundSoundtrack/fi/",
+ "inLanguage": "fi",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Voiko NFS Unboundin musiikin vaihtaa omiin biiseihin?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Kyllä. Unbound Soundtrackilla biisisi lisätään uusina kappaleina omalla nimellä ja kansikuvalla, ja pelin kappaleet voi kytkeä pois erikseen kisoista, kaupungista ja tallista. Lisää biisi (+ LISÄÄ BIISI tai ▶︎ YT MUSICISTA), paina RAKENNA MODI, rastita sitten Frosty Mod Managerissa Unbound Soundtrack ja paina Launch."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Tarvitaanko Frosty Mod Manager ja salausavain?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Windowsissa kyllä: HarGabtin Frosty Mod Manager NFS Unboundille ja pelin avain Nexus Modsista (ilmainen tili riittää). Steam Deckillä Frostyä ei tarvita: ohjelma asentaa modin itse ja käyttää samaa avainta."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Toimiiko Steamin, EA appin ja Steam Deckin kanssa?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Kyllä. Windows 10:ssä tai 11:ssä Steamin tai EA appin Need for Speed Unboundin kanssa. Steam Deckillä (SteamOS) Steam-versiolla ja erillisellä SteamOS-zipillä: asetukset tehdään työpöytätilassa, pelataan pelitilassa. Vain yksinpeli: Online-pelaaminen modien kanssa voi johtaa EA-tilin sulkemiseen."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Miten saan alkuperäisen musiikin takaisin?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pelin tiedostot eivät muutu. Windowsissa poista rasti kohdasta Unbound Soundtrack Frosty Mod Managerissa tai käynnistä peli suoraan Steamista tai EA appista — se toimii ilman modeja. Steam Deckillä poista rivi pelin Steam-käynnistysasetuksista. Ohjelman poistamiseksi poista myös sen kansio."
+   }
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../img/icon-180.png">
@@ -456,6 +498,16 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .use-h{margin:0 0 18px;font-size:clamp(23px,2vw,27px);font-weight:800;line-height:1.15;letter-spacing:.06em;text-shadow:0 2px 16px rgba(182,255,26,.13)}
 
 .use-fig .mk.mk-rect:empty{border-width:0;aspect-ratio:auto}
+/* 11.12 SEO: вопросы и ответы — плашки в цвет карточек и «Только офлайн», две колонки */
+.faq { display: grid; gap: 16px; }
+@media (min-width: 760px) { .faq { grid-template-columns: 1fr 1fr; } }
+.faq article { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--acid); padding: 22px 22px 22px; }
+.faq article:nth-child(2), .faq article:nth-child(3) { border-left-color: var(--sun); }
+.faq h3 { margin: 0 0 12px; font: italic 800 20px/1.2 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--acid); }
+.faq article:nth-child(2) h3, .faq article:nth-child(3) h3 { color: var(--sun); }
+.faq p { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; }
+.faq-go { align-self: flex-start; margin-top: 12px; font-size: 14px; letter-spacing: .04em; }
+.cjk .faq h3 { font-style: normal; letter-spacing: .03em; }
 </style>
 <link rel="stylesheet" href="../podval.css">
 <link rel="stylesheet" href="../komiks.css"><!-- 04.12 раздел 02 попапом-комиксом (komiks.js) -->
@@ -604,8 +656,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </div>
     </section>
 
+    <section class="block" id="faq">
+      <h2 class="h2"><span class="n">06</span><span>Kysymyksiä ja vastauksia</span></h2>
+      <div class="faq">
+      <article><h3>Voiko NFS Unboundin musiikin vaihtaa omiin biiseihin?</h3><p>Kyllä. Unbound Soundtrackilla biisisi lisätään <b>uusina</b> kappaleina omalla nimellä ja kansikuvalla, ja pelin kappaleet voi kytkeä pois erikseen kisoista, kaupungista ja tallista. Lisää biisi (<b>+ LISÄÄ BIISI</b> tai <b>▶︎ YT MUSICISTA</b>), paina <b>RAKENNA MODI</b>, rastita sitten Frosty Mod Managerissa <b>Unbound Soundtrack</b> ja paina <b>Launch</b>.</p><a class="faq-go" href="#install-windows">Näin asennat Windowsiin →</a></article>
+      <article><h3>Tarvitaanko Frosty Mod Manager ja salausavain?</h3><p>Windowsissa kyllä: <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabtin Frosty Mod Manager</a> NFS Unboundille ja pelin avain <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Modsista</a> (ilmainen tili riittää). Steam Deckillä Frostyä ei tarvita: ohjelma asentaa modin itse ja käyttää samaa avainta.</p></article>
+      <article><h3>Toimiiko Steamin, EA appin ja Steam Deckin kanssa?</h3><p>Kyllä. Windows 10:ssä tai 11:ssä Steamin tai EA appin Need for Speed Unboundin kanssa. Steam Deckillä (SteamOS) Steam-versiolla ja erillisellä SteamOS-zipillä: asetukset tehdään työpöytätilassa, pelataan pelitilassa. Vain yksinpeli: Online-pelaaminen modien kanssa voi johtaa EA-tilin sulkemiseen.</p></article>
+      <article><h3>Miten saan alkuperäisen musiikin takaisin?</h3><p>Pelin tiedostot eivät muutu. Windowsissa poista rasti kohdasta <b>Unbound Soundtrack</b> Frosty Mod Managerissa tai käynnistä peli suoraan Steamista tai EA appista — se toimii ilman modeja. Steam Deckillä poista rivi pelin Steam-käynnistysasetuksista. Ohjelman poistamiseksi poista myös sen kansio.</p></article>
+      </div>
+    </section>
+
     <section class="block" id="help">
-      <h2 class="h2"><span class="n">06</span><span>Jos jokin ei toimi</span></h2>
+      <h2 class="h2"><span class="n">07</span><span>Jos jokin ei toimi</span></h2>
       <ul class="plus">
         <li>Loki on <b>data\log.txt</b> (painike ”Loki” ikkunassa).</li>
         <li>Aloita alusta: sulje ohjelma ja poista <b>data</b>-kansio.</li>
@@ -620,7 +682,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="changelog">
-      <h2 class="h2"><span class="n">07</span><span>Muutokset</span></h2>
+      <h2 class="h2"><span class="n">08</span><span>Muutokset</span></h2>
       <dl class="log"><div><dt>1.0.6<small>2026-12-02</small></dt><dd><b>Iso päivitys.</b><br><b>Uutta:</b> oma biisi pelin introvideoon (siihen, jossa on A$AP Rocky) — koko videolle tai vain A$AP:n tilalle (kiitos MtheAX:lle ideasta).<br>Tarkempi kisan lähtö: lähdön pätkä ladataan etukäteen — drop iskee GO:hon lähes aina, päivällä ja yöllä; ohitat välivideon — biisi tulee sisään pehmeästi.<br>Uusi paikka <b>Drifti · Takeover</b> omalla GO:lla ja nousulla (kiitos Nickname4379:lle ideasta). Meetupit: oma biisi alkaa heti, kun ajat paikalle.<br>Deezer — biisi, albumi tai soittolista linkillä (biisit tulevat YT Musicista).<br><b>Steam Deck (SteamOS):</b> erillinen zip — <a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">UnboundSoundtrack-1.0.6-SteamOS.zip</a>. Tuplaklikkaa ”First Launch” työpöytätilassa; Frosty Mod Manageria ei tarvita.<br>Ikkunassa: intro käynnistäessä, ”⚙ Asetukset”, haku ja ”Suodatin” listan yläpuolella, ”Valitse” monta biisiä → ”Toiminnot valituille”, hiiren rulla zoomaa aaltomuotoa, ”Poista kokonaan”, ”Näin se toimii” kirjoitettu uudelleen.<br>Toimii yhdessä UNITE Unboundin kanssa.<br><b>Korjattu:</b> asetukset eivät enää katoa kaatumisen tai sähkökatkon jälkeen; kapeassa ikkunassa ”Rakenna modi” -valikko ei enää katoa; emoji biisin nimessä ei enää kaada rakentamista; selkeät ikkunat virheiden sijaan (yli 20 min biisi, rikkinäinen Frosty-avain, vain luku -tilassa oleva Music-kansio…); yt-dlp 2026.11.23.<br><b>Päivitys:</b> pura 1.0.6 uuteen kansioon, kopioi <b>data</b> ja <b>Music</b> vanhasta, paina taas <b>RAKENNA MODI</b>.</dd></div><div><dt>1.0.5<small>2026-11-18</small></dt><dd><b>Korjaus:</b> pitkä Frosty-avain (nfsunbound.key, 16 416 tavua) ei enää kaada modin kokoamista — kiitos mazidpvt93.<br><b>Uutta:</b> biisin äänenvoimakkuus editorissa 0–300 % (”Auto” ja ylikuormitussuoja; kiitos ideasta MGS3PLAYER); osiot KISAT / KAUPUNKI / TALLI — näet, mikä soi missä, ja ”+” valitsee biisit paikkaan; pienet ruudut.<br>Ikkunat ja osiot vaihtuvat Unbound-tyylisellä glitchillä; ”Kaikki päälle / pois” sadoilla biiseillä ei enää heitä virheitä.</dd></div><div><dt>1.0.4<small>2026-11-16</small></dt><dd><b>Uutta:</b> ”Spotifysta” — linkki biisiin, albumiin tai soittolistaan (enintään 100 biisiä) tai .csv-tiedosto exportify.appista isommalle soittolistalle; lista tulee Spotifysta, biisit YT Musicista.<br>Biisieditori: zoomaus, GO ja maali 0,1 s tarkkuudella (nuolinäppäimet) tai käsin kirjoittaen, pehmeä nousu ennen GO:ta, oma häivytys maalissa (kiitos MtheAX:lle ideasta).<br><b>Korjattu:</b> lähdön esikuuntelu saattoi hypätä alkuun, kun GO oli aikaisin.</dd></div><div><dt>1.0.3<small>2026-11-15</small></dt><dd><b>Korjaus:</b> kun omia kappaleita oli paljon (noin 100 tai enemmän), poliisitakaa-ajon musiikki mykistyi. Nyt modi jättää pelin musiikkilogiikan ennalleen ja vain lisää siihen kappaleesi; tämä tarkistetaan rakennettaessa.<br>Ikkunassa: NFS Own Music -ruutu (omat kappaleet koko NFS-sarjaan) ja NFSAddons kohdassa ”sivumme”.</dd></div><div><dt>1.0.2<small>2026-11-13</small></dt><dd><b>Uutta:</b> ”Talli” — kolmas kytkin Kisojen ja Kaupungin viereen: biisi tai pelin kappale voi soida vain tallissa (Low Riderin idea). Version 1.0.1 biisit ja profiilit soivat tallissa kuten ennenkin.<br>Suomi — nyt 14 kieltä.<br>Uusi ilme: suorat laatat ja valkoinen valinta kuten pelin valikossa, leveät otsikot, tumma tausta, ”missä soi” kuvakkeina.<br>Kiitos: Low Rider — palautteesta ja ehdotuksista.<br>Korjattu: pelin kappale, jossa vain ”Talli” oli päällä, saatettiin antaa biiseillesi pois päältä olevana; LOW katosi, kun biisi tuotiin uudelleen Music-kansiosta.</dd></div><div><dt>1.0.1<small>2026-11-13</small></dt><dd><b>Iso päivitys.</b><br><b>Uutta:</b> biisit YouTubesta / YT Musicista — biisi, soittolista, albumi, monta linkkiä tai .txt-lista; musiikkivideon linkistä otetaan sama biisi YT Musicista.<br>13 kieltä (käännetty tekoälyllä).<br>Satoja biisejä yhdessä modissa (testattu 277 biisillä).<br>Kisan lähtö: drop iskee kohdassa GO (17 s välivideo + 3,45 s lähtölaskenta); GO löydetään bassodropin perusteella; biiseihin, joissa drop tulee aikaisin, lisätään hiljaisuutta alkuun.<br>HIGH / LOW jokaiselle kappaleelle; järjestys, suodattimet, listanäkymä; vedä ja pudota sekä oma biisijärjestys.<br>▶︎ omille biiseille; kansikuvat: lataa, luo tai poista.<br>Rakentamisen edistyminen jokaiselle biisille ja ”Lopeta”-painike; selaimen valinta; ”Näin se toimii” -ohje; Visual C++ mukana.<br><b>Korjattu:</b> rakentaminen kansiossa, jonka nimessä on ei-latinalaisia kirjaimia (oli myös 1.0.0a:ssa); ”FrostyHash.dll”-virhe ilman Visual C++ -pakettia; ”Vain KISAT” -biisit soivat tallissa; ei-latinalaiset nimet olivat tyhjiä pelin nimikyltissä; pitkät biisien nimet rikkoivat tallennuksen; uusi rakentaminen sen jälkeen, kun ikkuna oli suljettu kesken rakentamisen; kansion valinta, kieli ensimmäisillä näytöillä, ikkunan koko pienillä näytöillä.<br><b>Päivitys:</b> pura 1.0.1 uuteen kansioon, kopioi <b>data</b> ja <b>Music</b> vanhasta, paina taas <b>RAKENNA MODI</b>.</dd></div><div><dt>1.0.0a<small>2026-11-11</small></dt><dd>Korjaus: ”Rakenna modi” kaatui virheeseen FileLoadException (FrostySdk, 0x80131515), kun zip oli purettu Windowsin Resurssienhallinnalla. Muuta ei muuttunut.</dd></div><div><dt>1.0<small>2026-11-10</small></dt><dd>Ensimmäinen julkaisu.</dd></div></dl>
     </section>
   </div>

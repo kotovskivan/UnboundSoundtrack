@@ -88,6 +88,48 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "url": "https://kotovskivan.github.io/UnboundSoundtrack/pl/",
+ "inLanguage": "pl",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "Czy można podmienić muzykę w NFS Unbound na własne piosenki?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Tak. Z Unbound Soundtrack twoje piosenki są dodawane jako nowe utwory z własną nazwą i okładką, a utwory gry można wyłączyć osobno w wyścigach, w mieście i w garażu. Dodaj piosenkę (+ DODAJ PIOSENKĘ albo ▶︎ Z YT MUSIC), naciśnij ZBUDUJ MODA, potem we Frosty Mod Manager zaznacz Unbound Soundtrack i naciśnij Launch."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Czy potrzebny jest Frosty Mod Manager i klucz szyfrowania?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Na Windows tak: Frosty Mod Manager od HarGabt dla NFS Unbound i klucz gry z Nexus Mods (wystarczy darmowe konto). Na Steam Deck Frosty nie jest potrzebny: program sam instaluje mod i bierze ten sam klucz."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Czy działa ze Steam, EA app i Steam Deck?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Tak. Na Windows 10 lub 11 — z Need for Speed Unbound ze Steam albo EA app. Na Steam Deck (SteamOS) — z wersją ze Steam i osobnym zipem dla SteamOS: ustawiasz w trybie pulpitu, grasz w trybie gry. Tylko gra jednoosobowa: za grę Online z modami EA może zbanować konto."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Jak wrócić do oryginalnej muzyki?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Pliki gry się nie zmieniają. Na Windows odznacz Unbound Soundtrack we Frosty Mod Manager albo uruchom grę prosto ze Steam czy EA app — pójdzie bez modów. Na Steam Deck usuń linijkę z opcji uruchamiania gry w Steam. Żeby usunąć program, skasuj też jego folder."
+   }
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../img/icon-180.png">
@@ -456,6 +498,16 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .use-h{margin:0 0 18px;font-size:clamp(23px,2vw,27px);font-weight:800;line-height:1.15;letter-spacing:.06em;text-shadow:0 2px 16px rgba(182,255,26,.13)}
 
 .use-fig .mk.mk-rect:empty{border-width:0;aspect-ratio:auto}
+/* 11.12 SEO: вопросы и ответы — плашки в цвет карточек и «Только офлайн», две колонки */
+.faq { display: grid; gap: 16px; }
+@media (min-width: 760px) { .faq { grid-template-columns: 1fr 1fr; } }
+.faq article { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--acid); padding: 22px 22px 22px; }
+.faq article:nth-child(2), .faq article:nth-child(3) { border-left-color: var(--sun); }
+.faq h3 { margin: 0 0 12px; font: italic 800 20px/1.2 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--acid); }
+.faq article:nth-child(2) h3, .faq article:nth-child(3) h3 { color: var(--sun); }
+.faq p { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; }
+.faq-go { align-self: flex-start; margin-top: 12px; font-size: 14px; letter-spacing: .04em; }
+.cjk .faq h3 { font-style: normal; letter-spacing: .03em; }
 </style>
 <link rel="stylesheet" href="../podval.css">
 <link rel="stylesheet" href="../komiks.css"><!-- 04.12 раздел 02 попапом-комиксом (komiks.js) -->
@@ -604,8 +656,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </div>
     </section>
 
+    <section class="block" id="faq">
+      <h2 class="h2"><span class="n">06</span><span>Pytania i odpowiedzi</span></h2>
+      <div class="faq">
+      <article><h3>Czy można podmienić muzykę w NFS Unbound na własne piosenki?</h3><p>Tak. Z Unbound Soundtrack twoje piosenki są dodawane jako <b>nowe</b> utwory z własną nazwą i okładką, a utwory gry można wyłączyć osobno w wyścigach, w mieście i w garażu. Dodaj piosenkę (<b>+ DODAJ PIOSENKĘ</b> albo <b>▶︎ Z YT MUSIC</b>), naciśnij <b>ZBUDUJ MODA</b>, potem we Frosty Mod Manager zaznacz <b>Unbound Soundtrack</b> i naciśnij <b>Launch</b>.</p><a class="faq-go" href="#install-windows">Jak zainstalować na Windows →</a></article>
+      <article><h3>Czy potrzebny jest Frosty Mod Manager i klucz szyfrowania?</h3><p>Na Windows tak: <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">Frosty Mod Manager od HarGabt</a> dla NFS Unbound i klucz gry z <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> (wystarczy darmowe konto). Na Steam Deck Frosty nie jest potrzebny: program sam instaluje mod i bierze ten sam klucz.</p></article>
+      <article><h3>Czy działa ze Steam, EA app i Steam Deck?</h3><p>Tak. Na Windows 10 lub 11 — z Need for Speed Unbound ze Steam albo EA app. Na Steam Deck (SteamOS) — z wersją ze Steam i osobnym zipem dla SteamOS: ustawiasz w trybie pulpitu, grasz w trybie gry. Tylko gra jednoosobowa: za grę Online z modami EA może zbanować konto.</p></article>
+      <article><h3>Jak wrócić do oryginalnej muzyki?</h3><p>Pliki gry się nie zmieniają. Na Windows odznacz <b>Unbound Soundtrack</b> we Frosty Mod Manager albo uruchom grę prosto ze Steam czy EA app — pójdzie bez modów. Na Steam Deck usuń linijkę z opcji uruchamiania gry w Steam. Żeby usunąć program, skasuj też jego folder.</p></article>
+      </div>
+    </section>
+
     <section class="block" id="help">
-      <h2 class="h2"><span class="n">06</span><span>Jeśli coś nie działa</span></h2>
+      <h2 class="h2"><span class="n">07</span><span>Jeśli coś nie działa</span></h2>
       <ul class="plus">
         <li>Log: <b>data\log.txt</b> (przycisk „Log” w oknie).</li>
         <li>Od nowa: zamknij program i usuń folder <b>data</b>.</li>
@@ -620,7 +682,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="changelog">
-      <h2 class="h2"><span class="n">07</span><span>Lista zmian</span></h2>
+      <h2 class="h2"><span class="n">08</span><span>Lista zmian</span></h2>
       <dl class="log"><div><dt>1.0.6<small>2026-12-02</small></dt><dd><b>Duża aktualizacja.</b><br><b>Nowe:</b> twoja piosenka na filmie startowym gry (tym z A$AP Rocky) — na cały film albo tylko zamiast A$AP (dzięki MtheAX za pomysł).<br>Dokładniejszy start wyścigu: kawałek startu ładuje się wcześniej — drop wchodzi na GO prawie zawsze, w dzień i w nocy; pominiesz przerywnik — piosenka wchodzi łagodnie.<br>Nowe miejsce <b>Drift · Takeover</b> z własnym GO i narastaniem (dzięki Nickname4379 za pomysł). Meetupy: twoja piosenka startuje od razu, jak wjeżdżasz.<br>Deezer — piosenka, album lub playlista z linku (piosenki z YT Music).<br><b>Steam Deck (SteamOS):</b> osobny zip — <a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">UnboundSoundtrack-1.0.6-SteamOS.zip</a>. Dwuklik na „First Launch” w trybie pulpitu; Frosty Mod Manager niepotrzebny.<br>W oknie: intro przy starcie, „⚙ Ustawienia”, wyszukiwanie i „Filtr” nad listą, „Zaznacz” kilka piosenek → „Działania z zaznaczonymi”, kółko myszy przybliża falę, „Usuń całkowicie”, „Jak to działa” napisane od nowa.<br>Działa razem z UNITE Unbound.<br><b>Naprawione:</b> ustawienia nie giną po awarii czy braku prądu; w wąskim oknie menu z „Zbuduj moda” już nie znika; emoji w tytule piosenki już nie psuje budowania; zrozumiałe okna zamiast błędów (piosenka dłuższa niż 20 min, zepsuty klucz Frosty, folder Music tylko do odczytu…); yt-dlp 2026.11.23.<br><b>Aktualizacja:</b> rozpakuj 1.0.6 do nowego folderu, skopiuj <b>data</b> i <b>Music</b> ze starego, naciśnij jeszcze raz <b>ZBUDUJ MODA</b>.</dd></div><div><dt>1.0.5<small>2026-11-18</small></dt><dd><b>Poprawka:</b> długi klucz Frosty (nfsunbound.key, 16 416 bajtów) już nie psuje budowania moda — dzięki mazidpvt93.<br><b>Nowość:</b> głośność piosenki w edytorze 0–300 % z „Auto” i ochroną przed przesterowaniem (dzięki MGS3PLAYER za pomysł); sekcje WYŚCIGI / MIASTO / GARAŻ — widać, co gdzie gra, a „+” wybiera piosenki dla miejsca; małe kafelki.<br>Okna i sekcje przełączają się z glitchem w stylu Unbound; „Włącz / Wyłącz wszystkie” przy setkach piosenek już nie sypie błędami.</dd></div><div><dt>1.0.4<small>2026-11-16</small></dt><dd><b>Nowość:</b> „Ze Spotify” — link do piosenki, albumu lub playlisty (do 100 piosenek) albo plik .csv z exportify.app dla większej playlisty; lista pochodzi ze Spotify, piosenki z YT Music.<br>Edytor piosenki: zoom, GO i meta z dokładnością 0,1 s (strzałki) albo wpisane ręcznie, płynne narastanie przed GO, własne wyciszenie na mecie (dzięki MtheAX za pomysł).<br><b>Naprawione:</b> odsłuch startu mógł wracać na początek, gdy GO było wcześnie.</dd></div><div><dt>1.0.3<small>2026-11-15</small></dt><dd><b>Poprawka:</b> przy wielu własnych piosenkach (około 100 i więcej) muzyka w pościgach milkła. Teraz mod zostawia logikę muzyki gry bez zmian i tylko dodaje do niej twoje piosenki; jest to sprawdzane przy budowaniu.<br>W oknie: kafelek NFS Own Music (własne piosenki w całej serii NFS) i NFSAddons w „nasze strony”.</dd></div><div><dt>1.0.2<small>2026-11-13</small></dt><dd><b>Nowe:</b> „Garaż” — trzeci przełącznik obok Wyścigów i Miasta: piosenka lub utwór gry może grać tylko w garażu (pomysł Low Ridera). Piosenki i profile z 1.0.1 grają w garażu jak dotąd.<br>Fiński — teraz 14 języków.<br>Nowy wygląd: proste plakietki i białe zaznaczenie jak w menu gry, szerokie nagłówki, ciemne tło, „gdzie gra” jako ikony.<br>Podziękowania: Low Rider — za opinie i sugestie.<br>Naprawiono: utwór gry tylko z „Garażem” mógł zostać oddany twoim piosenkom jako „wyłączony”; LOW znikał przy ponownym imporcie piosenki z folderu Music.</dd></div><div><dt>1.0.1<small>2026-11-13</small></dt><dd><b>Duża aktualizacja.</b><br><b>Nowe:</b> piosenki z YouTube / YT Music — piosenka, playlista, album, wiele linków lub lista .txt; link do teledysku pobiera tę samą piosenkę z YT Music.<br>13 języków (tłumaczenie AI).<br>Setki piosenek w jednym modzie (sprawdzone na 277).<br>Start wyścigu: drop wchodzi na GO (17 s przerywnika + 3,45 s odliczania); GO szukane po uderzeniu basu; piosenki z wczesnym dropem dostają ciszę przed sobą.<br>HIGH / LOW dla każdego utworu; sortowanie, filtry, widok listy; przeciąganie i własna kolejność piosenek.<br>▶︎ dla własnych piosenek; okładki: wgraj, wygeneruj albo usuń.<br>Postęp budowania dla każdej piosenki i przycisk „Stop”; wybór przeglądarki; pomoc „Jak to działa”; Visual C++ w środku.<br><b>Naprawione:</b> budowanie w folderze z nie-łacińskimi literami (było też w 1.0.0a); błąd „FrostyHash.dll” bez Visual C++; piosenki „tylko Wyścigi” grały w garażu; nie-łacińskie tytuły były puste na plakietce w grze; długie nazwy piosenek psuły zapis; ponowne budowanie po zamknięciu okna w trakcie budowania; wybór folderu, język na pierwszych ekranach, rozmiar okna na małych ekranach.<br><b>Aktualizacja:</b> rozpakuj 1.0.1 do nowego folderu, skopiuj <b>data</b> i <b>Music</b> ze starego, naciśnij jeszcze raz <b>ZBUDUJ MODA</b>.</dd></div><div><dt>1.0.0a<small>2026-11-11</small></dt><dd>Poprawka: „Zbuduj moda” kończył się błędem FileLoadException (FrostySdk, 0x80131515), jeśli zip rozpakowano Eksploratorem Windows. Nic więcej się nie zmieniło.</dd></div><div><dt>1.0<small>2026-11-10</small></dt><dd>Pierwsze wydanie.</dd></div></dl>
     </section>
   </div>

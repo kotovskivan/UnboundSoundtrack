@@ -88,6 +88,48 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "url": "https://kotovskivan.github.io/UnboundSoundtrack/zh/",
+ "inLanguage": "zh-Hans",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "可以把 NFS Unbound（极品飞车：不羁）的音乐换成自己的歌吗？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "可以。用 Unbound Soundtrack，你的歌会以自己的名称和封面作为新曲目加入，游戏原有曲目可以分别在比赛、城市和车库里关闭。添加歌曲（+ 添加歌曲 或 ▶︎ 从 YT Music 导入），点 生成模组，然后在 Frosty Mod Manager 中勾选 Unbound Soundtrack 并点击 Launch。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "需要 Frosty Mod Manager 和密钥吗？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "在 Windows 上需要：NFS Unbound 用的 HarGabt 版 Frosty Mod Manager，以及从 Nexus Mods 下载的游戏密钥（免费账号即可）。在 Steam Deck 上不需要 Frosty：程序自己安装模组，用的是同一个密钥。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "支持 Steam、EA app 和 Steam Deck 吗？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "支持。Windows 10 或 11 上：Steam 或 EA app 版 Need for Speed Unbound。Steam Deck（SteamOS）上：Steam 版游戏，使用单独的 SteamOS 压缩包，在桌面模式中设置，在游戏模式中游玩。仅限单人游戏：带模组玩 Online 可能导致 EA 账号被封。"
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "怎样换回原版音乐？",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "游戏文件不会被修改。在 Windows 上，在 Frosty Mod Manager 中取消勾选 Unbound Soundtrack，或直接从 Steam / EA app 启动游戏，就没有模组了。在 Steam Deck 上，删掉游戏 Steam 启动选项里的那一行。要删除程序，再删掉它的文件夹。"
+   }
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../img/icon-180.png">
@@ -456,6 +498,16 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .use-h{margin:0 0 18px;font-size:clamp(23px,2vw,27px);font-weight:800;line-height:1.15;letter-spacing:.06em;text-shadow:0 2px 16px rgba(182,255,26,.13)}
 
 .use-fig .mk.mk-rect:empty{border-width:0;aspect-ratio:auto}
+/* 11.12 SEO: вопросы и ответы — плашки в цвет карточек и «Только офлайн», две колонки */
+.faq { display: grid; gap: 16px; }
+@media (min-width: 760px) { .faq { grid-template-columns: 1fr 1fr; } }
+.faq article { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--acid); padding: 22px 22px 22px; }
+.faq article:nth-child(2), .faq article:nth-child(3) { border-left-color: var(--sun); }
+.faq h3 { margin: 0 0 12px; font: italic 800 20px/1.2 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--acid); }
+.faq article:nth-child(2) h3, .faq article:nth-child(3) h3 { color: var(--sun); }
+.faq p { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; }
+.faq-go { align-self: flex-start; margin-top: 12px; font-size: 14px; letter-spacing: .04em; }
+.cjk .faq h3 { font-style: normal; letter-spacing: .03em; }
 </style>
 <link rel="stylesheet" href="../podval.css">
 <link rel="stylesheet" href="../komiks.css"><!-- 04.12 раздел 02 попапом-комиксом (komiks.js) -->
@@ -604,8 +656,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </div>
     </section>
 
+    <section class="block" id="faq">
+      <h2 class="h2"><span class="n">06</span><span>常见问题</span></h2>
+      <div class="faq">
+      <article><h3>可以把 NFS Unbound（极品飞车：不羁）的音乐换成自己的歌吗？</h3><p>可以。用 Unbound Soundtrack，你的歌会以自己的名称和封面作为<b>新</b>曲目加入，游戏原有曲目可以分别在比赛、城市和车库里关闭。添加歌曲（<b>+ 添加歌曲</b> 或 <b>▶︎ 从 YT Music 导入</b>），点 <b>生成模组</b>，然后在 Frosty Mod Manager 中勾选 <b>Unbound Soundtrack</b> 并点击 <b>Launch</b>。</p><a class="faq-go" href="#install-windows">如何在 Windows 上安装 →</a></article>
+      <article><h3>需要 Frosty Mod Manager 和密钥吗？</h3><p>在 Windows 上需要：NFS Unbound 用的 <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabt 版 Frosty Mod Manager</a>，以及从 <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a> 下载的游戏密钥（免费账号即可）。在 Steam Deck 上不需要 Frosty：程序自己安装模组，用的是同一个密钥。</p></article>
+      <article><h3>支持 Steam、EA app 和 Steam Deck 吗？</h3><p>支持。Windows 10 或 11 上：Steam 或 EA app 版 Need for Speed Unbound。Steam Deck（SteamOS）上：Steam 版游戏，使用单独的 SteamOS 压缩包，在桌面模式中设置，在游戏模式中游玩。仅限单人游戏：带模组玩 Online 可能导致 EA 账号被封。</p></article>
+      <article><h3>怎样换回原版音乐？</h3><p>游戏文件不会被修改。在 Windows 上，在 Frosty Mod Manager 中取消勾选 <b>Unbound Soundtrack</b>，或直接从 Steam / EA app 启动游戏，就没有模组了。在 Steam Deck 上，删掉游戏 Steam 启动选项里的那一行。要删除程序，再删掉它的文件夹。</p></article>
+      </div>
+    </section>
+
     <section class="block" id="help">
-      <h2 class="h2"><span class="n">06</span><span>如果出了问题</span></h2>
+      <h2 class="h2"><span class="n">07</span><span>如果出了问题</span></h2>
       <ul class="plus">
         <li>日志在 <b>data\log.txt</b>（窗口里的 “日志” 按钮）。</li>
         <li>重新开始：关闭程序并删除 <b>data</b> 文件夹。</li>
@@ -620,7 +682,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="changelog">
-      <h2 class="h2"><span class="n">07</span><span>更新内容</span></h2>
+      <h2 class="h2"><span class="n">08</span><span>更新内容</span></h2>
       <dl class="log"><div><dt>1.0.6<small>2026-12-02</small></dt><dd><b>大更新。</b><br><b>新增：</b>游戏开场视频（A$AP Rocky 那段）可以换成你的歌——整段视频，或只替换 A$AP 的部分（感谢 MtheAX 的点子）。<br>比赛起步更准：起步片段会提前加载——不论白天黑夜，Drop 几乎每次都落在 GO；跳过过场动画时，歌曲也会平滑切入。<br>新场景 <b>漂移 · Takeover</b>，有自己的 GO 和渐强（感谢 Nickname4379 的点子）。聚会（Meetup）：一到现场你的歌就开始播放。<br>Deezer——通过链接导入单曲、专辑或播放列表（歌曲从 YT Music 下载）。<br><b>Steam Deck（SteamOS）：</b>单独的 zip——<a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">UnboundSoundtrack-1.0.6-SteamOS.zip</a>。在桌面模式下双击“First Launch”即可，不需要 Frosty Mod Manager。<br>窗口：启动片头、“⚙ 设置”、列表上方的搜索和“筛选”、“选择”多首歌 → “对选中项操作”、鼠标滚轮缩放波形、“彻底删除”、“使用说明”全部重写。<br>兼容 UNITE Unbound——可以一起用。<br><b>修复：</b>崩溃或断电后设置不再丢失；窄窗口里带“生成模组”的菜单不再消失；歌名里的 emoji 不再导致生成失败；用清楚的提示窗口代替报错（歌曲超过 20 分钟、Frosty 密钥损坏、Music 文件夹只读……）；yt-dlp 2026.11.23。<br><b>更新：</b>把 1.0.6 解压到新文件夹，从旧文件夹复制 <b>data</b> 和 <b>Music</b>，再点一次 <b>生成模组</b>。</dd></div><div><dt>1.0.5<small>2026-11-18</small></dt><dd><b>修复：</b> 较长的 Frosty 密钥（nfsunbound.key，16 416 字节）不再导致模组生成失败 —— 感谢 mazidpvt93。<br><b>新功能：</b> 编辑器里的歌曲音量 0–300 %，带“自动”和过载保护（感谢 MGS3PLAYER 的点子）；比赛 / 城市 / 车库分区 —— 一眼看出哪里播放什么，用“+”为该场景挑选歌曲；小图块视图。<br>窗口和分区切换带 Unbound 风格的故障效果；数百首歌时“全部开启 / 关闭”不再报错。</dd></div><div><dt>1.0.4<small>2026-11-16</small></dt><dd><b>新功能：</b>「从 Spotify 导入」—— 单曲、专辑或播放列表的链接（最多 100 首），更大的播放列表可用 exportify.app 导出的 .csv 文件；列表来自 Spotify，歌曲从 YT Music 下载。<br>歌曲编辑器：放大波形，GO 和终点精确到 0.1 秒（方向键）或手动输入，GO 前平滑渐强，终点淡出可自定（感谢 MtheAX 的建议）。<br><b>修复：</b> GO 较早时，起跑试听可能跳回开头。</dd></div><div><dt>1.0.3<small>2026-11-15</small></dt><dd><b>修复：</b> 自己的歌很多时（约 100 首以上），警察追逐时的音乐会消失。现在模组保留游戏原有的音乐逻辑，只把你的歌加进去；生成模组时会检查这一点。<br>窗口里：NFS Own Music 卡片（整个 NFS 系列都能放自己的歌），“我们的页面”里加入 NFSAddons。</dd></div><div><dt>1.0.2<small>2026-11-13</small></dt><dd><b>新功能：</b>“车库”——在“比赛”和“城市”旁新增第三个开关：歌曲或游戏曲目可以只在车库播放（Low Rider 的建议）。1.0.1 的歌曲和配置在车库照常播放。<br>新增芬兰语——现在共 14 种语言。<br>新外观：像游戏菜单一样的直角面板和白色选中、宽体标题、深色背景，“播放场景”改为图标。<br>致谢：Low Rider——感谢反馈和建议。<br>修复：只开启“车库”的游戏曲目可能被当作“关闭”让给你的歌曲；从 Music 文件夹重新导入歌曲时 LOW 会丢失。</dd></div><div><dt>1.0.1<small>2026-11-13</small></dt><dd><b>大更新。</b><br><b>新增：</b>来自 YouTube / YT Music 的歌曲——单曲、播放列表、专辑、多个链接或 .txt 列表；MV 链接会从 YT Music 取同一首歌。<br>13 种语言（AI 翻译）。<br>一个模组可放数百首歌（已用 277 首测试）。<br>比赛起步：Drop 正好落在 GO（17 秒过场动画 + 3.45 秒倒计时）；GO 按低音冲击自动查找；Drop 来得早的歌曲前面会补上静音。<br>每首曲目都可设 HIGH / LOW；排序、筛选、列表视图；拖放和自定义歌曲顺序。<br>自己的歌曲可用 ▶︎ 试听；封面：上传、生成或删除。<br>生成时显示每首歌的进度，并有“停止”按钮；可选浏览器；“使用说明”帮助；已内置 Visual C++。<br><b>修复：</b>程序放在含非拉丁字母的文件夹中时无法生成模组（1.0.0a 也有）；没有 Visual C++ 时出现“FrostyHash.dll”错误；“仅比赛”的歌曲会在车库播放；非拉丁字母的歌名在游戏内标牌上显示为空；过长的歌名会导致保存失败；生成过程中关闭窗口后再次生成出错；文件夹选择、首屏语言切换、小屏幕上的窗口大小。<br><b>更新：</b>把 1.0.1 解压到新文件夹，从旧文件夹复制 <b>data</b> 和 <b>Music</b>，再点一次 <b>生成模组</b>。</dd></div><div><dt>1.0.0a<small>2026-11-11</small></dt><dd>修复：用 Windows 资源管理器解压 zip 后，“生成模组” 会报 FileLoadException（FrostySdk，0x80131515）错误。其他没有变化。</dd></div><div><dt>1.0<small>2026-11-10</small></dt><dd>首个版本。</dd></div></dl>
     </section>
   </div>

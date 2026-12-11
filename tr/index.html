@@ -88,6 +88,48 @@
  ]
 }
 </script>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "FAQPage",
+ "url": "https://kotovskivan.github.io/UnboundSoundtrack/tr/",
+ "inLanguage": "tr",
+ "mainEntity": [
+  {
+   "@type": "Question",
+   "name": "NFS Unbound'un müziğini kendi şarkılarımla değiştirebilir miyim?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Evet. Unbound Soundtrack ile şarkıların kendi adı ve kapağıyla yeni parçalar olarak eklenir; oyunun parçaları yarışlar, şehir ve garaj için ayrı ayrı kapatılabilir. Şarkı ekle (+ ŞARKI EKLE ya da ▶︎ YT MUSIC'TEN), MOD OLUŞTUR'a bas, sonra Frosty Mod Manager'da Unbound Soundtrack'i işaretleyip Launch'a bas."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Frosty Mod Manager ve şifreleme anahtarı gerekiyor mu?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Windows'ta evet: NFS Unbound için HarGabt'ın Frosty Mod Manager'ı ve Nexus Mods'tan oyunun anahtarı (ücretsiz hesap yeter). Steam Deck'te Frosty gerekmez: program modu kendisi kurar ve aynı anahtarı kullanır."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Steam, EA app ve Steam Deck ile çalışıyor mu?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Evet. Windows 10 veya 11'de Steam ya da EA app'teki Need for Speed Unbound ile. Steam Deck'te (SteamOS) Steam sürümüyle, ayrı bir SteamOS zip'iyle: masaüstü modunda kurar, oyun modunda oynarsın. Sadece tek oyunculu: modlarla Online oynamak EA hesabının yasaklanmasına yol açabilir."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Orijinal müziğe nasıl dönerim?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Oyun dosyaları değişmez. Windows'ta Frosty Mod Manager'da Unbound Soundtrack işaretini kaldır ya da oyunu doğrudan Steam'den veya EA app'ten başlat: modsuz çalışır. Steam Deck'te oyunun Steam'deki başlatma seçeneklerinden satırı sil. Programı kaldırmak için klasörünü de sil."
+   }
+  }
+ ]
+}
+</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../img/icon-180.png">
@@ -456,6 +498,16 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
 .use-h{margin:0 0 18px;font-size:clamp(23px,2vw,27px);font-weight:800;line-height:1.15;letter-spacing:.06em;text-shadow:0 2px 16px rgba(182,255,26,.13)}
 
 .use-fig .mk.mk-rect:empty{border-width:0;aspect-ratio:auto}
+/* 11.12 SEO: вопросы и ответы — плашки в цвет карточек и «Только офлайн», две колонки */
+.faq { display: grid; gap: 16px; }
+@media (min-width: 760px) { .faq { grid-template-columns: 1fr 1fr; } }
+.faq article { display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--acid); padding: 22px 22px 22px; }
+.faq article:nth-child(2), .faq article:nth-child(3) { border-left-color: var(--sun); }
+.faq h3 { margin: 0 0 12px; font: italic 800 20px/1.2 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--acid); }
+.faq article:nth-child(2) h3, .faq article:nth-child(3) h3 { color: var(--sun); }
+.faq p { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; }
+.faq-go { align-self: flex-start; margin-top: 12px; font-size: 14px; letter-spacing: .04em; }
+.cjk .faq h3 { font-style: normal; letter-spacing: .03em; }
 </style>
 <link rel="stylesheet" href="../podval.css">
 <link rel="stylesheet" href="../komiks.css"><!-- 04.12 раздел 02 попапом-комиксом (komiks.js) -->
@@ -604,8 +656,18 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
       </div>
     </section>
 
+    <section class="block" id="faq">
+      <h2 class="h2"><span class="n">06</span><span>Sorular ve cevaplar</span></h2>
+      <div class="faq">
+      <article><h3>NFS Unbound'un müziğini kendi şarkılarımla değiştirebilir miyim?</h3><p>Evet. Unbound Soundtrack ile şarkıların kendi adı ve kapağıyla <b>yeni</b> parçalar olarak eklenir; oyunun parçaları yarışlar, şehir ve garaj için ayrı ayrı kapatılabilir. Şarkı ekle (<b>+ ŞARKI EKLE</b> ya da <b>▶︎ YT MUSIC'TEN</b>), <b>MOD OLUŞTUR</b>'a bas, sonra Frosty Mod Manager'da <b>Unbound Soundtrack</b>'i işaretleyip <b>Launch</b>'a bas.</p><a class="faq-go" href="#install-windows">Windows'a nasıl kurulur →</a></article>
+      <article><h3>Frosty Mod Manager ve şifreleme anahtarı gerekiyor mu?</h3><p>Windows'ta evet: NFS Unbound için <a href="https://github.com/HarGabt/FrostyToolsuite/releases" target="_blank" rel="noopener">HarGabt'ın Frosty Mod Manager'ı</a> ve <a href="https://www.nexusmods.com/needforspeedunbound/mods/97" target="_blank" rel="noopener">Nexus Mods</a>'tan oyunun anahtarı (ücretsiz hesap yeter). Steam Deck'te Frosty gerekmez: program modu kendisi kurar ve aynı anahtarı kullanır.</p></article>
+      <article><h3>Steam, EA app ve Steam Deck ile çalışıyor mu?</h3><p>Evet. Windows 10 veya 11'de Steam ya da EA app'teki Need for Speed Unbound ile. Steam Deck'te (SteamOS) Steam sürümüyle, ayrı bir SteamOS zip'iyle: masaüstü modunda kurar, oyun modunda oynarsın. Sadece tek oyunculu: modlarla Online oynamak EA hesabının yasaklanmasına yol açabilir.</p></article>
+      <article><h3>Orijinal müziğe nasıl dönerim?</h3><p>Oyun dosyaları değişmez. Windows'ta Frosty Mod Manager'da <b>Unbound Soundtrack</b> işaretini kaldır ya da oyunu doğrudan Steam'den veya EA app'ten başlat: modsuz çalışır. Steam Deck'te oyunun Steam'deki başlatma seçeneklerinden satırı sil. Programı kaldırmak için klasörünü de sil.</p></article>
+      </div>
+    </section>
+
     <section class="block" id="help">
-      <h2 class="h2"><span class="n">06</span><span>Bir şey çalışmazsa</span></h2>
+      <h2 class="h2"><span class="n">07</span><span>Bir şey çalışmazsa</span></h2>
       <ul class="plus">
         <li>Log: <b>data\log.txt</b> (penceredeki “Log” düğmesi).</li>
         <li>Baştan başlamak için: programı kapat ve <b>data</b> klasörünü sil.</li>
@@ -620,7 +682,7 @@ dialog#dl::backdrop { background: rgba(0,0,0,.78); }
     </section>
 
     <section class="block" id="changelog">
-      <h2 class="h2"><span class="n">07</span><span>Yenilikler</span></h2>
+      <h2 class="h2"><span class="n">08</span><span>Yenilikler</span></h2>
       <dl class="log"><div><dt>1.0.6<small>2026-12-02</small></dt><dd><b>Büyük güncelleme.</b><br><b>Yeni:</b> oyunun açılış videosunda kendi şarkın (A$AP Rocky'li olan) — tüm videoda ya da sadece A$AP yerine (fikir için MtheAX'e teşekkürler).<br>Daha isabetli yarış başlangıcı: başlangıç parçası önceden yükleniyor — drop neredeyse her zaman GO'da gelir, gündüz de gece de; ara sahneyi geçersen şarkı yumuşakça girer.<br>Yeni yer <b>Drift · Takeover</b>, kendi GO'su ve girişiyle (fikir için Nickname4379'a teşekkürler). Buluşmalar (meetup): şarkın oraya varır varmaz başlar.<br>Deezer — linkle şarkı, albüm ya da çalma listesi (şarkılar YT Music'ten gelir).<br><b>Steam Deck (SteamOS):</b> ayrı bir zip — <a href="https://github.com/kotovskivan/UnboundSoundtrack/releases/download/v1.0.6/UnboundSoundtrack-1.0.6-SteamOS.zip" target="_blank" rel="noopener">UnboundSoundtrack-1.0.6-SteamOS.zip</a>. Masaüstü modunda “First Launch”a çift tıkla; Frosty Mod Manager gerekmez.<br>Pencerede: açılış introsu, “⚙ Ayarlar”, listenin üstünde arama ve “Filtre”, birkaç şarkıyı “Seç” → “Seçilenlerle işlemler”, fare tekerleği dalga formunu yakınlaştırır, “Tamamen sil”, “Nasıl çalışır” baştan yazıldı.<br>UNITE Unbound ile uyumlu — birlikte kullanılabilir.<br><b>Düzeltildi:</b> ayarlar artık çökme ya da elektrik kesintisinden sonra kaybolmuyor; dar pencerede “Mod oluştur” menüsü artık kaybolmuyor; şarkı adındaki emoji artık mod oluşturmayı bozmuyor; hata yerine anlaşılır pencereler (20 dakikadan uzun şarkı, bozuk Frosty anahtarı, salt okunur Music klasörü…); yt-dlp 2026.11.23.<br><b>Güncelleme:</b> 1.0.6'yı yeni bir klasöre aç, eski klasörden <b>data</b> ve <b>Music</b>'i kopyala, <b>MOD OLUŞTUR</b>'a yeniden bas.</dd></div><div><dt>1.0.5<small>2026-11-18</small></dt><dd><b>Düzeltme:</b> uzun Frosty anahtarı (nfsunbound.key, 16 416 bayt) artık modun oluşturulmasını bozmuyor — teşekkürler mazidpvt93.<br><b>Yeni:</b> düzenleyicide şarkı sesi 0–300 % (“Otomatik” ve aşırı yük koruması; fikir için teşekkürler MGS3PLAYER); YARIŞ / ŞEHİR / GARAJ bölümleri — neyin nerede çaldığını görürsün, “+” ile o yer için şarkı seçersin; küçük kutucuklar.<br>Pencereler ve bölümler Unbound tarzı glitch ile değişiyor; yüzlerce şarkıda “Hepsini aç / kapat” artık hata vermiyor.</dd></div><div><dt>1.0.4<small>2026-11-16</small></dt><dd><b>Yeni:</b> “Spotify'dan” — bir şarkının, albümün ya da çalma listesinin linki (100 şarkıya kadar) ya da daha büyük liste için exportify.app'ten .csv dosyası; liste Spotify'dan, şarkılar YT Music'ten gelir.<br>Şarkı editörü: yakınlaştırma, GO ve bitiş 0,1 sn hassasiyetle (ok tuşları) ya da elle yazarak, GO'dan önce yumuşak giriş, bitişte kendi kısılman (fikir için MtheAX'e teşekkürler).<br><b>Düzeltildi:</b> GO erken olduğunda start dinlemesi başa dönebiliyordu.</dd></div><div><dt>1.0.3<small>2026-11-15</small></dt><dd><b>Düzeltme:</b> çok sayıda kendi şarkın olduğunda (yaklaşık 100 ve üstü) polis kovalamacası müziği susuyordu. Artık mod oyunun müzik mantığını olduğu gibi bırakıyor ve yalnızca senin şarkılarını ekliyor; oluştururken kontrol ediliyor.<br>Pencerede: NFS Own Music kutusu (tüm NFS serisinde kendi şarkıların) ve “sayfalarımız” içinde NFSAddons.</dd></div><div><dt>1.0.2<small>2026-11-13</small></dt><dd><b>Yeni:</b> “Garaj” — Yarış ve Şehir’in yanında üçüncü bir anahtar: bir şarkı ya da oyun parçası sadece garajda çalabilir (Low Rider’ın fikri). 1.0.1’deki şarkılar ve profiller garajda eskisi gibi çalar.<br>Fince — artık 14 dil.<br>Yeni görünüm: oyun menüsündeki gibi düz plakalar ve beyaz seçim, geniş başlıklar, koyu arka plan, “nerede çalıyor” simgelerle.<br>Teşekkürler: Low Rider — geri bildirimler ve öneriler için.<br>Düzeltildi: sadece “Garaj” açık bir oyun parçası şarkılarına “kapalı” diye verilebiliyordu; Music klasöründen yeniden içe aktarılan şarkıda LOW kayboluyordu.</dd></div><div><dt>1.0.1<small>2026-11-13</small></dt><dd><b>Büyük güncelleme.</b><br><b>Yeni:</b> YouTube / YT Music'ten şarkılar — şarkı, çalma listesi, albüm, çok sayıda bağlantı veya .txt listesi; klip bağlantısı YT Music'teki aynı şarkıyı alır.<br>13 dil (yapay zekâ çevirisi).<br>Tek modda yüzlerce şarkı (277 ile test edildi).<br>Yarış başlangıcı: drop GO'da gelir (17 sn ara sahne + 3,45 sn geri sayım); GO bas vuruşundan bulunur; dropu erken gelen şarkıların önüne sessizlik konur.<br>Her parça için HIGH / LOW; sıralama, filtreler, liste görünümü; sürükle-bırak ve kendi şarkı sıran.<br>Kendi şarkıların için ▶︎; kapaklar: yükle, oluştur veya sil.<br>Her şarkı için oluşturma ilerlemesi ve “Durdur” düğmesi; tarayıcı seçimi; “Nasıl çalışır” yardımı; Visual C++ dahil.<br><b>Düzeltildi:</b> Latin olmayan harfler içeren klasörde mod oluşturma (1.0.0a'da da vardı); Visual C++ olmadan “FrostyHash.dll” hatası; “sadece Yarış” şarkıları garajda çalıyordu; Latin olmayan adlar oyundaki levhada boştu; çok uzun şarkı adları kaydı bozuyordu; oluşturma sırasında pencereyi kapatıp yeniden oluşturma; klasör seçimi, ilk ekranlarda dil, küçük ekranlarda pencere boyutu.<br><b>Güncelleme:</b> 1.0.1'i yeni bir klasöre aç, eski klasörden <b>data</b> ve <b>Music</b>'i kopyala, <b>MOD OLUŞTUR</b>'a yeniden bas.</dd></div><div><dt>1.0.0a<small>2026-11-11</small></dt><dd>Düzeltme: zip Windows Gezgini ile çıkarıldığında “Mod oluştur” FileLoadException (FrostySdk, 0x80131515) hatası veriyordu. Başka bir şey değişmedi.</dd></div><div><dt>1.0<small>2026-11-10</small></dt><dd>İlk sürüm.</dd></div></dl>
     </section>
   </div>
